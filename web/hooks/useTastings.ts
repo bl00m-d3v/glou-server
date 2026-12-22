@@ -6,7 +6,8 @@ import { qk } from '@/lib/queryKeys';
 import { TastingNote, TastingFormValues, TastingListResult, TastingAnalytics } from '@/lib/tastings/types';
 import { MAX_BULK_TASTINGS, type BulkDeleteTastingsResult } from '@shared/tastings';
 import { toBatches } from '@/lib/bulk/batches';
-import { useBatchedAction, type BatchedAction } from './useBatchedAction';
+import { isAnswerLost, useBatchedAction, type BatchedAction } from './useBatchedAction';
+import { randomId } from '@/lib/uuid';
 
 /**
  * #471 (FEAT-107): a tasting changes its wine's drawer (its tastings), the
@@ -71,14 +72,21 @@ export function useDeleteTasting() {
  */
 export function useBulkDeleteTastings(): BatchedAction<string[], BulkDeleteTastingsResult> {
   const queryClient = useQueryClient();
-  return useBatchedAction<string[], string[], BulkDeleteTastingsResult>({
-    split: (ids) => toBatches(ids, MAX_BULK_TASTINGS),
+  return useBatchedAction<string[], { ids: string[]; actionId: string }, BulkDeleteTastingsResult>({
+    split: (ids) => {
+      // #1107: one id for the whole selection, one audit entry.
+      const actionId = randomId();
+      return toBatches(ids, MAX_BULK_TASTINGS).map((batch) => ({ ids: batch, actionId }));
+    },
     send: tastingsClient.bulkDelete,
-    sizeOf: (batch) => batch.length,
+    replayable: true,
+    sizeOf: (batch) => batch.ids.length,
     onSettled: (outcome) => {
-      if (outcome.done > 0) refreshAfterTasting(queryClient);
+      // #1106: an answer lost may have been applied: read again, no "failed" message.
+      const unanswered = !outcome.complete && isAnswerLost(outcome.error);
+      if (outcome.done > 0 || unanswered) refreshAfterTasting(queryClient);
       if (!outcome.complete) {
-        if (outcome.done === 0) notifyError('toast.tasting.bulkDeleteError', undefined, outcome.error);
+        if (outcome.done === 0 && !unanswered) notifyError('toast.tasting.bulkDeleteError', undefined, outcome.error);
         return;
       }
       const deleted = outcome.results.reduce((sum, result) => sum + result.deleted, 0);

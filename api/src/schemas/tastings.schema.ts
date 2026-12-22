@@ -75,6 +75,8 @@ export const tastingPatchSchema = z.object({
 export const bulkDeleteTastingsSchema = z.object({
   ids: z.array(z.string().guid()).min(1).max(MAX_BULK_TASTINGS)
     .refine((ids) => new Set(ids).size === ids.length, 'Each tasting once'),
+  // #1107: the same for every request of one action, so that it is one audit row.
+  actionId: z.string().guid().optional(),
 }).strict();
 
 export type TastingCreateInput = z.infer<typeof tastingCreateSchema>;

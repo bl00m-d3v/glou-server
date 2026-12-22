@@ -7,7 +7,7 @@ import { randomUUID } from 'crypto';
 // request — by any member, never by a guest (design.md, roles).
 
 vi.mock('../../src/lib/prisma', () => ({
-  prisma: { user: { findUnique: vi.fn() }, session: { findUnique: vi.fn(), update: vi.fn() } },
+  prisma: { user: { findUnique: vi.fn() }, session: { findUnique: vi.fn(), update: vi.fn() }, auditLog: { findFirst: vi.fn(), update: vi.fn() } },
 }));
 vi.mock('../../src/services/tastings.service', () => ({
   tastingsService: { bulkDelete: vi.fn(), delete: vi.fn(), create: vi.fn(), update: vi.fn(), matchingIds: vi.fn() },
@@ -18,6 +18,7 @@ import tastingsRouter from '../../src/routes/tastings.router';
 import { errorMiddleware } from '../../src/middleware/error.middleware';
 import { tastingsService } from '../../src/services/tastings.service';
 import { auditLog } from '../../src/services/audit.service';
+import { prisma } from '../../src/lib/prisma';
 import { MAX_BULK_TASTINGS } from '../../../shared/tastings';
 
 /** The app as mounted in app.ts, the real authentication in front. */
@@ -256,5 +257,40 @@ describe('GET /api/tastings/ids (FEAT-117)', () => {
 
     expect(res.status).toBe(401);
     expect(tastingsService.matchingIds).not.toHaveBeenCalled();
+  });
+});
+
+describe('FEAT-122-AC6: one audit entry for one action sent in several requests (#1107)', () => {
+  it('writes one row, then adds the next requests to it: 1 200 tastings, the first 20 ids', async () => {
+    const actionId = randomUUID();
+    const selected = ids(1200);
+    let row: { id: number; details: unknown } | null = null;
+    vi.mocked(prisma.auditLog.findFirst).mockImplementation((() => Promise.resolve(row)) as never);
+    vi.mocked(auditLog).mockImplementation(async (entry) => { row = { id: 7, details: entry.details }; });
+    vi.mocked(prisma.auditLog.update).mockImplementation(((args: { data: { details: unknown; status: string } }) => {
+      row = { id: 7, details: args.data.details };
+      return Promise.resolve(row);
+    }) as never);
+
+    for (const batch of [selected.slice(0, 500), selected.slice(500, 1000), selected.slice(1000)]) {
+      vi.mocked(tastingsService.bulkDelete).mockResolvedValue({ deleted: batch.length, notFound: 0, deletedIds: batch });
+      await request(appWith(true)).post('/api/tastings/bulk-delete').send({ ids: batch, actionId }).expect(200);
+    }
+
+    expect(auditLog).toHaveBeenCalledTimes(1);
+    expect(row!.details).toEqual({ tastings: 1200, notFound: 0, tastingIds: selected.slice(0, 20), actionId });
+  });
+
+  it('a request replayed with its key deletes and counts once', async () => {
+    const selected = ids(3);
+    vi.mocked(tastingsService.bulkDelete).mockResolvedValue({ deleted: 3, notFound: 0, deletedIds: selected });
+    const send = () => request(appWith(true)).post('/api/tastings/bulk-delete').set('Idempotency-Key', 'tasting-key-0001').send({ ids: selected });
+
+    await send();
+    const replay = await send();
+
+    expect(replay.body).toEqual({ data: { deleted: 3, notFound: 0 } });
+    expect(tastingsService.bulkDelete).toHaveBeenCalledTimes(1);
+    expect(auditLog).toHaveBeenCalledTimes(1);
   });
 });

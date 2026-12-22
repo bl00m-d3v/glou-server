@@ -1,7 +1,8 @@
 /**
  * FEAT-113: POST /api/tastings/bulk-delete — the tastings selected in the
  * journal, deleted for good. At most {@link MAX_BULK_TASTINGS} per request:
- * it keeps the request's `IN (…)` list small. It is not a limit for the
+ * it keeps the request's `IN (…)` list small. The requests of one selection
+ * carry the same `actionId` (#1107), so that they make one audit entry. It is not a limit for the
  * member (FEAT-117): the journal sends a larger selection in batches of this
  * size, showing its progress.
  */

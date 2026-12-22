@@ -34,8 +34,8 @@ export const tastingsClient = {
   },
 
   /** FEAT-113: tastings selected in the journal, deleted for good (one request: MAX_BULK_TASTINGS at most). */
-  async bulkDelete(ids: string[]): Promise<BulkDeleteTastingsResult> {
-    const { data } = await client.post<BulkDeleteTastingsResult>('/tastings/bulk-delete', { ids });
+  async bulkDelete(body: { ids: string[]; actionId: string }, idempotencyKey?: string): Promise<BulkDeleteTastingsResult> {
+    const { data } = await client.post<BulkDeleteTastingsResult>('/tastings/bulk-delete', body, { idempotencyKey });
     return data;
   },
 
