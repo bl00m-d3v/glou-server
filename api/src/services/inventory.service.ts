@@ -58,10 +58,10 @@ export type { FieldChange };
  * re-exported for import.service.ts and scan.service.ts. 'ocr' is populated by
  * the FEAT-04 scan pipeline (see scan.service.ts computeOcrFieldSources).
  *
- * #102: a fourth value, 'enrichment', used to be reserved here for a
- * third-party lookup pipeline (Vivino/Whiskybase) that was never built
- * (#74) and never wrote it — removed rather than kept as protective
- * machinery for a pipeline that doesn't exist.
+ * The strings are 'manual', 'import_csv' and 'ocr'. A value applied by
+ * "Complete from Vivino / from a link" (FEAT-121) is stored instead as an
+ * object `{ source: 'enrichment', provider, url, … }`
+ * (`EnrichmentFieldSource`, shared/enrichment.ts).
  */
 export type { FieldSource };
 
