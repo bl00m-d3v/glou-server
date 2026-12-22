@@ -6,6 +6,11 @@ COPY package*.json .npmrc ./
 RUN npm ci
 ARG NEXT_PUBLIC_API_URL=http://api:3001
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
+# Name the image is published under, passed by docker-publish.yml and inlined
+# by the build: an image published under the old name shows the banner
+# announcing the move (shared/image-move.ts). Empty in local and e2e builds.
+ARG GLOU_IMAGE=
+ENV NEXT_PUBLIC_GLOU_IMAGE=$GLOU_IMAGE
 
 COPY . .
 # #466: contracts shared with the API, imported as @shared/* -> ../shared
