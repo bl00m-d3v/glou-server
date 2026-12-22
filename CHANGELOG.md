@@ -16,6 +16,8 @@ Entries start with the pull request that introduced them where there is one.
 - Deleting more than 500 tastings at once writes one audit-log entry with the total (#1107).
 - A price seen read from a pasted link has its own block and source, no longer under "On Vivino" (#1115).
 
+## v2026.12.7 - 2026-12-22
+
 ## v2026.12.6 - 2026-12-22
 
 ### Changed

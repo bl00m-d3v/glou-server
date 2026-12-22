@@ -15,6 +15,11 @@ d'une version range les notes à venir sous le nouveau titre `## vYYYY.MM[.PATCH
 - Supprimer de nombreuses dégustations d'un coup donne une seule entrée dans le journal d'audit.
 - Un prix lu depuis un lien collé n'est plus affiché sous « Sur Vivino ».
 
+## v2026.12.7
+
+### Points d'attention
+- Glou provient désormais de ghcr.io/bl00m-d3v/glou-server-api et ghcr.io/bl00m-d3v/glou-server-web, et le dépôt se trouve sur github.com/bl00m-d3v/glou-server : le déménagement est terminé et sa bannière ne s'affiche plus. Gardez ces noms d'images dans votre docker-compose.yml.
+
 ## v2026.12.6
 
 ### Points d'attention
