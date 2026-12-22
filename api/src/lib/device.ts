@@ -3,7 +3,7 @@ import { BlockList, isIP } from 'node:net';
 import { UAParser } from 'ua-parser-js';
 import { Reader, type CityResponse } from 'mmdb-lib';
 
-/** Structured device info — callers compose the localized label themselves (ISSUE_023). */
+/** Structured device info — callers compose the localized label themselves (#95). */
 export interface DeviceDescription {
   browser: string | null;
   os: string | null;

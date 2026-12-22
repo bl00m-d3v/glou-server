@@ -35,7 +35,7 @@ export default defineConfig({
   },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
-    // ISSUE_399: the app targets phones first, but CI only ever ran on
+    // #399: the app targets phones first, but CI only ever ran on
     // desktop Chrome — mobile-specific behaviour (viewport, touch,
     // Safari's quirks) had no coverage at all. Scoped to the single
     // deterministic "main user journey" spec (ux-ui.md 6.1 — see

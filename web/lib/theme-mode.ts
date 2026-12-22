@@ -1,4 +1,4 @@
-// Light/dark mode resolution (ISSUE_112).
+// Light/dark mode resolution (#185).
 //
 // Three sources, by decreasing priority:
 //   1. the server-side user preference (`PublicUser.theme`), which follows the

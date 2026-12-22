@@ -45,7 +45,7 @@ describe('applyCorrections', () => {
     expect(prisma.$transaction).not.toHaveBeenCalled();
   });
 
-  // ISSUE_034: `mark_consumed` used to be skipped whenever fillLevel/isOpened
+  // #107: `mark_consumed` used to be skipped whenever fillLevel/isOpened
   // had once been set by hand. The bottle then came back as "missing" at
   // every subsequent count, forever and without any visible error.
   it('marks a bottle as consumed even when fillLevel/isOpened were set by hand', async () => {

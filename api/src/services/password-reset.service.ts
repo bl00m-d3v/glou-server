@@ -70,7 +70,7 @@ export const passwordResetService = {
   },
 
   /**
-   * ISSUE_044: a "forgot password" reset is the path taken by someone who
+   * #117: a "forgot password" reset is the path taken by someone who
    * believes their account is compromised, so it must cut every other way in
    * — exactly like the in-profile password change does. In the same
    * transaction we therefore revoke all sessions (including the one the

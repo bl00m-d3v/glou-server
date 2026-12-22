@@ -48,7 +48,7 @@ model User {
   twoFactorSecret    String?
   backupCodes        String[]   @default([])
 
-  // 2FA brute-force throttling (ISSUE_043) — the per-IP rate limiter alone
+  // 2FA brute-force throttling (#116) — the per-IP rate limiter alone
   // can be sidestepped by rotating addresses, so consecutive wrong codes are
   // counted on the account itself. `twoFactorLockedUntil` is set once the
   // budget is spent and the counter is reset at the same time; any
@@ -160,7 +160,7 @@ model Cellar {
   targetHumidityMin Float?
   targetHumidityMax Float?
 
-  // ISSUE_098: `userId` is an audit field ("who created this record"), not an
+  // #171: `userId` is an audit field ("who created this record"), not an
   // ownership field over shared household property — deleting the member who
   // happened to create a cellar must never take the cellar (and every bottle
   // in it) down with them. The database enforces that invariant directly:
@@ -318,7 +318,7 @@ model ProductDistinction {
 // identical intact units (`quantity`), or a sub-record with its own state.
 model InventoryItem {
   id     String @id @default(uuid())
-  // ISSUE_098: audit field, not an ownership field — see the matching note
+  // #171: audit field, not an ownership field — see the matching note
   // on Cellar.userId. Deleting a member must never erase shared inventory.
   userId String
   user   User   @relation("ItemCreator", fields: [userId], references: [id], onDelete: Restrict)
@@ -392,7 +392,7 @@ model InventoryItem {
   // FEAT-93: the cells of the cellar plan its copies occupy.
   slots        ItemSlot[]
 
-  // ISSUE_004: `userId` is audit-only here (design.md), never queried alone
+  // #76: `userId` is audit-only here (design.md), never queried alone
   // or as the leading column of a filter — `listInventory` never filters by
   // it — so `[userId, deletedAt]`/`[userId, category]` were unusable composite
   // indexes (a composite index only serves a query that filters on its FIRST
@@ -655,7 +655,7 @@ enum TastingReadiness {
 
 model TastingNote {
   id          String            @id @default(uuid())
-  // ISSUE_098: audit field, not an ownership field — see the matching note
+  // #171: audit field, not an ownership field — see the matching note
   // on Cellar.userId. A tasting note is shared history, not personal data.
   userId      String
   user        User              @relation(fields: [userId], references: [id], onDelete: Restrict)
@@ -836,7 +836,7 @@ model SystemConfig {
   // to 'http://localhost:3000') — see systemConfigService.getEffectivePublicUrl.
   publicUrl  String?
 
-  // Close registrations by default (ISSUE_001/#73): once the first account
+  // Close registrations by default (#73/#73): once the first account
   // (the instance's admin) exists, anonymous registration is refused unless
   // an admin opts back in here.
   registrationOpen Boolean @default(false)
@@ -943,7 +943,7 @@ model InventoryCountSession {
   cellarId    String?
   cellar      Cellar?                      @relation(fields: [cellarId], references: [id], onDelete: SetNull)
   status      InventoryCountSessionStatus
-  // ISSUE_098: audit field, not an ownership field — see the matching note
+  // #171: audit field, not an ownership field — see the matching note
   // on Cellar.userId. A stocktaking session belongs to the shared cellar.
   userId      String
   user        User                         @relation(fields: [userId], references: [id], onDelete: Restrict)
@@ -1011,7 +1011,7 @@ model WishlistItem {
 
 model BudgetEnvelope {
   id          String   @id @default(uuid())
-  // ISSUE_142: household-wide, `userId` is who created it (audit only).
+  // #215: household-wide, `userId` is who created it (audit only).
   // #695: Restrict like the rest of the shared data — an envelope never goes
   // with its author's account (account-deletion.service re-attributes it).
   userId      String
@@ -1126,7 +1126,7 @@ model HumidorReading {
 
   // Who recorded this reading — audit-only (same invariant as everywhere
   // else on shared-inventory-adjacent models), NOT an access filter.
-  // ISSUE_098: deleting that member must never take the reading history
+  // #171: deleting that member must never take the reading history
   // down with them, so the FK refuses the delete instead of cascading.
   userId String
   user   User   @relation(fields: [userId], references: [id], onDelete: Restrict)

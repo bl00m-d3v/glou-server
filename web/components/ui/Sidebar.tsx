@@ -40,7 +40,7 @@ function SidebarContent({ expanded, onToggle }: SidebarContentProps) {
   // FEAT-115 (#990): administrators only (null for a member).
   const whatsNew = useWhatsNew();
 
-  // ISSUE_434: "Vin"/"Pétillant"/"Spiritueux" are category shortcuts into
+  // #434: "Vin"/"Pétillant"/"Spiritueux" are category shortcuts into
   // the SAME /bottles page used by search results, alerts, collections and
   // printed QR codes (see useInventoryFilters' `?category=` sync) — not
   // separate locked views like /cigars. No per-category badge count: same

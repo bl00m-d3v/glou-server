@@ -765,7 +765,7 @@ export function CellarGridPlan({ data, onOpenSlot, onAddHere }: CellarGridPlanPr
       ? moveSlot(prev, draggedItem.slotId, toCol, toRow)
       : swapOwners(prev, draggedItem, targetItem as GridCell)));
     try {
-      // ISSUE_037: a swap is one transactional request, never three.
+      // #110: a swap is one transactional request, never three.
       if (action === 'move') await client.patch(`/slots/${draggedItem.slotId}`, { column: toCol, row: toRow });
       else await client.post(`/cellars/${cellar.id}/swap-slots`, { slotAId: draggedItem.slotId, slotBId: (targetItem as GridCell).slotId });
       invalidateGrid();

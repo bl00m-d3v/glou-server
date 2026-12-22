@@ -29,7 +29,7 @@ export interface UnsavedChangesGuard {
 }
 
 /**
- * ISSUE_119 — guards a form modal against accidental dismissal.
+ * #192 — guards a form modal against accidental dismissal.
  *
  * Modals are dismissable by default in HeroUI, so a stray backdrop tap or
  * an Escape keypress used to wipe a long entry without a word. Once at

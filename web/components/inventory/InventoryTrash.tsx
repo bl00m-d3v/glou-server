@@ -43,7 +43,7 @@ const lineCopies = (item: InventoryItem) =>
     : 1;
 const lineNoun = (item: InventoryItem) => unitNoun({ cigarsPerBox: item.cigarsPerBox ?? null }, unitKind(item.category));
 
-// ISSUE_072: the trash route/service/client/hook already existed end to end
+// #145: the trash route/service/client/hook already existed end to end
 // (listTrash, restore) but no screen called useInventoryTrash — deleted
 // items were recoverable for 7 days with no way to see or reach them.
 export function InventoryTrash({ t, lockedCategories }: InventoryTrashProps) {

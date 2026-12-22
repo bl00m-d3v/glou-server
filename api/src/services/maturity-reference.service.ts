@@ -66,7 +66,7 @@ export class MaturityReferenceService {
    * (database unreachable, constraint violation) is rethrown so the global
    * error handler reports it as the outage it is — swallowing everything here
    * used to make a transient database failure read as "this reference does not
-   * exist" (ISSUE_107).
+   * exist" (#180).
    */
   async update(id: string, patch: MaturityReferencePatch): Promise<MaturityReference | null> {
     try {

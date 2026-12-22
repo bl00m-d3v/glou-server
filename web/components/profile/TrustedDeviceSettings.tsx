@@ -26,7 +26,7 @@ export function TrustedDeviceSettings({ user }: { user: PublicUser }) {
   const untrustDevice = useUntrustDevice();
 
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
-  // ISSUE_045: a trusted device is a lasting 2FA bypass — the password and a
+  // #118: a trusted device is a lasting 2FA bypass — the password and a
   // TOTP/backup code are asked for before minting one.
   const [isTrustModalOpen, setIsTrustModalOpen] = useState(false);
   const [password, setPassword] = useState('');

@@ -103,6 +103,8 @@ npm run typecheck      # the Playwright specs are type-checked too
 - API routes never answer a 500 themselves: let errors reach the error middleware (`api/src/middleware/error.middleware.ts`), which answers 503 `DATABASE_UNAVAILABLE` during a database outage and 400 `VALIDATION_ERROR` for a Zod error. Keep a `catch` only to map a business refusal (`notFound`, `conflict`, `badRequest` from `api/src/lib/errors.ts`), and never send an exception's message to the client.
 - Frontend state uses React Query with stale-while-revalidate; invalidate related caches after every successful mutation. Every cache key comes from `web/lib/queryKeys.ts` (`qk`), never a literal array (ESLint refuses one elsewhere), so an invalidation by prefix reaches every query it should.
 - Every API call from the web app goes through `web/lib/api.ts` (`request`, `requestJson` or `client`), which sends the session cookie, sets the 15 s deadline and reads the API's error codes. ESLint refuses `fetch` anywhere else.
+- New services are an exported object literal (`export const fooService = { … }`); new routers use `export default router`. A router validates and answers: database queries and business rules live in a service.
+- In code, cite GitHub issues as `#N` (and features as `FEAT-nn`). Never cite a file that is not in the repository (`ISSUE_nnn` notes, `_projet/`).
 - Match the style of the surrounding code (naming, comments, structure).
 
 ### Data model invariants

@@ -1,6 +1,6 @@
 import type { InventoryCategory } from '../inventory/types';
 
-// ISSUE_137: alias of the single category source, not an independent list.
+// #210: alias of the single category source, not an independent list.
 export type WishlistCategory = InventoryCategory;
 export type WishlistStatus = 'active' | 'acquired' | 'cancelled';
 

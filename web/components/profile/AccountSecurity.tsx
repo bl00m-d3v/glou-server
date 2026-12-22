@@ -278,7 +278,7 @@ export function AccountSecurity({ user }: { user: PublicUser }) {
                   autoComplete="off"
                   autoFocus
                 />
-                {/* ISSUE_042: the account password confirms the identity of
+                {/* #115: the account password confirms the identity of
                     whoever reroutes the password-reset channel. */}
                 <Input
                   label={t('profile.currentPassword')}

@@ -24,7 +24,7 @@ export default tseslint.config(
           // the binding is left unused, plus explicit `_`-prefixed names. This is
           // a transitional allowance, NOT a statement that such errors are handled
           // elsewhere: a catch block that neither logs the error nor forwards it to
-          // `errorMiddleware` is a bug (ISSUE_063). New code should either let the
+          // `errorMiddleware` is a bug (#136). New code should either let the
           // error bubble up (Express 5 forwards rejected handler promises to the
           // global handler) or call `next(error)`.
           caughtErrorsIgnorePattern: '^_|^e(rr(or)?)?$',

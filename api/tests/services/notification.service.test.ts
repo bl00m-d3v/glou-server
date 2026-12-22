@@ -98,7 +98,7 @@ describe('notificationService.send — delivered to the instance Gotify server (
   });
 });
 
-describe('notificationService.send — Gotify SSRF guard (ISSUE_048)', () => {
+describe('notificationService.send — Gotify SSRF guard (#121)', () => {
   it('refuses to call an instance URL pointed at an internal address', async () => {
     vi.mocked(prisma.user.findUnique).mockResolvedValue({ ...baseUser } as never);
     vi.mocked(systemConfigService.getGotify).mockResolvedValue({ ...instanceGotify, gotifyUrl: 'https://127.0.0.1:8080' });
@@ -272,7 +272,7 @@ describe('notificationService.testChannel — the profile "Test" button (#767)',
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('rejects an internal instance URL without ever calling fetch (ISSUE_048)', async () => {
+  it('rejects an internal instance URL without ever calling fetch (#121)', async () => {
     vi.mocked(prisma.user.findUnique).mockResolvedValue({ ...baseUser } as never);
     vi.mocked(systemConfigService.getGotify).mockResolvedValue({ ...instanceGotify, gotifyUrl: 'https://10.0.0.5' });
 

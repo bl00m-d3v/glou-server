@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { SMTP_SECURITY_MODES } from '../../../shared/admin-config';
 
-// ISSUE_125: admin config endpoints wrote req.body straight to the DB/crypto
+// #198: admin config endpoints wrote req.body straight to the DB/crypto
 // layer with no shape or type check. Every field is optional — the service
 // layer does a partial patch (`if (data.X !== undefined) update.X = ...`).
 

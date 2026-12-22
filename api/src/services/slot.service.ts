@@ -121,7 +121,7 @@ export const slotService = {
   },
 
   /**
-   * POST /api/cellars/:id/swap-slots (ISSUE_037) — two copies exchange their
+   * POST /api/cellars/:id/swap-slots (#110) — two copies exchange their
    * cells: each slot takes the other's unit, so no cell is ever held twice
    * and the unique index is never touched. Both in this cellar, of two
    * different lines: two cells of one line exchanged change nothing, refused

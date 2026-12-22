@@ -1,4 +1,4 @@
--- ISSUE_043: per-account throttling of the 6-digit two-factor code.
+-- #116: per-account throttling of the 6-digit two-factor code.
 -- The per-IP rate limiter can be sidestepped by rotating addresses, so the
 -- consecutive-failure counter is stored on the account itself. When the
 -- budget is spent, "twoFactorLockedUntil" holds the end of the cooling-off

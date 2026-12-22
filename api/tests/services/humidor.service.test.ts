@@ -46,7 +46,7 @@ describe('humidorService.recordReading', () => {
     expect(notificationService.send).not.toHaveBeenCalled();
   });
 
-  it('reports "out_of_range" and broadcasts a drift notification to every member (ISSUE_027)', async () => {
+  it('reports "out_of_range" and broadcasts a drift notification to every member (#99)', async () => {
     vi.mocked(prisma.cellar.findFirst).mockResolvedValue({
       id: 'c1', name: 'Humidor', targetHumidityMin: 62, targetHumidityMax: 72,
     } as never);
@@ -124,7 +124,7 @@ describe('humidorService.getHistory', () => {
   });
 });
 
-describe('checkHumidorDrift (ISSUE_027)', () => {
+describe('checkHumidorDrift (#99)', () => {
   const EIGHT_DAYS_AGO = new Date(Date.now() - 8 * 24 * 60 * 60 * 1000);
   const ONE_DAY_AGO = new Date(Date.now() - 1 * 24 * 60 * 60 * 1000);
 

@@ -5,7 +5,7 @@ import { test, expect } from '@playwright/test';
 // language preference" fix (commit 69ddef8). The language change goes through
 // the API the profile page uses; this spec asserts the UI actually reflects it.
 //
-// ISSUE_434: the sidebar's single "bottles" entry became 3 category
+// #434: the sidebar's single "bottles" entry became 3 category
 // shortcuts; this now checks the "wine" one specifically rather than a
 // link that no longer exists (`a[href="/bottles"]` with "Bouteilles"/"Bottles").
 test('the app honours the interface-language preference after a reload', async ({ page }) => {

@@ -1,4 +1,4 @@
--- ISSUE_098: `userId` on these shared-inventory-adjacent models is an audit
+-- #171: `userId` on these shared-inventory-adjacent models is an audit
 -- field ("who created this record"), not an ownership field (see
 -- design.md) — deleting the member who created a bottle, cellar, tasting
 -- note, stocktake session or humidor reading must never cascade-delete that

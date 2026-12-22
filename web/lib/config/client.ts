@@ -136,7 +136,7 @@ export const configClient = {
     return data;
   },
 
-  // ISSUE_169: what Admin → System Configuration → System reads to show a
+  // #327: what Admin → System Configuration → System reads to show a
   // version a bug reporter can copy, instead of the moving `latest`/`beta`
   // image tags the old bug report template used to ask for.
   // #625: it also gives the public URL bottle QR codes encode (null: none set).

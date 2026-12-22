@@ -99,7 +99,7 @@ describe('getAnalytics — aggregation invariants', () => {
 
     const m = stats.maturityPlanning;
     expect(m.noWindow.count + m.preserve.count + m.ready.count + m.atPeak.count + m.pastPeak.count).toBe(4);
-    // ISSUE_100: alertStatus 'none' (no peak-maturity window) is its own
+    // #173: alertStatus 'none' (no peak-maturity window) is its own
     // bucket, distinct from — and no longer folded into — a "ready now" claim.
     expect(m.noWindow.count).toBe(1);
     expect(m.preserve.count).toBe(1);
@@ -186,7 +186,7 @@ describe('getAnalytics — aggregation invariants', () => {
       item({ isOpened: true, fillLevel: 0 }),
     ] as never);
     const stats = await getAnalytics();
-    // ISSUE_040: `consumed` counts finished bottles (isOpened + fillLevel 0),
+    // #113: `consumed` counts finished bottles (isOpened + fillLevel 0),
     // NOT the DELETE audit rows, which are reported separately as `deleted`.
     expect(stats.movements).toEqual({ added: 5, consumed: 3, deleted: 2, restored: 0 });
     // Nothing in stock → every percentage is 0, not NaN
@@ -209,7 +209,7 @@ describe('getAnalytics — aggregation invariants', () => {
     expect(findCall.where).toEqual({ deletedAt: null });
   });
 
-  // ISSUE_035/ISSUE_104: the payload states which part of itself the range
+  // #108/#177: the payload states which part of itself the range
   // filters, so the UI never presents the period as a page-wide filter.
   it('echoes the applied range and its movements-only scope', async () => {
     vi.mocked(prisma.inventoryItem.findMany).mockResolvedValue([] as never);
@@ -229,7 +229,7 @@ describe('getAnalytics — aggregation invariants', () => {
   });
 });
 
-// ISSUE_239: a finished bottle (opened, nothing left) is no longer an asset.
+// #433: a finished bottle (opened, nothing left) is no longer an asset.
 // The criterion is the app-wide one — see api/src/lib/finished-item.ts.
 describe('getAnalytics — finished bottles are not valued', () => {
   beforeEach(() => {

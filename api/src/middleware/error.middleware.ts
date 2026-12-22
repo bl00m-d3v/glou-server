@@ -10,13 +10,13 @@ import { redactUrlSecrets } from '../lib/log-redact';
 // "Gestion d'Erreurs / Backend"). Routers are expected to let errors bubble
 // (Express 5 forwards a rejected handler promise here automatically) rather
 // than assembling their own 500 payload, which used to drop the stack trace
-// on the floor and never logged anything (ISSUE_063).
+// on the floor and never logged anything (#136).
 //
 // Two invariants:
 //   1. The body is always `{ error: <STABLE_CODE> }` — never an exception
-//      message, which can carry database/model internals (ISSUE_051).
+//      message, which can carry database/model internals (#124).
 //   2. The status reflects who is at fault: a malformed body, an oversized
-//      upload or a bad query parameter is a 4xx, not a 500 (ISSUE_105).
+//      upload or a bad query parameter is a 4xx, not a 500 (#178).
 
 export interface ClassifiedError {
   status: number;

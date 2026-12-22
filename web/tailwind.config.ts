@@ -14,7 +14,7 @@ const config: Config = {
       fontFamily: {
         sans: ['var(--font-inter)', 'system-ui', 'sans-serif'],
       },
-      // One stacking order for the whole page, lowest first (ISSUE_327, #574):
+      // One stacking order for the whole page, lowest first (#327, #574):
       //   ≤ 30   app chrome: sticky header, sidebar, bottom nav, floating buttons
       //   40     overlay: full-screen app layers (mobile search); the app's own
       //          fixed popups (undo bar, bulk-action bar, map tooltip) use z-40 too

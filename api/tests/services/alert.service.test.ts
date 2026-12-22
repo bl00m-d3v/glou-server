@@ -113,7 +113,7 @@ describe('computeAlertStatus', () => {
 });
 
 describe('getAlerts', () => {
-  // ISSUE_033: the stored `alertStatus` column is only refreshed on edit, so
+  // #106: the stored `alertStatus` column is only refreshed on edit, so
   // it must never drive the alerts list — selecting on it made a bottle whose
   // window had since opened disappear from the screen forever.
   it('queries families by drinking window, not by the stored alertStatus column', async () => {

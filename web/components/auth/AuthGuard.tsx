@@ -43,11 +43,11 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
     );
   }
 
-  // ISSUE_389: confirmed logged out (not merely still loading) — render
+  // #389: confirmed logged out (not merely still loading) — render
   // nothing while the redirect effect above fires.
   if (user === null) return null;
 
-  // ISSUE_389: for both `isLoading` (user === undefined, `/me` still in
+  // #389: for both `isLoading` (user === undefined, `/me` still in
   // flight) and a resolved user, the tree below mounts the same way —
   // children no longer wait for `/me` to resolve before their own data
   // hooks (inventory, cellars, ...) fire, since those already send the
@@ -61,7 +61,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
   // reached once `isLoading` was false on the client — during static
   // prerendering, `isLoading` is always true on the very first pass, so
   // it was never actually rendered there. Now that this path reaches it
-  // too, it needs its own Suspense boundary, same fix as ISSUE_434's
+  // too, it needs its own Suspense boundary, same fix as #434's
   // Sidebar/BottomNav/MainLayout.
 
   // AutoLockProvider mounts the lock state machine once for the whole

@@ -1,4 +1,4 @@
--- ISSUE_004: `userId` on `bottles` (InventoryItem) is an audit field, never
+-- #76: `userId` on `bottles` (InventoryItem) is an audit field, never
 -- queried alone or as the leading column of a filter (design.md;
 -- `listInventory` ignores it) — so the two composite indexes leading with it
 -- served no query (a composite index only serves a query filtering on its

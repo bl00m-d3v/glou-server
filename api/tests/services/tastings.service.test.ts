@@ -72,7 +72,7 @@ describe('tastingsService — the bottle of a tasting, described by its family',
   });
 });
 
-describe('tastingsService.analytics — top/flop items (ISSUE_038)', () => {
+describe('tastingsService.analytics — top/flop items (#111)', () => {
   it('hides the flop list while there are too few rated items', async () => {
     vi.mocked(prisma.tastingNote.findMany).mockResolvedValue(notes(1) as never);
 

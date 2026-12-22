@@ -20,7 +20,7 @@ const cellarFields = z.object({
   name: z.string().trim().min(1, 'Name is required').max(100),
   description: z.string().max(500).optional().nullable(),
   type: z.nativeEnum(CellarType).default('VINTAGE'),
-  // Grid plan configuration (FEAT-68). Capped at 30x30 (900 cells, ISSUE_388):
+  // Grid plan configuration (FEAT-68). Capped at 30x30 (900 cells, #388):
   // the grid renders one interactive component and one tooltip per slot,
   // with no virtualization — 100x100 (10,000 slots) was never renderable.
   columns: z.number().int().min(1).max(30).optional().nullable(),
@@ -62,7 +62,7 @@ export const updateCellarSchema = cellarFields
 export type CreateCellarInput = z.infer<typeof createCellarSchema>;
 export type UpdateCellarInput = z.infer<typeof updateCellarSchema>;
 
-// ISSUE_037: the client only ever names the two slots being swapped — the
+// #110: the client only ever names the two slots being swapped — the
 // cells they end up in are read back from their own current positions
 // server-side (see slotService.swap), so a stale or spoofed
 // coordinate in the request body can't desynchronise the grid. FEAT-93: by

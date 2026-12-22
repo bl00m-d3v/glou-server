@@ -138,7 +138,7 @@ export function useInventoryFilters({
       const categoryParam = searchParams.get('category');
       if (qParam) setSearchQuery(qParam);
       setSelectedCollectionId(collectionParam ?? null);
-      // ISSUE_434: a category nav shortcut (Wine/Sparkling/Spirit) pre-selects
+      // #434: a category nav shortcut (Wine/Sparkling/Spirit) pre-selects
       // the category chip instead of hard-locking it (unlike `lockedCategories`,
       // which cigars uses) — the user can still broaden or clear it from the
       // same /bottles page that search results, alerts, collections and QR

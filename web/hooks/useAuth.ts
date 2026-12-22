@@ -181,7 +181,7 @@ export function useUpdateProfile() {
       queryClient.setQueryData<PublicUser | null>(ME_KEY, updatedUser);
     },
     // Success is already acknowledged inline by the profile page; only the
-    // failure path was silent (ISSUE_120).
+    // failure path was silent (#193).
     onError: (error) => notifyError('profile.saveError', undefined, error),
   });
 }
@@ -230,7 +230,7 @@ export function useDeleteAvatar() {
 
 export function useUpdateEmail() {
   const queryClient = useQueryClient();
-  // The current password is required server-side (ISSUE_042): changing the
+  // The current password is required server-side (#115): changing the
   // account email reroutes the password-reset channel.
   return useMutation<PublicUser, Error, { email: string; currentPassword: string }>({
     // Said by the form (AccountSecurity).
@@ -426,7 +426,7 @@ export function useTrustedDevice(enabled: boolean) {
   });
 }
 
-// ISSUE_045: a trusted device is a lasting (30-day, self-renewing) 2FA
+// #118: a trusted device is a lasting (30-day, self-renewing) 2FA
 // bypass — minting one now re-confirms identity (password, plus a TOTP/
 // backup code when 2FA is enabled) the same way turning 2FA off does.
 export function useTrustDevice() {

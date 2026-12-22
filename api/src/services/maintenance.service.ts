@@ -133,12 +133,12 @@ export class MaintenanceService {
                 scanFilesToDelete = scanPurge.imagePaths;
                 const scanFilesCount = scanPurge.count;
 
-                // Rows only here too: the photos are deleted after the commit (#183/ISSUE_096).
+                // Rows only here too: the photos are deleted after the commit (#183/#169).
                 const trashedPurge = await inventoryService.purgeTrashed(tx);
                 photoFilesToDelete = trashedPurge.photoPaths;
                 const trashedItemsCount = trashedPurge.count;
 
-                // ISSUE_096 complement: files already orphaned by some other
+                // #169 complement: files already orphaned by some other
                 // path (a replaced photo, an interrupted save) — safe to
                 // delete immediately regardless of this transaction's outcome,
                 // since nothing ever referenced them either way.

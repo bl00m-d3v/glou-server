@@ -29,7 +29,7 @@ export const viewport: Viewport = {
   // The default accent's light-theme value (lib/theme-colors.ts) so the PWA
   // install/OS chrome tint doesn't contradict the interface it wraps.
   themeColor: '#4f46e5',
-  // Without this, `env(safe-area-inset-*)` always resolves to 0 (ISSUE_401):
+  // Without this, `env(safe-area-inset-*)` always resolves to 0 (#401):
   // BottomNav.tsx's bottom inset was inert. Extends content under the system
   // bars, so MainLayout's header picks up the matching top inset below.
   viewportFit: 'cover',
@@ -40,7 +40,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="fr" suppressHydrationWarning>
       <body className={`${inter.variable} font-sans antialiased`} suppressHydrationWarning>
         {/*
-          ISSUE_112: resolves light/dark before the first paint (stored choice,
+          #185: resolves light/dark before the first paint (stored choice,
           then prefers-color-scheme), so a reload no longer flashes white and
           the logged-out pages (login, register, guest share) honour the OS
           preference too. Blocking inline script on purpose, parsed before any

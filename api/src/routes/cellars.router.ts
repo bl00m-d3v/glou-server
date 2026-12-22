@@ -103,7 +103,7 @@ router.get('/:id/grid', async (req: Request, res: Response) => {
 
 /**
  * POST /api/cellars/:id/swap-slots
- * ISSUE_037: atomically swap two copies' grid positions, so a dropped
+ * #110: atomically swap two copies' grid positions, so a dropped
  * connection mid-swap can no longer leave the database half-updated.
  * FEAT-93: named by slot (a line may hold several cells); recorded in the
  * history of each unit (`field: 'slot'`). Errors go to the error middleware.

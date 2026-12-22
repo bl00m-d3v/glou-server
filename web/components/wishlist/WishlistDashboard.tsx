@@ -75,7 +75,7 @@ export function WishlistDashboard() {
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<WishlistItem | null>(null);
   const [form, setForm] = useState<WishlistForm>(EMPTY_FORM);
-  // ISSUE_119: values the form opened with, to detect unsaved input on close.
+  // #192: values the form opened with, to detect unsaved input on close.
   const [formBaseline, setFormBaseline] = useState<WishlistForm>(EMPTY_FORM);
   // #657: Save stays clickable; a click with the name empty shows the field in red.
   const [formTried, setFormTried] = useState(false);
@@ -154,7 +154,7 @@ export function WishlistDashboard() {
   };
   const closeForm = () => { setFormOpen(false); setEditing(null); };
 
-  // ISSUE_119: a backdrop click or Escape must not silently drop a started entry.
+  // #192: a backdrop click or Escape must not silently drop a started entry.
   const formGuard = useUnsavedChangesGuard({
     isOpen: formOpen,
     isDirty: isFormDirty(formBaseline, form),

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # #673: the API image started Node as a child of `sh -c`, so the stop signal
 # Docker sends to PID 1 never reached Node: the graceful shutdown handler
-# (ISSUE_091) did not run and Docker killed the container after its 10 s
+# (#164) did not run and Docker killed the container after its 10 s
 # grace period. Checked on the real image of the E2E stack: `docker compose
 # stop api` must return well under that grace period, and the API log must
 # show the graceful shutdown message.

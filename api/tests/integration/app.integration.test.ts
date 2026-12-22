@@ -59,7 +59,7 @@ describe('unauthenticated access', () => {
     expect(res.body.version).toBe(pkg.version);
   });
 
-  // ISSUE_169: the bug report template and SECURITY.md ask reporters for a
+  // #327: the bug report template and SECURITY.md ask reporters for a
   // version — this is what the UI reads to show one they can actually copy.
   it('GET /api/version is open and returns the package version', async () => {
     const res = await request(app).get('/api/version');
@@ -110,7 +110,7 @@ describe('unauthenticated access', () => {
     });
   });
 
-  // ISSUE_019: it used to answer 'ok' unconditionally — now it actually
+  // #91: it used to answer 'ok' unconditionally — now it actually
   // queries the database, so a probe stops going green through an outage.
   it('GET /health returns 503 when the database is unreachable', async () => {
     vi.mocked(prisma.$queryRaw).mockRejectedValue(new Error('connection refused'));
@@ -328,7 +328,7 @@ describe('error handling contract', () => {
   });
 
   it('rejects a non-numeric pagination parameter with 400 instead of failing deep down', async () => {
-    // ISSUE_108: `parseInt('abc')` produced NaN, which reached Prisma as `skip`.
+    // #181: `parseInt('abc')` produced NaN, which reached Prisma as `skip`.
     const res = await request(app)
       .get('/api/tastings?page=abc')
       .set('Authorization', `Bearer ${authToken()}`);
@@ -347,7 +347,7 @@ describe('error handling contract', () => {
     expect(res.body.data.page).toBe(1);
   });
 
-  it('reports an oversized avatar as 413, the headline ISSUE_105 scenario', async () => {
+  it('reports an oversized avatar as 413, the headline #178 scenario', async () => {
     // A phone photo over the 5MB multer limit used to answer 500 "unexpected
     // error", so neither the member nor the operator could tell what went wrong.
     const res = await request(app)
@@ -382,7 +382,7 @@ describe('error handling contract', () => {
 
     expect(res.status).toBe(500);
     expect(res.body).toEqual({ error: 'UNEXPECTED_ERROR' });
-    // ISSUE_063: the real cause must reach the logs; ISSUE_051: never the client.
+    // #136: the real cause must reach the logs; #124: never the client.
     expect(consoleError).toHaveBeenCalled();
     expect(JSON.stringify(res.body)).not.toContain('relation');
     consoleError.mockRestore();

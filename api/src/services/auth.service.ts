@@ -42,7 +42,7 @@ const UNKNOWN_ACCOUNT_HASH: Promise<string> = bcrypt.hash(crypto.randomBytes(32)
 // A TOTP code is always 6 digits, so checking this length is enough to tell the two apart.
 const BACKUP_CODE_LENGTH = 20;
 
-// ISSUE_043: the `2fa_pending` token only proves the first factor was passed.
+// #116: the `2fa_pending` token only proves the first factor was passed.
 // It must not inherit the 30-day session lifetime — a stolen/leaked password
 // would otherwise hand an attacker a month-long window to brute-force the
 // 6-digit code. Ten minutes is enough to read a code from an authenticator
@@ -216,7 +216,7 @@ const SECURITY_EVENT_CONTENT: Record<SecurityEventKey, (isEn: boolean) => { subj
   otherSessionsRevoked: (isEn) => isEn
     ? { subject: 'Glou — Other sessions signed out', intro: 'All your other sessions were signed out from the device below, which stays signed in. Other devices you had trusted will ask for the two-factor code again.' }
     : { subject: 'Glou — Autres sessions déconnectées', intro: 'Toutes vos autres sessions ont été déconnectées depuis l’appareil ci-dessous, qui reste connecté. Les autres appareils de confiance redemanderont le code de double authentification.' },
-  // ISSUE_042 — sent to the PREVIOUS address, which is the only one the
+  // #115 — sent to the PREVIOUS address, which is the only one the
   // legitimate owner still controls once the change went through.
   emailChanged: (isEn) => isEn
     ? { subject: 'Glou — Your account email was changed', intro: 'The email address of your account was just changed. This message was sent to the previous address.' }
@@ -225,7 +225,7 @@ const SECURITY_EVENT_CONTENT: Record<SecurityEventKey, (isEn: boolean) => { subj
   usernameChanged: (isEn) => isEn
     ? { subject: 'Glou — Your username was changed', intro: 'The username you sign in with was just changed. Sign in with the new one from now on.' }
     : { subject: 'Glou — Nom d’utilisateur modifié', intro: 'Le nom d’utilisateur qui vous sert à vous connecter vient d’être modifié. Connectez-vous désormais avec le nouveau.' },
-  // ISSUE_043 — repeated wrong 2FA codes on an account.
+  // #116 — repeated wrong 2FA codes on an account.
   twoFactorLocked: (isEn) => isEn
     ? { subject: 'Glou — Two-factor verification temporarily locked', intro: 'Too many incorrect two-factor codes were submitted on your account, so the verification step has been temporarily locked.' }
     : { subject: 'Glou — Vérification en deux étapes temporairement bloquée', intro: 'Trop de codes de double authentification incorrects ont été saisis sur votre compte : l’étape de vérification est temporairement bloquée.' },
@@ -362,7 +362,7 @@ export class AuthService {
   }
 
   /**
-   * Revoke every TrustedDevice of `userId` (ISSUE_044). A trusted device
+   * Revoke every TrustedDevice of `userId` (#117). A trusted device
    * skips the 2FA challenge for 30 days, so it is a credential in its own
    * right: it must not survive a password change, a password reset or a 2FA
    * disable. Returns the number of devices actually revoked.
@@ -388,7 +388,7 @@ export class AuthService {
 
   /**
    * Public entry point for security notifications raised by sibling services
-   * that share this account-security pipeline (ISSUE_044: the password-reset
+   * that share this account-security pipeline (#117: the password-reset
    * flow). Same fire-and-forget contract as the internal callers.
    */
   notifyAccountSecurityEvent(userId: string, eventKey: SecurityEventKey, deviceInfo: DeviceInfo): void {
@@ -444,7 +444,7 @@ export class AuthService {
     const userCount = await prisma.user.count();
     const isAdmin = userCount === 0;
 
-    // ISSUE_001/#73: the first account always gets through (there is no
+    // #73/#73: the first account always gets through (there is no
     // admin yet to open registrations), every one after it needs the
     // instance to have been opened up explicitly.
     if (!isAdmin && !(await systemConfigService.isRegistrationOpen())) {
@@ -456,7 +456,7 @@ export class AuthService {
       where: { OR: [{ username }, { email }] },
       select: { id: true },
     });
-    // ISSUE_015: login was deliberately built not to reveal whether an
+    // #87: login was deliberately built not to reveal whether an
     // account exists ("Always 401 for invalid credentials (no
     // enumeration)") — naming which field conflicted here undid that for an
     // anonymous caller, who could probe any address and learn whether it
@@ -742,7 +742,7 @@ export class AuthService {
   /**
    * Update user email.
    *
-   * ISSUE_042: changing the account's email reroutes the whole password-reset
+   * #115: changing the account's email reroutes the whole password-reset
    * channel, so it is treated like every other sensitive account change —
    * the current password is required (same pattern as `updatePassword`,
    * `setPin` and `turnOffTwoFactorAuthentication`) — and a security
@@ -804,7 +804,7 @@ export class AuthService {
     this.auditSecurityChange(userId, 'PASSWORD_CHANGE', deviceInfo);
     // A stolen session must not survive a password change.
     await this.revokeOtherSessions(userId, currentSessionId, deviceInfo.ip ?? 'unknown');
-    // ISSUE_044: neither must a trusted device, which skips the 2FA challenge.
+    // #117: neither must a trusted device, which skips the 2FA challenge.
     await this.revokeAllTrustedDevices(userId);
     return { knownBrowserToken: knownBrowserToken({ id: userId, passwordHash }) };
   }
@@ -1043,7 +1043,7 @@ export class AuthService {
   /**
    * Ten fresh backup codes, in the clear (shown once) and bcrypt-hashed (the
    * only form stored). 10 bytes (20 hex chars, 80 bits of entropy) rather than
-   * the earlier 4 bytes (32 bits) — ISSUE_047: brute force was slowed only by
+   * the earlier 4 bytes (32 bits) — #120: brute force was slowed only by
    * bcrypt and the login rate limiter, not by the codes themselves. See
    * BACKUP_CODE_LENGTH, which every verification site keys off of.
    */
@@ -1202,7 +1202,7 @@ export class AuthService {
     // A stolen session must not survive 2FA being turned off (it weakens the
     // account's remaining auth factor, same rationale as a password change).
     await this.revokeOtherSessions(userId, currentSessionId, deviceInfo.ip ?? 'unknown');
-    // ISSUE_044: drop the trusted devices as well — they were only ever a
+    // #117: drop the trusted devices as well — they were only ever a
     // shortcut around the 2FA challenge that no longer exists.
     await this.revokeAllTrustedDevices(userId);
   }
@@ -1379,7 +1379,7 @@ export class AuthService {
    *
    * The `User` row is anonymized rather than deleted outright:
    * `Cellar.userId`/`InventoryItem.userId`/`InventoryCountSession.userId`/
-   * `HumidorReading.userId` are `onDelete: Restrict` by design (ISSUE_098 —
+   * `HumidorReading.userId` are `onDelete: Restrict` by design (#171 —
    * shared inventory/history must never disappear just because the member
    * who happened to create it leaves), so a real `user.delete()` would
    * either fail outright or require reassigning those rows to some other
@@ -1502,7 +1502,7 @@ export class AuthService {
   /**
    * Record one wrong 2FA code for `userId`. Once the consecutive-failure
    * budget is spent, lock the challenge for a cooling-off period, reset the
-   * counter and warn the account owner (ISSUE_043).
+   * counter and warn the account owner (#116).
    */
   private async registerFailedTwoFactorAttempt(userId: string, deviceInfo: DeviceInfo): Promise<void> {
     // Atomic increment rather than read-then-write: concurrent guesses (the
@@ -1526,7 +1526,7 @@ export class AuthService {
   }
 
   /**
-   * ISSUE_043: per-account throttling of the second factor. The per-IP rate
+   * #116: per-account throttling of the second factor. The per-IP rate
    * limiter in app.ts is trivially sidestepped by rotating addresses, so the
    * consecutive-failure counter lives on the account itself: after
    * TWO_FACTOR_MAX_FAILED_ATTEMPTS wrong codes the challenge is locked for
@@ -1568,7 +1568,7 @@ export class AuthService {
       throw new Error('INVALID_TOTP_CODE');
     }
 
-    // Successful verification clears the brute-force counter (ISSUE_043) and,
+    // Successful verification clears the brute-force counter (#116) and,
     // if a backup code was used, consumes it — both in a single write.
     const remainingCodes = usedBackupCodeHash
       ? user.backupCodes.filter(c => c !== usedBackupCodeHash)
@@ -1663,7 +1663,7 @@ export class AuthService {
    * flow (e.g. a "Trust this device" button in security settings).
    */
   /**
-   * ISSUE_045: a trusted device is a lasting (30-day, self-renewing) 2FA
+   * #118: a trusted device is a lasting (30-day, self-renewing) 2FA
    * bypass, so minting one re-confirms identity the same way turning 2FA
    * off does — password always, plus a TOTP/backup code when 2FA is
    * actually enabled on the account. Unlike the login-time auto-trust path

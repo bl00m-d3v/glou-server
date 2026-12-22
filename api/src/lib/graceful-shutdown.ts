@@ -30,7 +30,7 @@ export function installEarlyExit(proc: NodeJS.Process = process): void {
 }
 
 /**
- * ISSUE_091: `server.close()` stops accepting new connections and waits for
+ * #164: `server.close()` stops accepting new connections and waits for
  * in-flight requests to finish before the database connections are closed.
  * A request that never ends (e.g. a label scan waiting on Ollama) is cut after
  * SHUTDOWN_DEADLINE_MS. Replaces the startup handlers.

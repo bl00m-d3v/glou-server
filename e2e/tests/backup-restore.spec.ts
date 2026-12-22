@@ -8,7 +8,7 @@ import { creds } from './_helpers';
 /** e2e/.backup-download/: read by e2e/check-documented-restore.sh, which CI runs after this suite (#665). */
 const DOWNLOADED_BACKUP = fileURLToPath(new URL('../.backup-download/glou-backup.sql.gz', import.meta.url));
 
-// ISSUE_020 ("no restore has ever been proven"): a real backup/restore
+// #92 ("no restore has ever been proven"): a real backup/restore
 // round-trip against the actual running stack, not a mock. The E2E user is
 // the first account registered on the fresh E2E database (tmpfs Postgres,
 // see docker-compose.e2e.yml) and therefore the instance admin — the only

@@ -59,7 +59,7 @@ export const verify2faSchema = z.object({
   trustDevice: z.boolean().optional().default(false),
 });
 
-// ISSUE_045: a trusted device is a lasting (30-day, self-renewing) 2FA
+// #118: a trusted device is a lasting (30-day, self-renewing) 2FA
 // bypass — the one mechanism in the app that durably weakens
 // authentication, and previously the only one that re-asked for nothing.
 // Same shape as turnOff2faSchema: password always required, the TOTP code

@@ -44,7 +44,7 @@ export async function getAnalytics(from?: Date, to?: Date): Promise<AnalyticsSta
   // smoked out of a box still opened are dated by the box's last change.
   const inPeriod = (date: Date | null) => (!from || (date != null && date >= from)) && (!to || (date != null && date <= to));
 
-  // ISSUE_035/ISSUE_104: deliberately not spread into the inventory query
+  // #108/#177: deliberately not spread into the inventory query
   // (ANALYTICS_PERIOD_SCOPE, shared/analytics.ts). Inventory aggregates
   // describe the cellar as it stands right now — a bottle bought in 2019 is
   // still in the cellar today, so leaving it out of the valuation would mislead.

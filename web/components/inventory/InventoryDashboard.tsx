@@ -321,7 +321,7 @@ export function InventoryDashboard({ t, lockedCategories, onImport, onEmptyChang
   // dialog says how many wines are done and offers the rest.
   const finishBulkApply = useCallback((outcome: { complete: boolean; results: Array<{ updatedCount: number }> }) => {
     if (!outcome.complete) return;
-    // Plain success toast, with no "Undo": a bulk update cannot be undone (ISSUE_124).
+    // Plain success toast, with no "Undo": a bulk update cannot be undone (#197).
     notifySuccess('bulk.success', { count: outcome.results.reduce((sum, result) => sum + result.updatedCount, 0) });
     setBulkMode(false);
     clearSelection();
