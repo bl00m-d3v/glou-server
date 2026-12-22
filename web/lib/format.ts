@@ -1,3 +1,5 @@
+import type { DateFormat, TempUnit } from '@shared/auth';
+
 /**
  * Locale-aware formatting that follows the language chosen in the app, not the
  * browser's (#217). `lang` is `i18n.language`; anything that is not English
@@ -21,8 +23,8 @@ export function formatDeviceLabel(
  * formatDateTime call sites pick the time format up without being rewired.
  */
 export interface FormatPreferences {
-  tempUnit: 'CELSIUS' | 'FAHRENHEIT';
-  dateFormat: 'SYSTEM' | 'H24' | 'H12';
+  tempUnit: TempUnit;
+  dateFormat: DateFormat;
 }
 let preferences: FormatPreferences = { tempUnit: 'CELSIUS', dateFormat: 'SYSTEM' };
 

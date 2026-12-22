@@ -17,6 +17,9 @@ import {
   HISTORY_FIELDS, RESTORABLE_DESCRIPTION_FIELDS, TASTING_READINESS, type ItemView, type ProductCollection, type ProductTasting, type ProductView, type TastingReadiness,
 } from '../../../shared/product';
 import { PRODUCT_FIELDS, toUnitView, type ProductField } from '../../src/lib/product-fields';
+import type { GuestItem, GuestTasting } from '../../../shared/shares';
+import type { sharesService } from '../../src/services/shares.service';
+import type { createGuestTasting } from '../../src/services/guest-tasting.service';
 import { inventoryPatchObject } from '../../src/schemas/inventory.schema';
 import { DESCRIPTION_PATCH_FIELDS } from '../../src/schemas/product.schema';
 
@@ -123,5 +126,14 @@ describe('shared/product.ts lists every field the history can name', () => {
 
   it('has them all', () => {
     expect([...new Set(recorded)].filter((field) => !(HISTORY_FIELDS as readonly string[]).includes(field))).toEqual([]);
+  });
+});
+
+// #680: what a guest link serves, as shared/shares.ts declares it.
+describe('shared/shares.ts matches the guest routes (#680)', () => {
+  it('serves every field the guest page reads', () => {
+    type Line = NonNullable<Awaited<ReturnType<typeof sharesService.getItemForShare>>>;
+    expectTypeOf<Exclude<keyof GuestItem, keyof Line>>().toEqualTypeOf<never>();
+    expectTypeOf<Awaited<ReturnType<typeof createGuestTasting>>>().toMatchTypeOf<GuestTasting>();
   });
 });

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { DATE_FORMATS, LANGUAGES, TEMP_UNITS, THEMES } from '../../../shared/auth';
 import { PASSWORD_MIN_LENGTH } from '../../../shared/auth';
 
 /** #668: where uploaded avatars are served from, stored as is in `avatarUrl`. */
@@ -46,11 +47,11 @@ export const updatePasswordSchema = z.object({
 export type UpdatePasswordInput = z.infer<typeof updatePasswordSchema>;
 
 export const updatePreferencesSchema = z.object({
-  theme: z.enum(['LIGHT', 'DARK', 'SYSTEM']).optional(),
-  language: z.enum(['FR', 'EN']).optional(),
-  tempUnit: z.enum(['CELSIUS', 'FAHRENHEIT']).optional(),
+  theme: z.enum(THEMES).optional(),
+  language: z.enum(LANGUAGES).optional(),
+  tempUnit: z.enum(TEMP_UNITS).optional(),
   accentColor: z.string().startsWith('#').optional(),
-  dateFormat: z.enum(['SYSTEM', 'H24', 'H12']).optional(),
+  dateFormat: z.enum(DATE_FORMATS).optional(),
   autoLockDelayMin: z.union([z.literal(5), z.literal(15), z.literal(30)]).nullable().optional(),
   // "Mode expert / collectionneur" (data-model audit, Task 1) — reveals
   // advanced/collector sections client-side. OFF by default (see schema.prisma).
@@ -109,7 +110,7 @@ export const updateNotificationPrefsSchema = z.object({
   notifCategories: z.array(z.string()).optional(),
   notifQuietStart: z.number().int().min(0).max(23).optional().nullable(),
   notifQuietEnd: z.number().int().min(0).max(23).optional().nullable(),
-  notifLanguage: z.enum(['FR', 'EN']).optional(),
+  notifLanguage: z.enum(LANGUAGES).optional(),
 });
 
 export type UpdateNotificationPrefsInput = z.infer<typeof updateNotificationPrefsSchema>;

@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 vi.mock('../../../src/services/system-config.service', () => ({
   systemConfigService: { enabledEnrichmentSources: vi.fn(async () => []) },

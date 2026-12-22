@@ -1,4 +1,5 @@
 'use client';
+import type { DateFormat, Language, TempUnit, Theme } from '@shared/auth';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { clearOfflineData } from '@/lib/offline/db';
@@ -92,7 +93,7 @@ export function useRegister() {
   return useMutation<
     PublicUser,
     Error,
-    { username: string; email: string; password: string; language?: 'FR' | 'EN' }
+    { username: string; email: string; password: string; language?: Language }
   >({
     // Said by the sign-up form.
     meta: { handlesError: true },
@@ -283,11 +284,11 @@ export function useUpdatePreferences() {
     PublicUser,
     Error,
     {
-      theme?: 'LIGHT' | 'DARK' | 'SYSTEM';
-      language?: 'FR' | 'EN';
-      tempUnit?: 'CELSIUS' | 'FAHRENHEIT';
+      theme?: Theme;
+      language?: Language;
+      tempUnit?: TempUnit;
       accentColor?: string;
-      dateFormat?: 'SYSTEM' | 'H24' | 'H12';
+      dateFormat?: DateFormat;
       autoLockDelayMin?: 5 | 15 | 30 | null;
       expertMode?: boolean;
     }
