@@ -8,6 +8,9 @@ One plain-text line per note, no Markdown. Releasing moves the upcoming notes un
 
 ## Upcoming
 
+### Security
+- A photo or a page read from a web address can no longer be redirected to your home network.
+
 ### Improved
 - The wish form proposes wine and producer names, and a wish can have a photo.
 - A wine can keep a link to the shop where you buy it again.
