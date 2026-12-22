@@ -24,7 +24,7 @@ export const qk = {
     list: ['inventory'],
     item: (id: string) => ['inventory', id],
     trash: ['inventory', 'trash'],
-    /** #475: whether the flat list hit the server's 2,000-row cap (filled by the list's fetch). */
+    /** #475: whether the flat list hit the server's row ceiling (filled by the list's fetch). */
     truncated: ['inventory-meta', 'truncated'],
     /** A wine already known, suggested while typing in the form. */
     knownWine: (key: string | undefined) => ['inventory', 'known-wine', key],
@@ -150,7 +150,7 @@ const DERIVED_FROM_STOCK: readonly QueryKey[] = [
 export interface InventoryChange {
   /**
    * Keys the caller already wrote in place from the server's answer: not read
-   * again. The flat list holds up to 2,000 rows and its refetch rewrites the
+   * again. The flat list holds the whole inventory and its refetch rewrites the
    * whole offline mirror (ISSUE_381, #462), too much for a one-field edit.
    */
   alreadyWritten?: readonly QueryKey[];

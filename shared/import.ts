@@ -336,10 +336,11 @@ export interface CsvImportResult {
 
 /**
  * #471 (FEAT-99, decision 39): rows one import takes at most, whatever the
- * bottles they stand for. Bounds the single all-or-nothing transaction. A
+ * bottles they stand for. Bounds the single all-or-nothing transaction
+ * (#1086: 5,000 rows). A
  * larger file is refused at preview, never cut short without a word (#641).
  */
-export const CSV_IMPORT_MAX_ROWS = 500;
+export const CSV_IMPORT_MAX_ROWS = 5000;
 
 /** Copies one group may count (the API's `MAX_COPIES`): identical rows add up to at most this. */
 export const CSV_IMPORT_MAX_COPIES = 1000;
@@ -351,7 +352,7 @@ export const CSV_IMPORT_MAX_COPIES = 1000;
  * on an import the server is still writing.
  */
 export const CSV_IMPORT_TRANSACTION_MAX_WAIT_MS = 10_000;
-export const CSV_IMPORT_TRANSACTION_TIMEOUT_MS = 60_000;
+export const CSV_IMPORT_TRANSACTION_TIMEOUT_MS = 240_000;
 
 const normalize = (value: string | null | undefined) => (value ?? '').trim().toLowerCase();
 

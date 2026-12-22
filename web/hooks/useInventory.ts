@@ -23,7 +23,7 @@ const TRASH_KEY = qk.inventory.trash;
  * render where the query re-runs, even when the server returned the exact
  * same rows (e.g. a background refetch after an unrelated mutation's
  * `invalidateQueries`). Without this, that new reference alone was enough
- * to trigger a full IndexedDB `clear()` + re-`put()` of up to 2,000 items.
+ * to trigger a full IndexedDB `clear()` + re-`put()` of the whole inventory.
  * Item count + the most recent `updatedAt` is enough to tell "nothing
  * changed" apart from "something changed" without a deep comparison.
  */
@@ -45,7 +45,7 @@ function inventoryFingerprint(items: InventoryItem[]): string {
  * this covers inventory CONSULTATION only — see the "bornage volontaire"
  * note in web/lib/offline/db.ts.
  */
-/** #475: true when the list only holds the 2,000 most recent items. */
+/** #475: true when the server cut the list at its ceiling (INVENTORY_LIST_LIMIT). */
 export function useInventoryTruncated(): boolean {
   const { data } = useQuery<boolean>({
     queryKey: qk.inventory.truncated,
@@ -120,7 +120,7 @@ export function useInventoryItem(id: string) {
  * Latest known state of one item: from the loaded list, else from its own
  * cache entry (filled by the item sheet), else from the server. Resolves
  * undefined when it cannot be had. The list can miss an item: capped at
- * 2,000 rows (#475), not loaded yet, or failed.
+ * INVENTORY_LIST_LIMIT (#475), not loaded yet, or failed.
  */
 export function useInventoryItemLookup() {
   const queryClient = useQueryClient();
@@ -283,7 +283,7 @@ export function useUpdateInventoryItem() {
       if (queuedMutationOf(updatedItem)) return;
       // ISSUE_381: the server/offline-queue result already has the item's
       // final state — merge it into both caches in place instead of
-      // invalidating the whole list, which would re-fetch up to 2,000 items
+      // invalidating the whole list, which would re-fetch the whole inventory
       // and re-trigger a full IndexedDB mirror rewrite for a one-field edit.
       // A sub-record just detached is a new row.
       queryClient.setQueryData<InventoryItem[]>(INVENTORY_KEY, (old) =>

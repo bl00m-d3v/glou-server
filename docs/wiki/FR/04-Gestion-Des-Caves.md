@@ -72,6 +72,10 @@ Mettre à la corbeille une ligne, des bouteilles (action groupée) ou un vin ent
 * si c'est le **vin lui-même** que vous avez mis à la corbeille, il est effacé pour de bon, **dégustations comprises** (la fenêtre de confirmation le rappelle).
 Corriger un nombre avec le motif « Erreur de saisie » n'envoie rien à la corbeille : les bouteilles disparaissent (voir [05-Ajout-Bouteille.md](./05-Ajout-Bouteille.md)).
 
+## Très grandes caves
+
+La liste, la recherche, les filtres, les compteurs et **Tout sélectionner** (tous les vins des filtres) portent sur toute la cave, jusqu'à 20 000 vins et 50 000 lignes de bouteilles ; au-delà, un bandeau signale que la liste est coupée. Avec 20 000 vins, la liste met environ 10 secondes à s'ouvrir sur un téléphone de milieu de gamme.
+
 ## Suivi hygrométrique (cave Humidor)
 
 **TL;DR** : Pour une cave de type "Humidor", saisissez manuellement vos relevés d'humidité pour suivre l'historique et être alerté si la dernière mesure sort de votre plage cible.

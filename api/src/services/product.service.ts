@@ -1,4 +1,5 @@
 import { Prisma, type Product } from '@prisma/client';
+import { READ_BATCH_SIZE, readInBatches } from '../lib/read-in-batches';
 import { prisma, type PrismaClientOrTx } from '../lib/prisma';
 import { FINISHED_ITEM_STATE, IN_STOCK_ITEM_FILTER, unitKind } from '../lib/finished-item';
 import { namesSameWine } from '../../../shared/units';
@@ -237,7 +238,7 @@ export const productService = {
    * stock there, so a cellar's page is not cut by the household-wide cap.
    */
   async list(options: { cellarId?: string } = {}): Promise<ProductList> {
-    const rows = await prisma.product.findMany({
+    const rows = await readInBatches((page) => prisma.product.findMany({
       where: options.cellarId
         ? { deletedAt: null, items: { some: { ...IN_STOCK_ITEM_FILTER, cellarId: options.cellarId } } }
         : LISTED_PRODUCT_FILTER,
@@ -246,10 +247,15 @@ export const productService = {
         collections: COLLECTIONS_INCLUDE,
         items: { where: IN_STOCK_ITEM_FILTER, include: UNIT_SLOTS, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] },
       },
-      take: PRODUCT_LIST_LIMIT + 1,
-    });
+      ...page,
+    }), PRODUCT_LIST_LIMIT + 1);
+    const listed = rows.slice(0, PRODUCT_LIST_LIMIT);
+    const data: ProductView[] = [];
+    for (let i = 0; i < listed.length; i += READ_BATCH_SIZE) {
+      data.push(...await toProductViews(listed.slice(i, i + READ_BATCH_SIZE)));
+    }
     return {
-      data: await toProductViews(rows.slice(0, PRODUCT_LIST_LIMIT)),
+      data,
       truncated: rows.length > PRODUCT_LIST_LIMIT,
     };
   },

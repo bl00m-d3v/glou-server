@@ -2642,7 +2642,7 @@
       "noValidRows": "No valid row to import.",
       "nothingToAdd": "All these wines are already in the cellar: choose \"Add\" on a line to import it anyway.",
       "confirmButton": "Confirm import",
-      "confirmError": "The import failed: try again. Bottles already in stock will not be imported a second time.",
+      "confirmError": "The import failed. An import writes every row or none: check your cellar, then try again. Bottles already in stock will not be imported a second time.",
       "uploadErrors": {
         "FILE_TOO_LARGE": "This file is too large to upload (2 MB at most). Split it into several smaller files.",
         "INVALID_FILE_TYPE": "This file is not a CSV. Save it as \"CSV UTF-8\" and try again.",
@@ -2745,7 +2745,11 @@
         "quoted": "“{{header}}”"
       },
       "confirmUnits": "Import {{what}}",
-      "confirmBoth": "Import {{bottles}} and {{cigars}}"
+      "confirmBoth": "Import {{bottles}} and {{cigars}}",
+      "showMore_one": "Show more ({{count}} line left)",
+      "showMore_other": "Show more ({{count}} lines left)",
+      "importing_one": "Importing {{count}} row, keep this screen open.",
+      "importing_other": "Importing {{count}} rows. This can take a few minutes: keep this screen open."
     },
     "summary": {
       "title": "All set!",

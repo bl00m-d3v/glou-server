@@ -27,6 +27,7 @@ vi.mock('../../src/lib/prisma', () => ({
 }));
 
 import { prisma } from '../../src/lib/prisma';
+import { PRODUCT_LIST_LIMIT } from '../../../shared/product';
 import { productService } from '../../src/services/product.service';
 import { PRODUCT_FIELDS } from '../../src/lib/product-fields';
 import { FINISHED_ITEM_STATE, IN_STOCK_ITEM_FILTER } from '../../src/lib/finished-item';
@@ -99,7 +100,7 @@ describe('productService.list (D9)', () => {
       // Opened ones are in stock too; finished and written-off ones are not.
       items: { where: IN_STOCK_ITEM_FILTER },
     });
-    expect(args.take).toBe(2001);
+    expect(args.take).toBe(5000); // FEAT-123: the first batch
   });
 
   it('#475: scoped to a cellar, lists only the families with a bottle in stock there', async () => {
@@ -114,7 +115,7 @@ describe('productService.list (D9)', () => {
     });
     // Every bottle in stock still comes with the family ("2 ici · 9 en tout").
     expect(args.include).toMatchObject({ items: { where: IN_STOCK_ITEM_FILTER } });
-    expect(args.take).toBe(2001);
+    expect(args.take).toBe(5000); // FEAT-123: the first batch
   });
 
   it('serves the description on the family and only the unit columns on its units', async () => {
@@ -167,14 +168,17 @@ describe('productService.list (D9)', () => {
   });
 
   // ISSUE_083: a ceiling with a `truncated` flag, not a silent cutoff.
-  it('caps the list at 2000 families and says so', async () => {
-    vi.mocked(prisma.product.findMany).mockResolvedValue(
-      Array.from({ length: 2001 }, (_, i) => ({ ...family({ id: `p${i}` }), items: [] })) as never,
-    );
+  it('caps the list at its ceiling and says so (FEAT-123: read by batches)', async () => {
+    const rows = Array.from({ length: PRODUCT_LIST_LIMIT + 1 }, (_, i) => ({ ...family({ id: `p${i}` }), items: [] }));
+    vi.mocked(prisma.product.findMany).mockImplementation((async ({ take, cursor, skip }: { take: number; cursor?: { id: string }; skip?: number }) => {
+      const from = cursor ? rows.findIndex((row) => row.id === cursor.id) + (skip ?? 0) : 0;
+      return rows.slice(from, from + take);
+    }) as never);
 
     const { data, truncated } = await productService.list();
 
-    expect(data).toHaveLength(2000);
+    expect(data).toHaveLength(PRODUCT_LIST_LIMIT);
+    expect(new Set(data.map((view) => view.id)).size).toBe(PRODUCT_LIST_LIMIT);
     expect(truncated).toBe(true);
   });
 });

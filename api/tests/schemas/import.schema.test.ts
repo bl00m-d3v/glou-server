@@ -130,15 +130,15 @@ describe('csvRawRowSchema (prices)', () => {
 describe('confirmCsvImportSchema (canonical, already-typed rows)', () => {
   const row = { name: 'X', producer: 'Y', category: 'wine' as const };
 
-  it('accepts 1..500 rows', () => {
+  it('accepts 1..5000 rows', () => {
     expect(confirmCsvImportSchema.safeParse({ rows: [row] }).success).toBe(true);
     expect(confirmCsvImportSchema.safeParse({ rows: [] }).success).toBe(false);
-    expect(confirmCsvImportSchema.safeParse({ rows: Array(501).fill(row) }).success).toBe(false);
+    expect(confirmCsvImportSchema.safeParse({ rows: Array(5001).fill(row) }).success).toBe(false);
   });
 
   // #471 (FEAT-99 c4, decision 39): the cap counts rows, whatever the bottles they stand for.
-  it('accepts 500 rows standing for far more than 500 bottles', () => {
-    const rows = Array.from({ length: 500 }, (_, i) => ({ ...row, name: `Wine ${i}`, quantity: 12 }));
+  it('accepts 5000 rows standing for far more than 500 bottles', () => {
+    const rows = Array.from({ length: 5000 }, (_, i) => ({ ...row, name: `Wine ${i}`, quantity: 12 }));
     expect(confirmCsvImportSchema.safeParse({ rows }).success).toBe(true);
 
     const over = confirmCsvImportSchema.safeParse({ rows: [...rows, row] });

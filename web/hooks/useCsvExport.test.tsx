@@ -50,18 +50,18 @@ describe('useCsvExport (FEAT-99)', () => {
   });
 
   it('warns when the file is longer than one import takes', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, headers: new Headers({ 'X-Glou-Rows': '620' }), blob: async () => new Blob(['x']) }));
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, headers: new Headers({ 'X-Glou-Rows': '5620' }), blob: async () => new Blob(['x']) }));
     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
     const { result } = renderHook(() => useCsvExport(), { wrapper });
 
     result.current.mutate('en');
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(notifyWarning).toHaveBeenCalledWith('gdpr.csvTooLong', { count: 620, max: 500 });
+    expect(notifyWarning).toHaveBeenCalledWith('gdpr.csvTooLong', { count: 5620, max: 5000 });
   });
 
   it('says nothing more for a file one import takes', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, headers: new Headers({ 'X-Glou-Rows': '500' }), blob: async () => new Blob(['x']) }));
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, headers: new Headers({ 'X-Glou-Rows': '5000' }), blob: async () => new Blob(['x']) }));
     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
     const { result } = renderHook(() => useCsvExport(), { wrapper });
 

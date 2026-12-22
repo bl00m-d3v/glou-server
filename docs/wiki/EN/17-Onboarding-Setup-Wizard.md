@@ -37,7 +37,7 @@ The file import step accepts **CSV only**: there is no `.xlsx`/Excel support. Th
 | :--- | :--- |
 | File type | `.csv` (`text/csv`, or `application/vnd.ms-excel` sent by some Windows exports for a `.csv` file) |
 | Max size | 2 MB |
-| Max rows per import | **500 rows** (whatever number of bottles they stand for: a row "quantity 200" counts as one). The preview of a longer file says so and nothing is imported: split the file. |
+| Max rows per import | **5,000 rows** (whatever number of bottles they stand for: a row "quantity 200" counts as one). The preview of a longer file says so and nothing is imported: split the file. A file of thousands of rows takes from tens of seconds to a few minutes on a small server: keep the screen open. A reverse proxy in front of Glou must let such a request run (nginx: `proxy_read_timeout 300s;`, 60 s by default). The preview shows 200 lines at a time (**Show more**). |
 | Required columns | `name` (≤200 chars), `producer` (≤200 chars), `category` (`wine`, `sparkling`/`champagne`, `spirit` or `cigar`, singular or plural; the French `vin`, `bulles`, `spiritueux`, `cigare` work too) |
 | Optional columns | `vintage` (whole number between 1800 and the current year), `price` (`12.50`, `12,50 €`: the price of **one** bottle, **one** box or **one** cigar), `region`, `quantity` (whole number ≥ 1, default 1), `abv` (0 to 100), `cellar`, `purchase date`, `bottle size`, `vitola` and `cigars per box` (or `single`) for a cigar, `opened` / `fill level` / `cigars left` / `opened on`, `purchase place`, `location`, `estimated value`, `to check`, and the wine's description (colour, appellation, grapes…) |
 | Column names | Case, accents and spaces are ignored; French headers work too: `nom`, `producteur`, `catégorie`, `millésime`, `prix`, `région`, `quantité`, `degré`, `cave`, `date d'achat`… |
@@ -55,7 +55,7 @@ What the import does:
 The import runs in two steps: a **preview** validates every row, states how many bottles and rows the file stands for and reports errors without writing anything, then **confirm** persists all valid rows in a single all-or-nothing transaction. Fields populated from the CSV are tagged with source `import_csv` (only those actually saved), visible later in the wine's history (see [18-Field-Source-Transparency-History.md](./18-Field-Source-Transparency-History.md)).
 
 > [!TIP]
-> Beyond 500 rows, split the file, keeping all the rows of a given wine in the same part: import the first part, then reopen the wizard with **Review the getting started guide** (Profile) to import the next ones. From the second part on, wines already imported ask for a choice: **Add these N bottles** for the rest of the same wine, **Ignore** otherwise.
+> Beyond 5,000 rows, split the file, keeping all the rows of a given wine in the same part: import the first part, then reopen the wizard with **Review the getting started guide** (Profile) to import the next ones. From the second part on, wines already imported ask for a choice: **Add these N bottles** for the rest of the same wine, **Ignore** otherwise.
 
 ## The firewall (troubleshooting)
 
@@ -63,7 +63,7 @@ The import runs in two steps: a **preview** validates every row, states how many
 | :--- | :--- |
 | **The wizard keeps reopening on every login** | You chose **Later**, which only lasts for one sign-in. Finish it, or click **Don't show the wizard again**. |
 | **My `.xlsx` file was rejected** | Excel workbooks are not supported. Export or save the file as `.csv` first. |
-| **The preview refuses my file: too many rows** | The file has more than 500 rows (rows are counted, not bottles: a row with quantity 6 counts as one). Split it, then import the parts one after the other (see the tip above). |
+| **The preview refuses my file: too many rows** | The file has more than 5,000 rows (rows are counted, not bottles: a row with quantity 6 counts as one). Split it, then import the parts one after the other (see the tip above). |
 | **Rows "Wine already in the cellar" were not imported** | That is the default choice, **Ignore (already counted)**, which avoids counting the same bottles twice. For a new purchase, choose **Add these N bottles** in the preview, or add them from the wine (**Add bottles**). |
 | **Preview shows errors on rows that look fine** | Each row in error gives its reason. Check the category is one of those in the table above, and that the name and producer aren't empty or over 200 characters. |
 | **I want to run the wizard again just to test something** | Visit `/profile?onboarding=1` or click **Review the getting started guide** in your profile. It does not touch your existing data, and finishing or skipping it again does not create duplicates on its own (a wine you already have is recognized on add: "You already have this wine", see [05-Bottle-Addition.md](./05-Bottle-Addition.md)). |

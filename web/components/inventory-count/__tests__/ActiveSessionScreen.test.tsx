@@ -169,13 +169,13 @@ describe('ActiveSessionScreen — the quick search offers only units in stock', 
   });
 });
 
-// #475: the quick search reads the loaded list, capped at 2,000 items: it says so when cut.
+// #475: the quick search reads the loaded list, capped at INVENTORY_LIST_LIMIT: it says so when cut.
 describe('ActiveSessionScreen — a cut inventory', () => {
   it('says the search does not cover the oldest items', () => {
     withLines([line('g1', {})]);
     inventoryTruncated = true;
     render(<ActiveSessionScreen session={session} onOpenSummary={() => {}} />);
-    expect(screen.getByText('inventoryCount.session.searchTruncated|2000')).toBeInTheDocument();
+    expect(screen.getByText('inventoryCount.session.searchTruncated|50000')).toBeInTheDocument();
   });
 
   it('says nothing when the list is whole', () => {

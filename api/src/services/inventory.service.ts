@@ -1,6 +1,7 @@
 import { Prisma, type BottleCategory } from '@prisma/client';
 import fs from 'fs/promises';
 import path from 'path';
+import { readInBatches } from '../lib/read-in-batches';
 import { prisma, PrismaClientOrTx } from '../lib/prisma';
 import { isRecordNotFound } from '../lib/errors';
 import { InventoryPatch, InventoryInput, InventoryDraft } from '../schemas/inventory.schema';
@@ -220,12 +221,12 @@ export class InventoryService {
    */
   async listInventory(): Promise<{ items: WithReadiness<InventoryItemView>[]; truncated: boolean }> {
     const limit = INVENTORY_LIST_LIMIT;
-    const items = await prisma.inventoryItem.findMany({
+    const items = await readInBatches((page) => prisma.inventoryItem.findMany({
       where: { deletedAt: null },
-      orderBy: { createdAt: 'desc' },
+      orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
       include: INVENTORY_ITEM_INCLUDE,
-      take: limit + 1,
-    });
+      ...page,
+    }), limit + 1);
     const truncated = items.length > limit;
     return { items: items.slice(0, limit).map((item) => attachReadiness(toItemView(item))), truncated };
   }

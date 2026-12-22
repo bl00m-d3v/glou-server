@@ -23,7 +23,7 @@ export const inventoryClient = {
 
   /**
    * #475: same list, plus the API's `truncated` flag (the list is capped at
-   * the 2,000 most recent items), which `client.get` drops with the envelope.
+   * the most recent items up to INVENTORY_LIST_LIMIT), which `client.get` drops with the envelope.
    */
   async listWithMeta(): Promise<{ items: InventoryItem[]; truncated: boolean }> {
     const body = await requestJson<{ data: InventoryItem[]; truncated?: boolean }>('/inventory');

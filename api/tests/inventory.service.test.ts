@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { INVENTORY_LIST_LIMIT } from '../../shared/inventory';
 import { ZodError } from 'zod';
 import { Prisma } from '@prisma/client';
 import { InventoryService } from '../src/services/inventory.service';
@@ -134,13 +135,13 @@ describe('InventoryService', () => {
 
     expect(prisma.inventoryItem.findMany).toHaveBeenCalledWith({
       where: { deletedAt: null },
-      orderBy: { createdAt: 'desc' },
+      orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
       include: {
         product: { include: { collections: { select: { id: true, name: true, color: true, icon: true } } } },
         // FEAT-93: the cells of the plan, live ones by row then column.
         slots: { where: { deletedAt: null }, select: { id: true, column: true, row: true }, orderBy: [{ row: 'asc' }, { column: 'asc' }] },
       },
-      take: 2001,
+      take: 5000,
     });
     // #471: the flat record — the description and collections of the family.
     // FEAT-86: every row is decorated with a computed `readiness` (null here —
@@ -151,13 +152,16 @@ describe('InventoryService', () => {
   });
 
   // ISSUE_083: a ceiling with a `truncated` flag, not a silent cutoff.
-  it('listInventory - flags truncated when more than 2000 items exist', async () => {
-    const mockItems = Array.from({ length: 2001 }, (_, i) => unitRow({ id: `b${i}` }));
-    vi.mocked(prisma.inventoryItem.findMany).mockResolvedValue(mockItems as never);
+  it('listInventory - flags truncated past its ceiling (FEAT-123: read by batches)', async () => {
+    const mockItems = Array.from({ length: INVENTORY_LIST_LIMIT + 1 }, (_, i) => unitRow({ id: `b${i}` }));
+    vi.mocked(prisma.inventoryItem.findMany).mockImplementation((async ({ take, cursor, skip }: { take: number; cursor?: { id: string }; skip?: number }) => {
+      const from = cursor ? mockItems.findIndex((row) => row.id === cursor.id) + (skip ?? 0) : 0;
+      return mockItems.slice(from, from + take);
+    }) as never);
 
     const result = await service.listInventory();
 
-    expect(result.items).toHaveLength(2000);
+    expect(result.items).toHaveLength(INVENTORY_LIST_LIMIT);
     expect(result.truncated).toBe(true);
   });
 
