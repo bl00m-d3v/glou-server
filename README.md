@@ -4,6 +4,9 @@
   <p>Glou is a self-hosted asset manager for luxury collections: wines, spirits, bubbles, and cigars. Label recognition, expert data, and peak maturity indicators in one stack you run yourself.</p>
 </div>
 
+> [!IMPORTANT]
+> **Glou is moving to [github.com/bl00m-d3v/glou-server](https://github.com/bl00m-d3v/glou-server).** The next versions will only be published as `ghcr.io/bl00m-d3v/glou-server-api` and `ghcr.io/bl00m-d3v/glou-server-web`; the `ghcr.io/jackthomasanderson/` images get no update after the move. In your `docker-compose.yml`, replace `jackthomasanderson` with `bl00m-d3v` in both `image:` lines, then run `docker compose pull && docker compose up -d`.
+
 ---
 
 ## Top 5 highlights

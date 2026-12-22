@@ -30,6 +30,8 @@ Pushed to `ghcr.io/jackthomasanderson/glou-server-api` and `ghcr.io/jackthomasan
 | `dev` | `beta`, `sha-<full commit>` |
 | `main` | `latest`, `v<version of api/package.json>`, `sha-<full commit>` |
 
+Each build receives the name it is published under as the build argument `GLOU_IMAGE`. An image published under `ghcr.io/jackthomasanderson/` announces the move to `ghcr.io/bl00m-d3v/` (web banner, API start-up warning, `shared/image-move.ts`); builds without the argument (local, e2e, nightly fuzz) do not.
+
 ## Artifacts
 
 Download with `gh run download <run-id> -n <name>`:

@@ -9,6 +9,9 @@ d'une version range les notes à venir sous le nouveau titre `## vYYYY.MM[.PATCH
 
 ## À venir
 
+### Points d'attention
+- Glou déménage : les prochaines versions seront publiées uniquement sous ghcr.io/bl00m-d3v/glou-server-api et ghcr.io/bl00m-d3v/glou-server-web. Remplacez « jackthomasanderson » par « bl00m-d3v » dans votre docker-compose.yml pour continuer à recevoir les mises à jour.
+
 ## v2026.12.5
 
 ### Corrections

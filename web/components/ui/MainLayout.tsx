@@ -16,6 +16,7 @@ import { PHONE_ICON_BUTTON } from './touchTarget';
 import { AuthGuard } from '../auth/AuthGuard';
 import { ConflictResolutionModal } from '../offline/ConflictResolutionModal';
 import { BackupAlertBanner } from '../admin/BackupAlertBanner';
+import { ImageMoveBanner } from './ImageMoveBanner';
 import { useMe } from '@/hooks/useAuth';
 import { useAutoLock } from '@/hooks/useAutoLock';
 import { CATEGORY_TITLES } from '@/lib/inventory/category-titles';
@@ -196,6 +197,8 @@ export const MainLayout: React.FC<MainLayoutProps> = ({ children, protected: isP
 
         {/* #671: a failing backup, told to administrators on every page. */}
         <BackupAlertBanner />
+        {/* Images published under the old name: where the next versions are (shared/image-move.ts). */}
+        <ImageMoveBanner />
 
         {/* Page content */}
         <main id="main-content" tabIndex={-1} className="flex-1 pb-[var(--bottom-nav-h)] md:pb-0 outline-none">

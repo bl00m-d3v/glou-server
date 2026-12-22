@@ -13,6 +13,7 @@ import { encryptClearTwoFactorSecrets } from './lib/two-factor-secret';
 import { installEarlyExit, installGracefulShutdown } from './lib/graceful-shutdown';
 import { loadGeoDatabase } from './lib/device';
 import { DAILY_ALERTS_CRON, DAILY_ALERTS_HOUR, isAlertsCatchUpWindow } from './lib/alerts-schedule';
+import { imageMoveWarning } from './lib/image-move';
 
 // ─── Startup secret guard ────────────────────────────────────────────────────
 // Security hardening: `.env.example` ships two placeholder secrets
@@ -77,6 +78,9 @@ async function bootstrap(): Promise<void> {
   // #673: a stop while the database is still unreachable must not wait for
   // Docker's SIGKILL (Node is PID 1 and would otherwise ignore SIGTERM).
   installEarlyExit();
+  // An image published under the old name says where the next ones are (shared/image-move.ts).
+  const moveWarning = imageMoveWarning(process.env);
+  if (moveWarning) console.warn(`[startup] WARNING: ${moveWarning}`);
   logTimeZone();
   // #434: without the database, session locations and the trusted-device
   // country check are off; say so at boot, not at the first sign-in.

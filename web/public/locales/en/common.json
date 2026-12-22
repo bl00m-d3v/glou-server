@@ -3851,5 +3851,10 @@
       "QUANTITY_TOO_LARGE": "A line of this cellar would go over 1,000 bottles.",
       "CELLAR_NOT_FOUND": "This cellar no longer exists."
     }
+  },
+  "imageMove": {
+    "message": "Glou is moving: next versions will only be published as {{api}} and {{web}}. Replace \"jackthomasanderson\" with \"bl00m-d3v\" in your docker-compose.yml to keep receiving updates.",
+    "link": "Glou on GitHub",
+    "dismiss": "Hide for this session"
   }
 }

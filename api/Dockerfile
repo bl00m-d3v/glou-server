@@ -109,6 +109,13 @@ COPY --from=geo /geo/ ./geo/
 # at start-up from the working directory (src/lib/release-notes.ts). Read-only.
 COPY release-notes ./release-notes
 
+# Name the image is published under, passed by docker-publish.yml. An image
+# published under the old name warns at start-up that the next versions are
+# published elsewhere (shared/image-move.ts). Empty in local and e2e builds.
+# Declared last, so no layer above depends on it.
+ARG GLOU_IMAGE=
+ENV GLOU_IMAGE=$GLOU_IMAGE
+
 USER glou
 
 EXPOSE 3001
