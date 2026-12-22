@@ -10,7 +10,13 @@ Entries start with the pull request that introduced them where there is one.
 
 ## Unreleased
 
+### Changed
+- A cellar of more than 2,000 wines is listed, searched, filtered and selected whole: the ceiling is now 20,000 wines and 50,000 lines, read by batches on the server (#1087).
+- One file import takes 5,000 rows instead of 500, still all or nothing; the preview shows 200 lines at a time and a progress bar runs during the import. The server may now work up to four minutes on it (#1086).
+- CI: a change that only touches documentation no longer runs the tests, the end-to-end suite or the image builds.
+
 ### Fixed
+- The personal data export failed on a very large cellar (#1087).
 - A bulk action (move, trash, mark as drunk, delete tastings) whose answer was lost can be relaunched without being applied twice; when no answer came back the window now says so instead of "nothing was changed" (#1106).
 - A drinking window of a single year, or with a single bound, now reads "At its peak" for that year (#1098).
 - Deleting more than 500 tastings at once writes one audit-log entry with the total (#1107).

@@ -60,7 +60,7 @@ function unitFieldsOf(m: QueuedMutation): Record<string, unknown> {
   return Object.fromEntries(Object.entries(m.patch).filter(([field]) => UNIT_FIELD_SET.has(field) || field === 'smokeOne'));
 }
 
-/** #475: true when the list only holds the 2,000 most recent wines. */
+/** #475: true when the server cut the list at its ceiling (PRODUCT_LIST_LIMIT). */
 export function useProductsTruncated(): boolean {
   const { data } = useQuery<boolean>({
     queryKey: qk.products.truncated,

@@ -253,8 +253,11 @@ export interface ProductList {
   truncated: boolean;
 }
 
-/** Families listed at most by GET /api/products. */
-export const PRODUCT_LIST_LIMIT = 2000;
+/**
+ * Families listed at most by GET /api/products. #1087: a safety ceiling far
+ * above a real household, not a page size — the list holds the whole cellar.
+ */
+export const PRODUCT_LIST_LIMIT = 20_000;
 
 /** A field change recorded in the history (FEAT-05). */
 export interface FieldChange {

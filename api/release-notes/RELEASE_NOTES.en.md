@@ -8,7 +8,12 @@ One plain-text line per note, no Markdown. Releasing moves the upcoming notes un
 
 ## Upcoming
 
+### Improved
+- Cellars of more than 2,000 wines are now shown whole, up to 20,000 wines.
+- One file import now takes up to 5,000 rows instead of 500.
+
 ### Fixed
+- The personal data export no longer fails on a very large cellar.
 - Relaunching a bulk action whose answer was lost no longer applies it twice.
 - A wine whose drinking window is a single year is now "At its peak" that year.
 - Deleting many tastings at once shows as a single entry in the audit log.

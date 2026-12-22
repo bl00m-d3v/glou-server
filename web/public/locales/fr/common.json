@@ -2644,7 +2644,7 @@
       "noValidRows": "Aucune ligne valide à importer.",
       "nothingToAdd": "Tous ces vins sont déjà en cave : choisissez « Ajouter » sur une ligne pour l'importer quand même.",
       "confirmButton": "Confirmer l'import",
-      "confirmError": "L'import a échoué : réessayez. Les bouteilles déjà en stock ne seront pas importées une seconde fois.",
+      "confirmError": "L'import a échoué. Un import écrit toutes les lignes ou aucune : vérifiez votre cave, puis réessayez. Les bouteilles déjà en stock ne seront pas importées une seconde fois.",
       "uploadErrors": {
         "FILE_TOO_LARGE": "Ce fichier est trop volumineux pour être envoyé (2 Mo au maximum). Scindez-le en plusieurs fichiers plus petits.",
         "INVALID_FILE_TYPE": "Ce fichier n'est pas un CSV. Enregistrez-le au format « CSV UTF-8 » puis réessayez.",
@@ -2747,7 +2747,11 @@
         "quoted": "« {{header}} »"
       },
       "confirmUnits": "Importer {{what}}",
-      "confirmBoth": "Importer {{bottles}} et {{cigars}}"
+      "confirmBoth": "Importer {{bottles}} et {{cigars}}",
+      "showMore_one": "Afficher plus ({{count}} ligne restante)",
+      "showMore_other": "Afficher plus ({{count}} lignes restantes)",
+      "importing_one": "Import de {{count}} ligne, gardez cet écran ouvert.",
+      "importing_other": "Import de {{count}} lignes. Cela peut prendre quelques minutes : gardez cet écran ouvert."
     },
     "summary": {
       "title": "Tout est prêt !",

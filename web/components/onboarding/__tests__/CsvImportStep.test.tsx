@@ -3,7 +3,7 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import type { CsvImportPreview, CsvImportRow } from '@/lib/import/types';
 
 // #471 (FEAT-99): the preview lists the groups the import writes, counts
-// rows against the 500-row cap whatever the bottles, marks a wine already in
+// rows against the 5,000-row cap whatever the bottles, marks a wine already in
 // the cellar with "Ignore" chosen, announces the cellars it will create, and
 // a double click on "Confirm" sends the import once.
 
@@ -87,20 +87,36 @@ describe('CsvImportStep preview (FEAT-99)', () => {
   });
 
   // FEAT-99 c4, decision 39.
-  it('lets 500 rows through whatever the bottles they stand for', () => {
-    pickFile(Array.from({ length: 500 }, (_, i) => wine(`Wine ${i}`, { quantity: 12 })));
+  it('lets 5000 rows through whatever the bottles they stand for', () => {
+    pickFile(Array.from({ length: 5000 }, (_, i) => wine(`Wine ${i}`, { quantity: 12 })));
 
     expect(screen.queryByText(/onboarding\.csv\.tooManyRows/)).toBeNull();
     expect(isUnavailable(confirmButton())).toBe(false);
-  });
+  }, 30_000);
 
-  it('refuses 501 rows and says so, instead of importing part of the file', () => {
-    pickFile(Array.from({ length: 501 }, (_, i) => wine(`Wine ${i}`)));
+  it('refuses 5001 rows and says so, instead of importing part of the file', () => {
+    pickFile(Array.from({ length: 5001 }, (_, i) => wine(`Wine ${i}`)));
 
-    expect(screen.getByText('onboarding.csv.tooManyRows|501|500')).toBeInTheDocument();
+    expect(screen.getByText('onboarding.csv.tooManyRows|5001|5000')).toBeInTheDocument();
     expect(isUnavailable(confirmButton())).toBe(true);
     fireEvent.click(confirmButton());
     expect(confirmMutate).not.toHaveBeenCalled();
+  }, 30_000);
+
+  it('FEAT-123 draws a long preview 200 lines at a time, and imports every row', () => {
+    pickFile(Array.from({ length: 450 }, (_, i) => wine(`Wine ${i}`)));
+
+    expect(screen.getAllByRole('listitem')).toHaveLength(200);
+    fireEvent.click(screen.getByRole('button', { name: 'onboarding.csv.showMore|250' }));
+    expect(screen.getAllByRole('listitem')).toHaveLength(400);
+    fireEvent.click(confirmButton());
+    expect(confirmMutate.mock.calls[0][0].rows).toHaveLength(450);
+  });
+
+  it('FEAT-123 always draws a line that blocks the import, however far down the file', () => {
+    pickFile([...Array.from({ length: 250 }, (_, i) => wine(`Wine ${i}`)), wine('Too many', { quantity: 1001 })]);
+
+    expect(screen.getByText(/onboarding\.csv\.lineTooLarge/)).toBeInTheDocument();
   });
 
   // QP3.

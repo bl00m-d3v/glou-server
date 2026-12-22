@@ -601,7 +601,8 @@ export class ImportService {
         result.cigarReferences = cigarReferences.size;
         return result;
       },
-      // Up to CSV_IMPORT_MAX_ROWS (500) lines comfortably exceed Prisma's 5s
+      // Up to CSV_IMPORT_MAX_ROWS lines (about 20 s on a desktop, several times
+      // that on a small NAS) far exceed Prisma's 5s
       // interactive-transaction default, which rolled the whole import back
       // with no explanation (#161) — give it real headroom instead.
       { timeout: CSV_IMPORT_TRANSACTION_TIMEOUT_MS, maxWait: CSV_IMPORT_TRANSACTION_MAX_WAIT_MS },

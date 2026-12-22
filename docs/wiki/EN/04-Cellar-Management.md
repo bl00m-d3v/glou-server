@@ -72,6 +72,10 @@ Trashing a line, bottles (bulk action) or a whole wine is **restorable** from th
 * if it is the **wine itself** you moved to the trash, it is erased for good, **tastings included** (the confirmation window says so).
 Correcting a number with the reason "Input error" sends nothing to the trash: the bottles simply disappear (see [05-Bottle-Addition.md](./05-Bottle-Addition.md)).
 
+## Very large cellars
+
+The list, the search, the filters, the counters and **Select all matching the filters** cover the whole cellar, up to 20,000 wines and 50,000 lines of bottles; beyond, a banner says the list is cut. With 20,000 wines, the list takes about 10 seconds to open on a mid-range phone.
+
 ## Humidor hygrometry monitoring
 
 **TL;DR**: For a "Humidor"-type cellar, manually log your humidity readings to track history and get alerted when the latest measurement drifts outside your target range.

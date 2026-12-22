@@ -24,18 +24,21 @@ env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 jobs:
-  test:
+  # A change that only touches documentation runs neither tests nor builds:
+  # skipped jobs still satisfy the required checks `test` and `e2e` (a
+  # workflow-level `paths-ignore` would leave them pending for ever). `e2e` and
+  # the publishing jobs follow `test`. Should this job fail, `test` fails.
+  changes:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
     outputs:
-      geo_month: ${{ steps.geo.outputs.month }}
+      code: ${{ steps.diff.outputs.code }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-
-      # #434: month of the DB-IP database baked into the API image, read once
-      # so the amd64 and arm64 builds embed the same file (see api/Dockerfile).
-      - name: Pick the IP geolocation database month
-        id: geo
-        run: echo "month=$(date -u +%Y-%m)" >> "$GITHUB_OUTPUT"
+        with:
+          fetch-depth: 0
 
       # ISSUE_105: scans the checked-out tree for committed secrets before
       # anything else runs. The CLI directly, not gitleaks/gitleaks-action —
@@ -49,6 +52,51 @@ jobs:
           echo "e4eb209d04e20339d77122a3bdf9cd41351255cfb27ebcb75e85325e04f88924  gitleaks.tar.gz" | sha256sum -c -
           tar -xzf gitleaks.tar.gz gitleaks
           ./gitleaks detect --source . --no-git --redact -v
+
+      # A push is compared with the last commit this workflow succeeded on, not
+      # with the previous push: a failed or replaced run of a code change is
+      # then built by the next push, even a documentation one.
+      - name: Look for anything else than documentation
+        id: diff
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          BRANCH: ${{ github.ref_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          code=true
+          if [ "$EVENT" = pull_request ]; then
+            range="$PR_BASE...$PR_HEAD"
+          else
+            last=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/docker-publish.yml/runs?branch=$BRANCH&event=push&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // empty') || last=
+            range="${last:+$last..$GITHUB_SHA}"
+          fi
+          if [ -n "$range" ] && files=$(git diff --name-only --no-renames "$range"); then
+            code=$(printf '%s\n' "$files" | bash scripts/ci-needs-tests.sh)
+          fi
+          echo "code=$code" | tee -a "$GITHUB_OUTPUT"
+
+  test:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
+    runs-on: ubuntu-latest
+    outputs:
+      geo_month: ${{ steps.geo.outputs.month }}
+    steps:
+      # The secrets scan runs in `changes`, which is not a required check: its
+      # failure fails this one.
+      - name: Fail with the job before
+        if: needs.changes.result != 'success'
+        run: exit 1
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      # #434: month of the DB-IP database baked into the API image, read once
+      # so the amd64 and arm64 builds embed the same file (see api/Dockerfile).
+      - name: Pick the IP geolocation database month
+        id: geo
+        run: echo "month=$(date -u +%Y-%m)" >> "$GITHUB_OUTPUT"
 
       - name: Set up Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7

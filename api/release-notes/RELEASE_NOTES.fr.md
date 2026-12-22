@@ -9,7 +9,12 @@ d'une version range les notes à venir sous le nouveau titre `## vYYYY.MM[.PATCH
 
 ## À venir
 
+### Améliorations
+- Les caves de plus de 2 000 vins s'affichent désormais en entier, jusqu'à 20 000 vins.
+- Un import de fichier prend désormais jusqu’à 5 000 lignes au lieu de 500.
+
 ### Corrections
+- L'export des données personnelles n'échoue plus sur une très grande cave.
 - Relancer une action groupée dont la réponse s'est perdue ne l'applique plus deux fois.
 - Un vin dont la fenêtre de dégustation tient en une année est maintenant « À l'apogée » cette année-là.
 - Supprimer de nombreuses dégustations d'un coup donne une seule entrée dans le journal d'audit.

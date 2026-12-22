@@ -5,6 +5,7 @@ import qrcode from 'qrcode';
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
+import { readInBatches } from '../lib/read-in-batches';
 import { prisma, PrismaClientOrTx } from '../lib/prisma';
 import { RegisterInput, LoginInput } from '../schemas/auth.schema';
 import { UpdateProfileInput, UpdatePreferencesInput, UPLOADED_AVATAR_PATH } from '../schemas/user.schema';
@@ -1219,9 +1220,6 @@ export class AuthService {
     const user = await prisma.user.findUniqueOrThrow({
       where: { id: userId },
       include: {
-        // #471: each unit with its family, which holds the description.
-        // FEAT-93: and the cells of the cellar plan its copies occupy.
-        inventory: { where: { deletedAt: null }, include: { product: true, slots: UNIT_SLOTS_INCLUDE } },
         cellars: true,
         // #471: a collection holds families.
         collections: { include: { products: { select: { id: true, name: true } } } },
@@ -1260,7 +1258,17 @@ export class AuthService {
       },
     };
 
-    if (includes('inventory')) result.inventory = user.inventory;
+    // #471: each unit with its family, which holds the description.
+    // FEAT-93: and the cells of the cellar plan its copies occupy.
+    // #1087: by batches, a large cellar being too much for one read.
+    if (includes('inventory')) {
+      result.inventory = await readInBatches((page) => prisma.inventoryItem.findMany({
+        where: { userId, deletedAt: null },
+        include: { product: true, slots: UNIT_SLOTS_INCLUDE },
+        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+        ...page,
+      }), Number.MAX_SAFE_INTEGER);
+    }
     if (includes('cellars')) result.cellars = user.cellars;
     if (includes('collections')) result.collections = user.collections;
     if (includes('tastings')) result.tastingNotes = user.tastingNotes;

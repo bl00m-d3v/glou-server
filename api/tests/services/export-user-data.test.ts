@@ -5,7 +5,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 // to 500 rows.
 
 vi.mock('../../src/lib/prisma', () => ({
-  prisma: { user: { findUniqueOrThrow: vi.fn() } },
+  prisma: { user: { findUniqueOrThrow: vi.fn() }, inventoryItem: { findMany: vi.fn() } },
 }));
 vi.mock('bcryptjs', () => ({ default: { hash: vi.fn(), compare: vi.fn() } }));
 vi.mock('jsonwebtoken', () => ({ default: { sign: vi.fn() } }));
@@ -23,6 +23,7 @@ import { prisma } from '../../src/lib/prisma';
 import { authService, ALL_EXPORT_CATEGORIES } from '../../src/services/auth.service';
 
 const findUser = vi.mocked(prisma.user.findUniqueOrThrow);
+const findUnits = vi.mocked(prisma.inventoryItem.findMany);
 
 function dbUser() {
   return {
@@ -37,7 +38,6 @@ function dbUser() {
     twoFactorSecret: 'SECRET-2FA',
     backupCodes: ['SECRET-BACKUP'],
     pinHash: 'SECRET-PIN',
-    inventory: [{ id: 'i1' }],
     cellars: [{ id: 'c1' }],
     collections: [{ id: 'col1' }],
     tastingNotes: [{ id: 't1' }],
@@ -71,6 +71,8 @@ describe('authService.exportUserData (#224)', () => {
   beforeEach(() => {
     findUser.mockReset();
     findUser.mockResolvedValue(dbUser() as never);
+    findUnits.mockReset();
+    findUnits.mockResolvedValue([{ id: 'i1' }] as never);
   });
 
   it('exports every business category by default and says which ones', async () => {
@@ -97,10 +99,9 @@ describe('authService.exportUserData (#224)', () => {
   // #471: a bottle without its family would export a price and a cellar but no wine.
   it('exports each bottle with its family (the description of the wine)', async () => {
     await authService.exportUserData('u1');
-    const args = findUser.mock.calls[0][0] as { include: { inventory: Record<string, unknown> } };
     // FEAT-93: and the cells of the plan its copies occupy.
-    expect(args.include.inventory).toEqual({
-      where: { deletedAt: null },
+    expect(findUnits.mock.calls[0][0]).toMatchObject({
+      where: { userId: 'u1', deletedAt: null },
       include: {
         product: true,
         slots: { where: { deletedAt: null }, select: { id: true, column: true, row: true }, orderBy: [{ row: 'asc' }, { column: 'asc' }] },

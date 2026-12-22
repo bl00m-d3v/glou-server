@@ -10,9 +10,12 @@ This repository has two workflows: `docker-publish.yml` (tests, end-to-end check
 
 A new run cancels the in-progress run of the same ref only for pull requests. The default `GITHUB_TOKEN` permission is `contents: read`; only `build-and-push` and `publish-manifest` get `packages: write`.
 
+**Documentation-only changes** (root `*.md`, `docs/`, `LICENSE`, issue and PR templates) run `changes` alone: the other jobs are skipped, which satisfies the required checks. The list is `scripts/ci-needs-tests.sh`; two wiki pages read by a web test and `THIRD_PARTY_NOTICES.md` count as code. On a push, the comparison is with the last commit the workflow succeeded on.
+
 **Jobs, in order**
 
-1. `test`: secrets scan (gitleaks CLI, `--no-git`), `npm audit --omit=dev --audit-level=critical` for `api/` and `web/`, Prisma client generation, typecheck, lint and unit tests for both packages, then the `THIRD_PARTY_NOTICES.md` check (below).
+0. `changes`: secrets scan (gitleaks CLI, `--no-git`), then whether anything else than documentation changed.
+1. `test`: `npm audit --omit=dev --audit-level=critical` for `api/` and `web/`, Prisma client generation, typecheck, lint and unit tests for both packages, then the `THIRD_PARTY_NOTICES.md` check (below).
 2. `e2e` (needs `test`): typechecks the specs, builds `docker-compose.e2e.yml`, starts the stack, runs the SQL migration benches and shell checks (`e2e/migration/`, `e2e/check-*.sh`), then the Playwright user-journey suite inside Playwright's official image (20 min timeout). The fuzz spec `monkey.spec.ts` is not part of it.
 3. `build-and-push` (needs `test` and `e2e`, pushes only): one job per image (`api`, `web`) and architecture (`amd64`, `arm64`), each on a native runner (`ubuntu-latest` and `ubuntu-24.04-arm`), 45 min timeout. Each pushes its image by digest only. Provenance and SBOM are enabled.
 4. `publish-manifest` (needs `build-and-push`): per image, joins the two digests into one multi-arch manifest and pushes the tags.

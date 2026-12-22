@@ -89,7 +89,10 @@ export function createApp(): express.Express {
   // A body over the limit, or one that is not valid JSON, is rejected by
   // body-parser with a tagged error; `errorMiddleware` turns those into 413 /
   // 400 rather than the blanket 500 they used to produce (ISSUE_105).
-  app.use(express.json({ limit: '2mb' }));
+  // #1086: an import confirms thousands of rows at once; that route parses its
+  // own larger body, behind authentication (import.router.ts).
+  const parseJson = express.json({ limit: '2mb' });
+  app.use((req, res, next) => (/^\/api\/import\/csv\/confirm\/?$/i.test(req.path) ? next() : parseJson(req, res, next)));
 
   // CSRF: reject clearly cross-site state-changing requests (see middleware).
   app.use('/api', csrfGuard);

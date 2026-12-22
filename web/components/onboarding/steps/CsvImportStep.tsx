@@ -1,6 +1,6 @@
 'use client';
 import { useId, useRef, useState } from 'react';
-import { Button, Chip, Radio, RadioGroup } from '@heroui/react';
+import { Button, Chip, Radio, RadioGroup, Progress } from '@heroui/react';
 import { CheckCircle2, Cigarette, Package, SkipForward, Upload, Warehouse, XCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { CSV_COLUMN_CHOICE_ERROR_CODES, CSV_IMPORT_MAX_COLUMNS, CSV_IMPORT_MAX_COPIES, CSV_IMPORT_MAX_ROWS } from '@shared/import';
@@ -9,6 +9,9 @@ import { CsvColumnChoice, CsvImportColumn, CsvImportError, CsvImportField, CsvIm
 import { chooseColumn, displacedHeaders, requiredSources } from '@/lib/import/columns';
 import { CsvColumnMapping, type ColumnMove } from '@/components/import/CsvColumnMapping';
 import { useOfflineBlocked } from '@/components/offline/OfflineBlockedButton';
+
+/** #1086: preview lines drawn at first, and added by "Show more". */
+const PREVIEW_PAGE = 200;
 
 /** #1035: reasons about the whole file (row 1, the header line), not about one row. */
 const FILE_ERRORS = new Set(['INVALID_ENCODING', 'UNRECOGNIZED_COLUMNS', 'MISSING_COLUMNS', 'TOO_MANY_COLUMNS']);
@@ -63,6 +66,8 @@ export function CsvImportStep({ cellarId, onImported, onBack, backLabel }: CsvIm
   const [outOfStockRows, setOutOfStockRows] = useState(0);
   /** Keys of the lines of a wine already in the cellar that the member chose to add. */
   const [added, setAdded] = useState<ReadonlySet<string>>(new Set());
+  /** #1086: preview lines drawn; a file of thousands of rows is revealed by pages. */
+  const [shown, setShown] = useState(PREVIEW_PAGE);
   // A second click before the first one's answer must not send the import twice.
   const sending = useRef(false);
   const overLimit = rows.length > CSV_IMPORT_MAX_ROWS;
@@ -96,6 +101,7 @@ export function CsvImportStep({ cellarId, onImported, onBack, backLabel }: CsvIm
     setUnrecognizedCount(0);
     setOutOfStockRows(0);
     setAdded(new Set());
+    setShown(PREVIEW_PAGE);
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
@@ -137,6 +143,7 @@ export function CsvImportStep({ cellarId, onImported, onBack, backLabel }: CsvIm
     setChoices([]);
     setMove(null);
     setAdded(new Set());
+    setShown(PREVIEW_PAGE);
     read(picked, []);
   };
 
@@ -205,6 +212,10 @@ export function CsvImportStep({ cellarId, onImported, onBack, backLabel }: CsvIm
       ? t('onboarding.csv.confirmUnits', { what: t(bottles > 0 ? 'onboarding.csv.rowQuantity' : 'onboarding.csv.rowCigars', { count: bottles || cigars }) })
       : t('onboarding.csv.confirmButton');
   const rowErrors = errors.filter((e) => !FILE_ERRORS.has(e.reason));
+  // A line that blocks the import is always drawn, however far down the file.
+  const shownLines = lines.filter((line, i) => i < shown || line.tooLarge);
+  const shownErrors = rowErrors.slice(0, shown);
+  const hidden = lines.length - shownLines.length + rowErrors.length - shownErrors.length;
 
   const handleConfirm = () => {
     if (sending.current || offline) return;
@@ -333,7 +344,7 @@ export function CsvImportStep({ cellarId, onImported, onBack, backLabel }: CsvIm
 
               {(lines.length > 0 || rowErrors.length > 0) && (
                 <ul className="max-h-72 overflow-y-auto border border-divider rounded-lg divide-y divide-divider">
-                  {lines.map((line) => (
+                  {shownLines.map((line) => (
                     <li key={line.key} className="px-3 py-2 text-sm flex flex-col gap-1">
                       <div className="flex items-center justify-between gap-2">
                         <span className="truncate">{line.row.name} — {line.row.producer}</span>
@@ -377,12 +388,18 @@ export function CsvImportStep({ cellarId, onImported, onBack, backLabel }: CsvIm
                       )}
                     </li>
                   ))}
-                  {rowErrors.map((e) => (
+                  {shownErrors.map((e) => (
                     <li key={`err-${e.row}`} className="px-3 py-2 text-sm text-danger bg-danger-50 break-words">
                       {errorText(e)}
                     </li>
                   ))}
                 </ul>
+              )}
+
+              {hidden > 0 && (
+                <Button size="sm" variant="light" className="self-center" onPress={() => setShown((n) => n + PREVIEW_PAGE)}>
+                  {t('onboarding.csv.showMore', { count: hidden })}
+                </Button>
               )}
 
               {rows.length === 0 && (
@@ -405,6 +422,9 @@ export function CsvImportStep({ cellarId, onImported, onBack, backLabel }: CsvIm
 
       {/* On a phone the foot stays in view while a long list of columns scrolls (ux-ui.md §10.12.1). */}
       <div className="sticky bottom-0 z-10 -mx-6 mt-2 flex flex-col gap-2 bg-content1 px-6 py-3">
+        {confirm.isPending && (
+          <Progress size="sm" isIndeterminate label={t('onboarding.csv.importing', { count: rows.length })} />
+        )}
         {blockedReason && fileName && (
           <p id={reasonId} className="text-xs text-foreground-600 sm:text-right" data-testid="csv-confirm-reason">{blockedReason}</p>
         )}

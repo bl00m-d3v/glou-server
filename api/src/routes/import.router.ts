@@ -1,4 +1,4 @@
-import { Router, Request, Response } from 'express';
+import express, { Router, Request, Response } from 'express';
 import { ZodError } from 'zod';
 import { authMiddleware, getClientIp } from '../middleware/auth.middleware';
 import { csvUpload } from '../middleware/upload.middleware';
@@ -40,7 +40,10 @@ router.post('/csv/preview', csvUpload.single('file'), async (req: Request, res: 
 // Persists rows previously returned as `valid` by /preview. Re-validates
 // server-side rather than trusting the client-held array.
 
-router.post('/csv/confirm', async (req: Request, res: Response): Promise<void> => {
+// #1086: CSV_IMPORT_MAX_ROWS rows of a 2 MB file weigh more than the file once in JSON.
+const parseConfirmBody = express.json({ limit: '12mb' });
+
+router.post('/csv/confirm', parseConfirmBody, async (req: Request, res: Response): Promise<void> => {
   const ip = getClientIp(req);
   try {
     const { rows, cellarId, choices } = confirmCsvImportSchema.parse(req.body);

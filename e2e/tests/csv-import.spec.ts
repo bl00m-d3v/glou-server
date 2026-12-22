@@ -5,7 +5,7 @@ import { test, expect, type APIRequestContext, type APIResponse } from '@playwri
  * bottle. A row of quantity 6 is a group ×6; identical rows of one file add
  * up; a row joins the family of the same wine; a wine already in the cellar
  * is left out unless the member chose to add it; an unknown cellar is
- * created; the cap is 500 rows, whatever the bottles; a second "Confirm"
+ * created; the cap is 5,000 rows, whatever the bottles; a second "Confirm"
  * adds nothing.
  *
  * Run here rather than in `api/tests/` because those mock Prisma: the
@@ -233,7 +233,7 @@ test.describe('CSV import by groups (#471, FEAT-99)', () => {
     }
   });
 
-  test('c4: 500 rows are accepted however many bottles they stand for, 501 are refused', async ({ page }) => {
+  test('c4: the cap counts rows, not bottles: 500 rows of 2 are accepted, 5,001 rows are refused', async ({ page }) => {
     const api = page.request;
     const id = stamp();
     const cellars: string[] = [];
@@ -245,7 +245,7 @@ test.describe('CSV import by groups (#471, FEAT-99)', () => {
       const { valid } = await preview(api, ['name,producer,category,vintage,quantity,price', ...rows].join('\n'));
       expect(valid).toHaveLength(500);
 
-      const tooMany = await confirm(api, [...valid, { ...valid[0], purchasePrice: 999 }], cellarId);
+      const tooMany = await confirm(api, Array.from({ length: 5001 }, () => valid[0]), cellarId);
       expect(tooMany.status()).toBe(400);
       expect(await tooMany.text()).toContain('TOO_MANY_ROWS');
 
