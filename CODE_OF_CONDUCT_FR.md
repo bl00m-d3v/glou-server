@@ -64,7 +64,7 @@ désigné lors d'un événement en ligne ou hors ligne.
 
 Les cas de comportement abusif, harcelant ou tout autre comportement
 inacceptable peuvent être signalés au mainteneur du projet,
-[@jackthomasanderson](https://github.com/jackthomasanderson), via la méthode de
+[@bl00m-d3v](https://github.com/bl00m-d3v), via la méthode de
 contact indiquée sur son profil GitHub. Toutes les plaintes seront examinées et
 feront l'objet d'une enquête rapide et équitable.
 

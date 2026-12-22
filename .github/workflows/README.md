@@ -23,7 +23,7 @@ There is no QEMU emulation: the arm64 images are built on an arm64 runner. A ful
 
 ## Published images
 
-Pushed to `ghcr.io/jackthomasanderson/glou-server-api` and `ghcr.io/jackthomasanderson/glou-server-web`, authenticated with `GITHUB_TOKEN` (no secret to create):
+Pushed to `ghcr.io/bl00m-d3v/glou-server-api` and `ghcr.io/bl00m-d3v/glou-server-web`, authenticated with `GITHUB_TOKEN` (no secret to create):
 
 | Branch | Tags |
 | --- | --- |

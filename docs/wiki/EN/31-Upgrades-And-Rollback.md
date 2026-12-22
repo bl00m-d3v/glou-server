@@ -23,8 +23,8 @@ Glou applies its database migrations automatically when the API starts, and **mi
 1. Note the images in use so you can return to them:
    ```bash
    docker compose images
-   docker image inspect --format '{{index .RepoDigests 0}}' ghcr.io/jackthomasanderson/glou-server-api:latest
-   docker image inspect --format '{{index .RepoDigests 0}}' ghcr.io/jackthomasanderson/glou-server-web:latest
+   docker image inspect --format '{{index .RepoDigests 0}}' ghcr.io/bl00m-d3v/glou-server-api:latest
+   docker image inspect --format '{{index .RepoDigests 0}}' ghcr.io/bl00m-d3v/glou-server-web:latest
    ```
    Keep the two `…@sha256:…` lines.
 2. Pull and recreate: `docker compose pull && docker compose up -d`.
@@ -66,7 +66,7 @@ Every stable release is published under an immutable version tag such as `v2026.
 Fallbacks if you do not know that release: every build is also published under a tag named `sha-` followed by the full commit SHA it was built from (e.g. `…glou-server-api:sha-a1b2c3…`), and you can go back by **digest** if you noted it before updating. To read the commit of an image still on the host: `docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' <image>` prints the bare SHA: pin the image to `:sha-` followed by it.
 
 1. Stop the stack: `docker compose down` (this keeps your volumes).
-2. In `docker-compose.yml`, pin the two images to the release tag you want, for example `image: ghcr.io/jackthomasanderson/glou-server-api:v2026.10.0` (same for `glou-server-web`), or, as a fallback, to a `sha-…` commit tag or the digests you noted, e.g. `image: ghcr.io/jackthomasanderson/glou-server-api@sha256:…`.
+2. In `docker-compose.yml`, pin the two images to the release tag you want, for example `image: ghcr.io/bl00m-d3v/glou-server-api:v2026.10.0` (same for `glou-server-web`), or, as a fallback, to a `sha-…` commit tag or the digests you noted, e.g. `image: ghcr.io/bl00m-d3v/glou-server-api@sha256:…`.
 3. Start only the database: `docker compose up -d db`.
 4. Restore the backup taken before the upgrade (the `glou-backup-before-migration-….sql.gz` file in the `./backups` folder, next to `docker-compose.yml`; if the update brought no migration, your latest `glou-backup-….sql.gz`) with the two commands of [Disaster recovery](./30-Disaster-Recovery.md) step 4: check the file, then restore it.
 5. Start everything: `docker compose up -d`. The older API finds a database matching its own version and starts normally.

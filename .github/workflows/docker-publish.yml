@@ -19,8 +19,8 @@ permissions:
   contents: read
 
 env:
-  IMAGE_API: ghcr.io/jackthomasanderson/glou-server-api
-  IMAGE_WEB: ghcr.io/jackthomasanderson/glou-server-web
+  IMAGE_API: ghcr.io/bl00m-d3v/glou-server-api
+  IMAGE_WEB: ghcr.io/bl00m-d3v/glou-server-web
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 jobs:
