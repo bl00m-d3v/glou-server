@@ -47,10 +47,16 @@ export function SourceReadingsBlocks({ readings, guest = false }: { readings: So
   const priceText = hasPrice ? (() => {
     try { return new Intl.NumberFormat(lang, { style: 'currency', currency: readings.seenPriceCurrency! }).format(readings.seenPrice!); } catch { return `${formatNumber(readings.seenPrice!, lang)} ${readings.seenPriceCurrency}`; }
   })() : '';
+  const linkPrice = hasPrice && priceOrigin?.provider === 'link';
+  const vivinoPrice = hasPrice && !linkPrice;
+  // Each reading carries its own page; the same page is named once.
+  const vivinoOrigins = [hasRating ? ratingOrigin : null, vivinoPrice ? priceOrigin : null]
+    .filter((source, index, all): source is EnrichmentFieldSource => !!source && all.findIndex((other) => other?.url === source.url) === index);
+  const notCounted = t(guest ? 'enrichment.onVivino.notCountedGuest' : 'enrichment.onVivino.notCounted');
 
   return (
     <>
-      {(hasRating || hasPrice) && (
+      {(hasRating || vivinoPrice) && (
         <section aria-label={t('enrichment.onVivino.title')} className="rounded-medium bg-content2 p-3" data-testid="on-vivino">
           <h3 className="text-sm font-semibold">{t('enrichment.onVivino.title')}</h3>
           <dl className="mt-1 flex flex-col gap-1 text-sm">
@@ -63,16 +69,27 @@ export function SourceReadingsBlocks({ readings, guest = false }: { readings: So
                 </dd>
               </div>
             )}
-            {hasPrice && (
+            {vivinoPrice && (
               <div>
-                <dt className="inline font-semibold">{priceOrigin?.provider === 'link' ? t('enrichment.review.seenPrice') : t('enrichment.review.seenPriceVivino')} </dt>
+                <dt className="inline font-semibold">{t('enrichment.review.seenPriceVivino')} </dt>
                 <dd className="inline">{priceText}{' · '}{readOn(readings.seenPriceReadAt, 'masculine')}</dd>
               </div>
             )}
           </dl>
           <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-foreground-500">
-            {(ratingOrigin ?? priceOrigin) && <SourceMention source={(ratingOrigin ?? priceOrigin)!} t={t} />}
-            {t(guest ? 'enrichment.onVivino.notCountedGuest' : 'enrichment.onVivino.notCounted')}
+            {vivinoOrigins.map((source) => <SourceMention key={source.url} source={source} t={t} />)}
+            {notCounted}
+          </p>
+        </section>
+      )}
+      {/* #1115: a price read from a pasted link is never under Vivino's name. */}
+      {linkPrice && (
+        <section aria-label={t('enrichment.review.seenPrice')} className="rounded-medium bg-content2 p-3" data-testid="price-seen">
+          <h3 className="text-sm font-semibold">{t('enrichment.review.seenPrice')}</h3>
+          <p className="mt-1 text-sm">{priceText}{' · '}{readOn(readings.seenPriceReadAt, 'masculine')}</p>
+          <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-foreground-500">
+            <SourceMention source={priceOrigin!} t={t} />
+            {notCounted}
           </p>
         </section>
       )}

@@ -407,3 +407,26 @@ describe('POST /api/products/bulk-move, bulk-trash, bulk-drink (FEAT-111)', () =
     expect(auditLog).not.toHaveBeenCalled();
   });
 });
+
+describe('FEAT-122-AC1: a bulk action relaunched after its answer was lost (#1106)', () => {
+  const W = '3f0c5b9e-1d2a-4c3b-9f4e-5a6b7c8d9e0f';
+  const outcome = { result: { wines: 1, units: 1 }, entries: [] } as never;
+
+  it.each([
+    ['bulk-move', { productIds: [W], cellarId: null }, 'move'],
+    ['bulk-trash', { productIds: [W] }, 'trash'],
+    ['bulk-drink', { items: [{ productId: W, count: 1 }] }, 'drink'],
+  ] as const)('%s with the same key changes the stock once and gives the first answer back', async (route, body, method) => {
+    vi.mocked(bulkStockService.move).mockResolvedValue(outcome);
+    vi.mocked(bulkStockService.trash).mockResolvedValue({ ...(outcome as object), deletedAt: new Date() } as never);
+    vi.mocked(bulkStockService.drink).mockResolvedValue(outcome);
+    const send = () => request(app).post(`/api/products/${route}`).set('Idempotency-Key', `key-${route}-0001`).send(body);
+
+    const first = await send();
+    const replay = await send();
+
+    expect(bulkStockService[method]).toHaveBeenCalledTimes(1);
+    expect(replay.status).toBe(200);
+    expect(replay.body).toEqual(first.body);
+  });
+});

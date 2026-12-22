@@ -3,6 +3,7 @@ import { tastingsService } from '../services/tastings.service';
 import { bulkDeleteTastingsSchema, tastingCreateSchema, tastingPatchSchema } from '../schemas/tastings.schema';
 import { paginationQuerySchema } from '../schemas/pagination.schema';
 import { authMiddleware } from '../middleware/auth.middleware';
+import { idempotent } from '../middleware/idempotency.middleware';
 import { firstStr, routeParam } from '../lib/http';
 import { logTastingBulkDeletion, logTastingDeletion } from '../lib/tasting-audit';
 
@@ -73,14 +74,14 @@ router.delete('/:id', async (req: Request, res: Response) => {
 // FEAT-113: POST rather than DELETE with a body (which proxies may drop),
 // like /api/products/bulk-trash. Same rights as deleting one tasting: any
 // member (a guest has no session, refused by authMiddleware). FEAT-120: one
-// audit row for the whole action, however many tastings.
-router.post('/bulk-delete', async (req: Request, res: Response) => {
+// audit row for the whole action, however many tastings and requests (#1107).
+router.post('/bulk-delete', idempotent, async (req: Request, res: Response) => {
   const validation = bulkDeleteTastingsSchema.safeParse(req.body);
   if (!validation.success) {
     return res.status(400).json({ error: 'VALIDATION_ERROR', details: validation.error.format() });
   }
   const { deleted, notFound, deletedIds } = await tastingsService.bulkDelete(validation.data.ids);
-  logTastingBulkDeletion(req, deletedIds, notFound);
+  await logTastingBulkDeletion(req, deletedIds, notFound, validation.data.actionId);
   res.json({ data: { deleted, notFound } });
 });
 

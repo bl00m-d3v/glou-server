@@ -255,6 +255,27 @@ describe('BulkWinesDialog in batches (FEAT-117)', () => {
     expect([...sent[0], ...sent[1], ...sent.slice(3).flat()]).toEqual(ids);
   });
 
+  it('FEAT-122-AC1: an answer lost on a single request offers the relaunch, sent under the same key, and never says nothing was changed', async () => {
+    const keys: string[] = [];
+    vi.stubGlobal('fetch', vi.fn(async (_url: string, init?: RequestInit) => {
+      keys.push((init!.headers as Record<string, string>)['Idempotency-Key']);
+      if (keys.length === 1) throw new TypeError('Failed to fetch');
+      return new Response(JSON.stringify({ data: { wines: 1, units: 6 } }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    }));
+    const onDone = open('trash', many.slice(0, 1).map((wine) => wine.id), vi.fn(), many);
+    fireEvent.click(confirmButton('Mettre à la corbeille'));
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent(/peut-être été appliquée/);
+    expect(toast.notifyError).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Relancer le reste' }));
+    await waitFor(() => expect(onDone).toHaveBeenCalled());
+    expect(keys).toHaveLength(2);
+    expect(keys[0]).toBeTruthy();
+    expect(keys[1]).toBe(keys[0]);
+  });
+
   it('FEAT-117-AC2: the progress reads "500 / 3 000" while it runs', async () => {
     let release: () => void = () => {};
     let calls = 0;

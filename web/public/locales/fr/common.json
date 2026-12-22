@@ -3847,6 +3847,7 @@
     "interrupted_tasting_one": "Interrompu : {{done}} dégustation sur {{total}} supprimée. Les autres n'ont pas été supprimées.",
     "interrupted_tasting_other": "Interrompu : {{done}} dégustations sur {{total}} supprimées. Les autres n'ont pas été supprimées.",
     "resume": "Relancer le reste",
+    "unanswered": "Interrompu : {{done}} / {{total}} confirmés. La réponse du serveur s'est perdue : la dernière demande a peut-être été appliquée. La relancer ne l'appliquera pas deux fois.",
     "reason": {
       "other": "La dernière demande a échoué.",
       "COUNT_ABOVE_STOCK": "Un des vins n'a plus autant de bouteilles en cave.",

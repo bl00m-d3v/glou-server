@@ -32,9 +32,11 @@ export function BatchProgress({ progress, unit, onResume }: BatchProgressProps) 
       <div className="flex flex-col gap-2" data-testid="batch-interrupted">
         {/* Keyed on the attempt: a relaunch that fails again is a new alert, read out again. */}
         <p key={progress.attempt} role="alert" className="text-sm text-warning-600">
-          {t('batchProgress.interrupted', { count: progress.done, done, total, context })}
-          {' '}
-          {t(progress.reason ?? 'batchProgress.reason.other')}
+          {/* #1106: with no answer, "the rest has not been changed" would be a guess. */}
+          {!progress.unanswered && `${t('batchProgress.interrupted', { count: progress.done, done, total, context })} `}
+          {progress.unanswered
+            ? t('batchProgress.unanswered', { done, total })
+            : t(progress.reason ?? 'batchProgress.reason.other')}
         </p>
         <OfflineBlockedButton blocked={offline} color="primary" variant="flat" className="min-h-11 h-auto py-2 whitespace-normal" onPress={onResume}>
           {t('batchProgress.resume')}
