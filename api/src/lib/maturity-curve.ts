@@ -108,8 +108,9 @@ export function readinessIndex({ shape, from, to, year }: ReadinessInput): numbe
   }
 
   const span = hi - lo;
-  const t = span <= 0 ? 0.5 : (y - lo) / span;
-  return clamp01(shapeCore(curve, t));
+  // #1098: a single year (or a single bound) is the peak, whatever the shape.
+  if (span <= 0) return 1;
+  return clamp01(shapeCore(curve, (y - lo) / span));
 }
 
 /** Readiness as an integer percentage in [0, 100], or `null`. */

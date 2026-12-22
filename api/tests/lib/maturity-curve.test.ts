@@ -98,3 +98,11 @@ describe('maturity-curve — readinessIndex', () => {
     );
   });
 });
+
+describe('FEAT-122-AC5: a window of a single year is at its peak for all of it (#1098)', () => {
+  it.each(['LINEAR', 'BELL', 'EARLY_BELL', 'LATE_BELL', 'TWIN_PEAK', 'PLATEAU'] as const)('%s curve', (shape) => {
+    expect(readinessPercent({ shape, from: 2026, to: 2026, year: 2026 })).toBe(100);
+    expect(readinessPercent({ shape, from: 2026, to: null, year: 2026 })).toBe(100);
+    expect(readinessPercent({ shape, from: null, to: 2026, year: 2026 })).toBe(100);
+  });
+});
