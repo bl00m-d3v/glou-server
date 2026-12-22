@@ -86,7 +86,7 @@ describe('AddUnitsAction', () => {
     expect(within(dialog).getByText('Cuvée X 2020')).toBeInTheDocument();
     expect(within(dialog).getByLabelText('Nombre de bouteilles')).toHaveValue(1);
     expect(within(dialog).getByLabelText("Prix d'une bouteille")).toBeInTheDocument();
-    expect(within(dialog).getByLabelText('Taille de bouteille')).toBeInTheDocument();
+    expect(within(dialog).getAllByLabelText('Taille de bouteille')[0]).toBeInTheDocument();
     expect(within(dialog).getByLabelText("Date d'achat")).toHaveValue(todayLocalIso());
     expect(within(dialog).queryByLabelText('Région')).toBeNull();
     expect(within(dialog).queryByLabelText('Nom')).toBeNull();

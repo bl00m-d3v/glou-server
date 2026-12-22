@@ -1,4 +1,5 @@
 'use client';
+import { BottleSizeSelect } from '@/components/inventory/BottleSizeSelect';
 import { PHONE_TARGET } from '@/components/ui/touchTarget';
 import React, { useState } from 'react';
 import {
@@ -564,11 +565,12 @@ export function WishlistDashboard() {
                   </div>
                 ) : (
                 <div className="grid grid-cols-2 gap-4">
-                  <Input
+                  <BottleSizeSelect
                     label={t('wishlist.convert.bottleSize')}
+                    category={convertTarget?.category ?? 'wine'}
                     value={convertForm.bottleSize}
-                    onValueChange={(v) => setConvertForm((f) => ({ ...f, bottleSize: v }))}
-                    variant="bordered" size="md" radius="md" labelPlacement="outside"
+                    onChange={(v) => setConvertForm((f) => ({ ...f, bottleSize: v }))}
+                    size="md" labelPlacement="outside"
                   />
                   {/* #471 (FEAT-92, point 15): the number bought, one group — the number wished for by default. */}
                   <ParsedNumberInput

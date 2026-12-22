@@ -3872,5 +3872,19 @@
     "message": "Glou is moving: next versions will only be published as {{api}} and {{web}}. Replace \"jackthomasanderson\" with \"bl00m-d3v\" in your docker-compose.yml to keep receiving updates.",
     "link": "Glou on GitHub",
     "dismiss": "Hide for this session"
+  },
+  "bottleSizes": {
+    "piccolo": "Piccolo",
+    "fillette": "Half bottle",
+    "clavelin": "Clavelin",
+    "bottle": "Bottle",
+    "magnum": "Magnum (2 bottles)",
+    "jeroboam": "Jeroboam (4 bottles)",
+    "rehoboam": "Rehoboam (6 bottles)",
+    "jeroboamBordeaux": "Bordeaux jeroboam",
+    "mathusalem": "Methuselah (8 bottles)",
+    "salmanazar": "Salmanazar (12 bottles)",
+    "balthazar": "Balthazar (16 bottles)",
+    "nebuchadnezzar": "Nebuchadnezzar (20 bottles)"
   }
 }

@@ -112,7 +112,7 @@ test.describe('add bottles and correct a number (#471, A2)', () => {
     const rows = (await detail(api, first.productId)).items;
     expect(rows.map((unit) => [unit.cellarId, unit.quantity, unit.purchasedAt === '2026-01-15', unit.bottleSize]).sort())
       .toEqual([
-        [garage, 1, false, 'Magnum'],
+        [garage, 1, false, '1.5L'],
         [garage, 1, true, null],
         [garage, 7, false, null],
         [kitchen, 2, false, null],

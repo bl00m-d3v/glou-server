@@ -1,4 +1,5 @@
 'use client';
+import { BottleSizeSelect } from '@/components/inventory/BottleSizeSelect';
 import React, { useState, useEffect, useRef } from 'react';
 import { flushSync } from 'react-dom';
 import {
@@ -682,12 +683,11 @@ export function InventoryForm({
                           }))}
                           min={1} max={MAX_COPIES}
                         />
-                        <Input
+                        <BottleSizeSelect
                           label={t('inventory.fields.bottleSize')}
-                          variant="bordered"
-                          size="sm"
+                          category={values.category ?? ''}
                           value={values.bottleSize ?? ''}
-                          onValueChange={(v) => setField('bottleSize', v)}
+                          onChange={(v) => setField('bottleSize', v)}
                         />
                         <ParsedNumberInput decimal
                           data-testid="inventory-unit-price-input"

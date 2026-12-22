@@ -218,7 +218,7 @@ describe('ImportService.previewCsv — group columns', () => {
     ));
     expect(result.errors).toEqual([]);
     expect(result.valid).toEqual([
-      { name: 'Pétrus', producer: 'Château Pétrus', category: 'wine', cellar: 'Garage', purchasedAt: '2024-03-15', bottleSize: 'Magnum', quantity: 2 },
+      { name: 'Pétrus', producer: 'Château Pétrus', category: 'wine', cellar: 'Garage', purchasedAt: '2024-03-15', bottleSize: '1.5L', quantity: 2 },
       { name: 'Robusto', producer: 'Cohiba', category: 'cigar', cellar: 'Humidor', purchasedAt: '2024-03-05', format: 'Robusto', cigarsPerBox: 25, quantity: 3 },
       { name: 'Siglo', producer: 'Cohiba', category: 'cigar', cigarsPerBox: 'single', quantity: 4 },
     ]);
@@ -304,11 +304,11 @@ describe('ImportService.confirmImport', () => {
     await importService.confirmImport('u1', [
       row({ quantity: 6, purchasedAt: '2024-01-10' }),
       row({ quantity: 2, purchasedAt: '2024-06-10' }),
-      row({ quantity: 1, purchasedAt: '2024-06-10', bottleSize: 'Magnum' }),
+      row({ quantity: 1, purchasedAt: '2024-06-10', bottleSize: '1.5L' }),
     ], null);
     expect(db.products).toHaveLength(1);
     expect(db.units.map((u) => [u.quantity, u.purchasedAt?.toISOString().slice(0, 10), u.bottleSize])).toEqual([
-      [6, '2024-01-10', null], [2, '2024-06-10', null], [1, '2024-06-10', 'Magnum'],
+      [6, '2024-01-10', null], [2, '2024-06-10', null], [1, '2024-06-10', '1.5L'],
     ]);
   });
 
@@ -738,22 +738,22 @@ describe('exports of other cellar software (#1035)', () => {
     expect(valid).toEqual([
       {
         name: 'Château Talbot', producer: 'Château Talbot', category: 'wine', vintage: 2015, quantity: 3, purchasePrice: 45,
-        estimatedValue: 60, purchasePlace: 'Lavinia', purchasedAt: '2019-03-04', cellar: 'Home', location: 'A1', bottleSize: '750ml', region: 'Bordeaux',
+        estimatedValue: 60, purchasePlace: 'Lavinia', purchasedAt: '2019-03-04', cellar: 'Home', location: 'A1', bottleSize: '75cl', region: 'Bordeaux',
         color: 'red', appellation: 'Saint-Julien', grapeVarieties: ['Cabernet Sauvignon Blend'], peakMaturityFrom: 2022, peakMaturityTo: 2035,
       },
       {
         name: 'Bollinger Champagne Brut Special Cuvée', producer: 'Bollinger', category: 'sparkling', quantity: 2, purchasePrice: 38.5,
-        purchasedAt: '2019-11-15', cellar: 'Home', location: 'B2', bottleSize: '750ml', region: 'Champagne', color: 'white', appellation: 'Champagne',
+        purchasedAt: '2019-11-15', cellar: 'Home', location: 'B2', bottleSize: '75cl', region: 'Champagne', color: 'white', appellation: 'Champagne',
         grapeVarieties: ['Champagne Blend'],
       },
       // CellarTracker writes a non-vintage wine 1001.
       {
         name: 'Taylor Fladgate 10 Year Old Tawny Port', producer: 'Taylor Fladgate', category: 'wine', quantity: 1, purchasePrice: 32,
-        cellar: 'Offsite', bottleSize: '750ml', region: 'Douro', color: 'red', appellation: 'Porto', grapeVarieties: ['Port Blend'],
+        cellar: 'Offsite', bottleSize: '75cl', region: 'Douro', color: 'red', appellation: 'Porto', grapeVarieties: ['Port Blend'],
       },
       {
         name: 'Château d\'Yquem', producer: 'Château d\'Yquem', category: 'wine', vintage: 2001, quantity: 1, purchasePrice: 120,
-        estimatedValue: 150, cellar: 'Home', location: 'C3', bottleSize: '375ml', region: 'Bordeaux', color: 'white',
+        estimatedValue: 150, cellar: 'Home', location: 'C3', bottleSize: '37.5cl', region: 'Bordeaux', color: 'white',
         appellation: 'Sauternes', grapeVarieties: ['Sémillon-Sauvignon Blanc Blend'], peakMaturityFrom: 2010, peakMaturityTo: 2060,
       },
     ]);
@@ -766,7 +766,7 @@ describe('exports of other cellar software (#1035)', () => {
     expect(unrecognizedColumns).toEqual(['iWine', 'Pending', 'Currency', 'SubRegion']);
     expect(valid[2]).toEqual({
       name: 'Cuvée spéciale n°9', producer: 'Domaine de la Romanée-Conti', category: 'wine', vintage: 1999, quantity: 11,
-      purchasePrice: 98.1, estimatedValue: 98.1, cellar: 'Cave', location: 'A1', bottleSize: '750ml', region: 'Rhône',
+      purchasePrice: 98.1, estimatedValue: 98.1, cellar: 'Cave', location: 'A1', bottleSize: '75cl', region: 'Rhône',
     });
   });
 

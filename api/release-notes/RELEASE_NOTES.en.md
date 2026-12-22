@@ -12,6 +12,7 @@ One plain-text line per note, no Markdown. Releasing moves the upcoming notes un
 - A photo or a page read from a web address can no longer be redirected to your home network.
 
 ### Improved
+- A bottle size is picked from a list, and the sizes already typed that Glou recognises are tidied up.
 - The wish form proposes wine and producer names, and a wish can have a photo.
 - A wine can keep a link to the shop where you buy it again.
 - Buttons are large enough for fingers on tablets too, and in the windows on phones.

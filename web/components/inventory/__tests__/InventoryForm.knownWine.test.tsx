@@ -114,7 +114,7 @@ describe('InventoryForm — "Vous avez déjà ce vin" (FEAT-97)', () => {
     // Only what tells the bottles apart: no name, no region.
     expect(within(dialog).queryByLabelText('Nom')).toBeNull();
     expect(within(dialog).queryByLabelText('Région')).toBeNull();
-    expect(within(dialog).getByLabelText('Taille de bouteille')).toHaveValue('75cl');
+    expect(within(dialog).getAllByLabelText('Taille de bouteille')[0]).toHaveValue('75cl');
     expect(within(dialog).getByLabelText("Date d'achat")).toHaveValue(todayLocalIso());
     type('Nombre de bouteilles', '3');
     type("Prix d'une bouteille", '25');
