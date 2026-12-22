@@ -24,6 +24,7 @@ For a cigar, choose the **Storage**: **Closed boxes** ("3 boxes of 25 cigars", w
 ### You already have this wine
 As soon as the name (and producer, vintage) matches a wine you already have, Glou shows **You already have this wine** (or spirit, cigar) with what you hold, per cellar. Two choices:
 * **Add bottles to this wine**: the form shrinks to the number, the bottle size (taken from your latest line), the cellar and the price (for a cigar: the number, and "boxes of how many" or "single"). The bottles join the wine.
+* **Bottle size**: picked from a list (20 cl piccolo to 15 L Nebuchadnezzar for wine, 5 cl to 1 L for spirits). A size typed earlier or imported that Glou does not recognise is kept as written and stays offered.
 * **It's another wine**: a new wine is created and Glou will no longer suggest grouping it with the other one. **Back to the entry** returns to the form.
 
 The same reminder appears when you scan a label, convert a wish into a purchase, or add bottles with the first-run wizard. The former duplicate warning with its "Increment quantity" button no longer exists.

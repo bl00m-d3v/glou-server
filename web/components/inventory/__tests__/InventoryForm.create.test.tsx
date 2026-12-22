@@ -65,7 +65,7 @@ describe('InventoryForm — adding bottles', () => {
   it('shows the number of bottles (1), their size, the price of one bottle and the purchase day (today) without unfolding anything', () => {
     const { dialog } = draw();
     expect(within(dialog).getByLabelText('Nombre de bouteilles')).toHaveValue(1);
-    expect(within(dialog).getByLabelText('Taille de bouteille')).toBeInTheDocument();
+    expect(within(dialog).getAllByLabelText('Taille de bouteille')[0]).toBeInTheDocument();
     expect(within(dialog).getByLabelText("Prix d'une bouteille")).toBeInTheDocument();
     expect(within(dialog).getByLabelText("Date d'achat")).toHaveValue(todayLocalIso());
   });
@@ -121,7 +121,8 @@ describe('InventoryForm — adding bottles', () => {
     const { dialog } = draw({ initialValues: { category: 'wine', name: 'Cuvée X', producer: 'Domaine Y', bottleSize: '150cl', quantity: undefined } });
     expect(within(dialog).getByLabelText('Nombre de bouteilles')).toHaveValue(1);
     expect(within(dialog).getByLabelText("Date d'achat")).toHaveValue(todayLocalIso());
-    expect(within(dialog).getByLabelText('Taille de bouteille')).toHaveValue('150cl');
+    // #1003: the size read is shown in the list's spelling.
+    expect([...dialog.querySelectorAll('select')].find((select) => select.querySelector('option[value="1.5L"]'))).toHaveValue('1.5L');
   });
 });
 

@@ -24,6 +24,7 @@ Pour un cigare, choisissez le **Rangement** : **Boîtes fermées** (« 3 boîtes
 ### Vous avez déjà ce vin
 Dès que le nom (et le producteur, le millésime) correspond à un vin que vous avez déjà, Glou affiche **Vous avez déjà ce vin** (ou ce spiritueux, ce cigare) avec ce que vous en avez, par cave. Deux choix :
 * **Ajouter des bouteilles à ce vin** : le formulaire se réduit au nombre, à la contenance (reprise de votre dernière ligne), à la cave et au prix (pour un cigare : le nombre, et « boîtes de combien » ou « à l'unité »). Les bouteilles rejoignent le vin.
+* **Taille de bouteille** : choisie dans une liste (de la piccolo 20 cl au nabuchodonosor 15 L pour le vin, de 5 cl à 1 L pour les spiritueux). Une taille saisie auparavant ou importée que Glou ne reconnaît pas reste telle quelle et reste proposée.
 * **C'est un autre vin** : un nouveau vin est créé et Glou ne vous proposera plus de le regrouper avec l'autre. **Retour à la saisie** revient au formulaire.
 
 Le même rappel apparaît quand vous scannez une étiquette, convertissez un souhait en achat ou ajoutez des bouteilles avec l'assistant de démarrage. L'ancien avertissement de doublon, avec son bouton « Incrémenter la quantité », n'existe plus.

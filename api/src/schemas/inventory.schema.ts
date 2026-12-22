@@ -1,3 +1,4 @@
+import { bottleSizeText } from './bottle-size.schema';
 import { z } from 'zod';
 import { CURVE_SHAPES } from '../lib/maturity-curve';
 import { categorySchema } from '../lib/category';
@@ -102,7 +103,7 @@ export const wineInventorySchema = commonInventorySchema.extend({
   region: z.string().max(200).optional(),
   grapeVarieties: z.array(z.string().max(100)).max(10).default([]),
   alcoholDegree: z.number().min(0).max(100).optional(),
-  bottleSize: z.string().max(50).optional(),
+  bottleSize: bottleSizeText.optional(),
   peakMaturityFrom: z.number().int().min(1800).max(2200).optional().nullable(),
   peakMaturityTo: z.number().int().min(1800).max(2200).optional().nullable(),
   needsAeration: z.boolean().optional(),
@@ -129,7 +130,7 @@ export const sparklingInventorySchema = commonInventorySchema.extend({
   peakMaturityTo: z.number().int().min(1800).max(2200).optional().nullable(),
   serviceTemp: z.string().max(50).optional(),
   alcoholDegree: z.number().min(0).max(100).optional(),
-  bottleSize: z.string().max(50).optional(),
+  bottleSize: bottleSizeText.optional(),
   aromaticProfile: z.string().max(AROMATIC_PROFILE_MAX_LENGTH).optional(),
 }).refine(peakWindowInOrder, PEAK_WINDOW_ORDER);
 
@@ -145,7 +146,7 @@ export const spiritInventorySchema = commonInventorySchema.extend({
   declaredAge: z.number().int().min(0).max(200).optional(),
   additions: z.string().max(500).optional(),
   aromaticProfile: z.string().max(AROMATIC_PROFILE_MAX_LENGTH).optional(),
-  bottleSize: z.string().max(50).optional(),
+  bottleSize: bottleSizeText.optional(),
   // lotNumber/caskType/batchDate/isSingleCask/caskNumber/caskProof moved to
   // commonInventorySchema (available on every category, see there).
 });
@@ -271,7 +272,7 @@ export const inventoryPatchObject = z.object({
   region: z.string().max(200).optional().nullable(),
   grapeVarieties: z.array(z.string().max(100)).max(10).optional(),
   alcoholDegree: z.number().min(0).max(100).optional().nullable(),
-  bottleSize: z.string().max(50).optional().nullable(),
+  bottleSize: bottleSizeText.optional().nullable(),
   peakMaturityFrom: z.number().int().min(1800).max(2200).optional().nullable(),
   peakMaturityTo: z.number().int().min(1800).max(2200).optional().nullable(),
   curveShape: z.enum(CURVE_SHAPES).optional().nullable(),

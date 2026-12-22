@@ -1,4 +1,5 @@
 'use client';
+import { BottleSizeSelect } from '@/components/inventory/BottleSizeSelect';
 import React, { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Input, ModalBody, ModalContent, ModalFooter, ModalHeader, SelectItem } from '@heroui/react';
@@ -191,12 +192,11 @@ export function AddUnitsForm({ product, onDone, onCancel = onDone, onAdded, star
             endContent={<span className="text-xs text-foreground-500">{currencySymbol(i18n.language)}</span>}
           />
           {!isCigar && (
-          <Input
+          <BottleSizeSelect
             label={t('inventory.fields.bottleSize')}
-            variant="bordered"
-            size="sm"
+            category={product.category}
             value={bottleSize}
-            onValueChange={setBottleSize}
+            onChange={setBottleSize}
           />
           )}
           <Input

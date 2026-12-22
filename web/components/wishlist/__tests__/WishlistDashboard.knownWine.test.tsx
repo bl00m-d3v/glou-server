@@ -113,15 +113,16 @@ describe('WishlistDashboard — a wish for a wine already known (FEAT-97 c4)', (
     expect(sent().data).toMatchObject({ productId: 'p2', quantity: 10, cigarsPerBox: null, purchasePrice: 15 });
   });
 
-  it('keeps the size typed when the wine has no bottle left in stock (verifier #817)', async () => {
+  it('keeps the size picked when the wine has no bottle left in stock (verifier #817)', async () => {
     wishes = [wish()];
     sameName = [product({ id: 'p1', name: 'Cuvée X', producer: 'Domaine Y', vintage: 2018, items: [] })];
     const dialog = openConversion();
-    fireEvent.change(within(dialog).getByLabelText(t('wishlist.convert.bottleSize')), { target: { value: '150cl' } });
+    fireEvent.click(within(dialog).getAllByRole('button').find((button) => button.getAttribute('aria-haspopup') === 'listbox' && (button.closest('[data-slot="base"]')?.textContent ?? '').includes(t('wishlist.convert.bottleSize')))!);
+    fireEvent.click(screen.getByRole('option', { name: /1\.5 L|1,5 L/ }));
     fireEvent.click(within(dialog).getByTestId('known-wine-add'));
     fireEvent.click(within(dialog).getByTestId('wishlist-convert-submit'));
     await vi.waitFor(() => expect(convert).toHaveBeenCalled());
-    expect(sent().data).toMatchObject({ productId: 'p1', bottleSize: '150cl' });
+    expect(sent().data).toMatchObject({ productId: 'p1', bottleSize: '1.5L' });
   });
 
   it('"C\'est un autre vin" converts into a new wine told apart', async () => {
