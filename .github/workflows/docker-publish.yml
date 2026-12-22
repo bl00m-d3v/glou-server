@@ -336,7 +336,12 @@ jobs:
             shared=./shared
           platforms: linux/${{ matrix.platform.arch }}
           labels: ${{ steps.meta.outputs.labels }}
-          build-args: ${{ matrix.image == 'web' && 'NEXT_PUBLIC_API_URL=http://api:3001' || format('GEO_MONTH={0}', needs.test.outputs.geo_month) }}
+          # GLOU_IMAGE: the name the image is published under. Images published
+          # under the old ghcr.io/jackthomasanderson/ name announce the move to
+          # bl00m-d3v (API log, web banner; shared/image-move.ts).
+          build-args: |
+            ${{ matrix.image == 'web' && 'NEXT_PUBLIC_API_URL=http://api:3001' || format('GEO_MONTH={0}', needs.test.outputs.geo_month) }}
+            GLOU_IMAGE=${{ matrix.image == 'api' && env.IMAGE_API || env.IMAGE_WEB }}
           outputs: type=image,name=${{ matrix.image == 'api' && env.IMAGE_API || env.IMAGE_WEB }},push-by-digest=true,name-canonical=true,push=true
           cache-from: type=gha,scope=${{ matrix.image }}-${{ matrix.platform.arch }}
           cache-to: type=gha,mode=max,scope=${{ matrix.image }}-${{ matrix.platform.arch }}

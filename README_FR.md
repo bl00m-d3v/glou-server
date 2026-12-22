@@ -4,6 +4,9 @@
   <p>Glou est un gestionnaire d'actifs auto-hébergé pour collections de luxe : vins, spiritueux, bulles et cigares. Reconnaissance d'étiquettes, données d'experts et indicateurs d'apogée dans une stack que vous hébergez vous-même.</p>
 </div>
 
+> [!IMPORTANT]
+> **Glou déménage vers [github.com/bl00m-d3v/glou-server](https://github.com/bl00m-d3v/glou-server).** Les prochaines versions seront publiées uniquement sous `ghcr.io/bl00m-d3v/glou-server-api` et `ghcr.io/bl00m-d3v/glou-server-web` ; les images `ghcr.io/jackthomasanderson/` ne reçoivent plus de mise à jour après le déménagement. Dans votre `docker-compose.yml`, remplacez `jackthomasanderson` par `bl00m-d3v` sur les deux lignes `image:`, puis lancez `docker compose pull && docker compose up -d`.
+
 ---
 
 ## Le top 5

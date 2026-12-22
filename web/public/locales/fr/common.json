@@ -3853,5 +3853,10 @@
       "QUANTITY_TOO_LARGE": "Une ligne de cette cave dépasserait 1 000 bouteilles.",
       "CELLAR_NOT_FOUND": "Cette cave n'existe plus."
     }
+  },
+  "imageMove": {
+    "message": "Glou déménage : les prochaines versions seront publiées uniquement sous {{api}} et {{web}}. Remplacez « jackthomasanderson » par « bl00m-d3v » dans votre docker-compose.yml pour continuer à recevoir les mises à jour.",
+    "link": "Glou sur GitHub",
+    "dismiss": "Masquer pour cette session"
   }
 }

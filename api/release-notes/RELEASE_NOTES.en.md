@@ -8,6 +8,9 @@ One plain-text line per note, no Markdown. Releasing moves the upcoming notes un
 
 ## Upcoming
 
+### Points of attention
+- Glou is moving: next versions will only be published as ghcr.io/bl00m-d3v/glou-server-api and ghcr.io/bl00m-d3v/glou-server-web. Replace "jackthomasanderson" with "bl00m-d3v" in your docker-compose.yml to keep receiving updates.
+
 ## v2026.12.5
 
 ### Fixed
