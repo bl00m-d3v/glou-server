@@ -2,6 +2,8 @@
 
 **TL;DR** : Organisez vos bouteilles par zone de stockage (vieillissement, service, vitrine).
 
+* **Garder une liste filtrée** : la recherche, les filtres et le tri restent dans l'adresse de la page, à mettre en favori.
+
 ## Prérequis
 - Avoir un compte utilisateur actif.
 - Être connecté à l'application.
