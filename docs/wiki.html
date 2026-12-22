@@ -191,7 +191,7 @@
       </button>
       <div class="nav-links" id="navLinks">
         <a href="index.html">Home</a>
-        <a href="https://github.com/jackthomasanderson/glou-server">GitHub</a>
+        <a href="https://github.com/bl00m-d3v/glou-server">GitHub</a>
       </div>
     </nav>
   </div>
@@ -350,7 +350,7 @@ async function loadDoc(l, i){
     contentEl.innerHTML = marked.parse(transformAlerts(md));
     contentEl.className = "";
   }catch(err){
-    contentEl.innerHTML = `<p>Could not load this page (${err.message}). <a href="https://github.com/jackthomasanderson/glou-server/blob/main/docs/${dir}/${file}">View it on GitHub</a> instead.</p>`;
+    contentEl.innerHTML = `<p>Could not load this page (${err.message}). <a href="https://github.com/bl00m-d3v/glou-server/blob/main/docs/${dir}/${file}">View it on GitHub</a> instead.</p>`;
     contentEl.className = "";
   }
   renderTOC();

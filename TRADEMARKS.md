@@ -13,7 +13,7 @@ explains what you may do with them.
 - the Glou **logo and icons** (also protected by copyright);
 - the baseline **"Glou - Simply precious" / "Glou - Simplement précieux"**.
 
-They belong to the maintainer of Glou (GitHub: `jackthomasanderson`).
+They belong to the maintainer of Glou (GitHub: `bl00m-d3v`).
 
 ## Allowed without asking
 
@@ -25,7 +25,7 @@ They belong to the maintainer of Glou (GitHub: `jackthomasanderson`).
 - **Packaging unmodified Glou**: app catalogues for home servers (for example
   Unraid, YunoHost, CasaOS, TrueNAS) may list Glou under its name and logo,
   provided the package installs Glou without changes to its features and links
-  to the official repository: <https://github.com/jackthomasanderson/glou-server>.
+  to the official repository: <https://github.com/bl00m-d3v/glou-server>.
 - **Saying where your work comes from**: a published fork may say it is
   "based on Glou" or "a fork of Glou", in plain text, without the logo.
 

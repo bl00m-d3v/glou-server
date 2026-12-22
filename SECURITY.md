@@ -20,7 +20,7 @@ Always run the most recent image: `docker compose pull && docker compose up -d`.
 
 Report privately through GitHub's private vulnerability reporting:
 
-1. Go to the [Security advisories page](https://github.com/jackthomasanderson/glou-server/security/advisories/new).
+1. Go to the [Security advisories page](https://github.com/bl00m-d3v/glou-server/security/advisories/new).
 2. Describe the issue, impact, and reproduction steps. Include the running version shown under Admin → System Configuration → System (copyable from there).
 3. Include a proof of concept if you have one.
 

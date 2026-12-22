@@ -13,7 +13,7 @@ soutenu par le mainteneur. Cette politique précise ce que vous pouvez en faire.
 - le **logo et les icônes** de Glou (également protégés par le droit d'auteur) ;
 - la baseline **« Glou - Simplement précieux » / « Glou - Simply precious »**.
 
-Elles appartiennent au mainteneur de Glou (GitHub : `jackthomasanderson`).
+Elles appartiennent au mainteneur de Glou (GitHub : `bl00m-d3v`).
 
 ## Autorisé sans demander
 
@@ -28,7 +28,7 @@ Elles appartiennent au mainteneur de Glou (GitHub : `jackthomasanderson`).
   maison (par exemple Unraid, YunoHost, CasaOS, TrueNAS) peuvent proposer Glou
   sous son nom et son logo, à condition que le paquet installe Glou sans
   changer ses fonctionnalités et renvoie vers le dépôt officiel :
-  <https://github.com/jackthomasanderson/glou-server>.
+  <https://github.com/bl00m-d3v/glou-server>.
 - **Dire d'où vient votre travail** : un fork publié peut indiquer qu'il est
   « basé sur Glou » ou « un fork de Glou », en texte simple, sans le logo.
 

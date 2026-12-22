@@ -1,6 +1,6 @@
 # Glou Contributor License Agreement
 
-Version 1.0 — 10 November 2026
+Version 1.1 — 22 December 2026
 
 Thank you for contributing to Glou. This agreement lets the Maintainer keep
 licensing Glou as a whole: under the [PolyForm Noncommercial License](LICENSE)
@@ -14,8 +14,8 @@ Contributions integrated, maintained, published and credited as part of Glou.
 ## 1. Definitions
 
 - **"Maintainer"**: the natural person residing in France who publishes Glou
-  under the pseudonym "Jack" and the GitHub account `jackthomasanderson`, at
-  <https://github.com/jackthomasanderson/glou-server>, contactable at
+  under the pseudonym "Jack" and the GitHub account `bl00m-d3v`, at
+  <https://github.com/bl00m-d3v/glou-server>, contactable at
   bl00md3v@gmail.com, and any successor under section 10. The Maintainer's
   legal name is given on request to You and to any licensee. A change in the
   holder or control of that GitHub account does not by itself change the

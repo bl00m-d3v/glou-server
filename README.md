@@ -102,7 +102,7 @@ Open [http://localhost:3000](http://localhost:3000), click **Sign up** (under th
 - Keyboard and screen-reader access: keyboard-operable cellar grid, filters, tables and search, managed focus in drawers, announced errors.
 - Safer operations: immutable commit-SHA image tags for rollback, a startup check of the required secrets, and guides for [secret rotation](./docs/wiki/EN/29-Secret-Rotation.md), [disaster recovery](./docs/wiki/EN/30-Disaster-Recovery.md) and [upgrades](./docs/wiki/EN/31-Upgrades-And-Rollback.md).
 
-Dozens of smaller features ship regularly; see the [closed pull requests](https://github.com/jackthomasanderson/glou-server/pulls?q=is%3Apr+is%3Aclosed) for the full history.
+Dozens of smaller features ship regularly; see the [closed pull requests](https://github.com/bl00m-d3v/glou-server/pulls?q=is%3Apr+is%3Aclosed) for the full history.
 
 ### Next up
 - More sources to complete a sheet from (Whiskybase for spirits, wine-shop pages).

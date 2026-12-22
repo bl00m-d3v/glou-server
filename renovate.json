@@ -65,7 +65,7 @@
     {
       "description": "Glou's own images: users follow the latest/beta tags, never pin them to a digest in the compose files",
       "matchDatasources": ["docker"],
-      "matchPackageNames": ["ghcr.io/jackthomasanderson/glou-server-api", "ghcr.io/jackthomasanderson/glou-server-web"],
+      "matchPackageNames": ["ghcr.io/bl00m-d3v/glou-server-api", "ghcr.io/bl00m-d3v/glou-server-web"],
       "enabled": false
     },
     {
