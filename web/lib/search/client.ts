@@ -15,7 +15,7 @@ const UPLOAD_ERROR_BY_STATUS: Record<number, string> = {
   415: 'INVALID_FILE_TYPE',
 };
 
-// ISSUE_065: centralises the three /api/search/images* calls that three
+// #138: centralises the three /api/search/images* calls that three
 // components used to hand-roll with their own fetch and error handling.
 export const searchClient = {
   /** With a category, the API adds what is searched for ("wine bottle", "cigar"): #862. */

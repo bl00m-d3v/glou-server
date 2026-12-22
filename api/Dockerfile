@@ -80,7 +80,7 @@ WORKDIR /app
 ENV TZ=Europe/Paris
 
 COPY --from=builder /build/api/package*.json ./
-# ISSUE_090: the CMD below invokes `npx prisma migrate deploy`, which needs
+# #163: the CMD below invokes `npx prisma migrate deploy`, which needs
 # the `prisma` CLI package itself — not just the `@prisma/client` runtime
 # copied below. `prisma` lives in `dependencies` (package.json) precisely so
 # this install step pulls it in; without that, `npx` would fetch it from the
@@ -125,5 +125,5 @@ EXPOSE 3001
 # pending on an instance in use, and exits non-zero if it cannot: then nothing
 # is migrated and the API does not start.
 # #673: `exec` makes Node replace the shell as PID 1, so the stop signal
-# Docker sends reaches it and the graceful shutdown (ISSUE_091) runs.
+# Docker sends reaches it and the graceful shutdown (#164) runs.
 CMD ["sh", "-c", "node dist/api/src/scripts/pre-migrate.js && npx prisma migrate deploy && exec node dist/api/src/index.js"]

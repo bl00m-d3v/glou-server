@@ -13,8 +13,8 @@ router.use(authMiddleware);
 // Error handling contract for this router (and the template for the others):
 // no handler builds a 500 response of its own. A rejected promise is forwarded
 // by Express 5 to `errorMiddleware`, which logs the real error and maps it to a
-// status — so a failure is never silently swallowed (ISSUE_063) and a client
-// mistake never reads as a server fault (ISSUE_105).
+// status — so a failure is never silently swallowed (#136) and a client
+// mistake never reads as a server fault (#178).
 
 const listQuerySchema = paginationQuerySchema({ defaultLimit: 20, maxLimit: 50 });
 

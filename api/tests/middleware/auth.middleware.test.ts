@@ -10,7 +10,7 @@ function fakeRequest(overrides: Partial<{ ip: string; remoteAddress: string; xFo
   } as unknown as Request;
 }
 
-describe('getClientIp (ISSUE_041)', () => {
+describe('getClientIp (#114)', () => {
   it('uses req.ip, computed by Express from the trust-proxy setting', () => {
     expect(getClientIp(fakeRequest({ ip: '203.0.113.7' }))).toBe('203.0.113.7');
   });

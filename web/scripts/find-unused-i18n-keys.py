@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ISSUE_410: list i18n keys with no apparent `t(...)` call anywhere in web/
+"""#410: list i18n keys with no apparent `t(...)` call anywhere in web/
 source, for MANUAL review before deletion — this is a candidate finder, not
 an auto-delete tool.
 

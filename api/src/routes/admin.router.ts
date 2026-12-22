@@ -728,7 +728,7 @@ adminRouter.put('/config/gotify', stepUpLimiter, async (req: Request, res: Respo
     res.status(400).json({ error: 'GOTIFY_INCOMPLETE' });
     return;
   }
-  // ISSUE_048: this address is fetched server-side on every test and every
+  // #121: this address is fetched server-side on every test and every
   // delivery: only a public HTTPS address, checked at save time and again
   // before each call.
   if (parsed.gotifyUrl) {

@@ -151,7 +151,7 @@ export interface InventoryChange {
   /**
    * Keys the caller already wrote in place from the server's answer: not read
    * again. The flat list holds the whole inventory and its refetch rewrites the
-   * whole offline mirror (ISSUE_381, #462), too much for a one-field edit.
+   * whole offline mirror (#381, #462), too much for a one-field edit.
    */
   alreadyWritten?: readonly QueryKey[];
 }

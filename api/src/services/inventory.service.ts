@@ -32,7 +32,7 @@ import {
 import { slotCapacity } from '../../../shared/units';
 import { WINE_LABEL_SELECT, wineLabel } from '../lib/wine-label';
 
-// ISSUE_096: only a photoUrl saved by search.router.ts's product-image
+// #169: only a photoUrl saved by search.router.ts's product-image
 // endpoints (uploads/products/*) is ever safe to delete from disk — an
 // item whose photoUrl is some other external address must never be touched.
 const LOCAL_PRODUCT_PHOTO_PREFIX = '/uploads/products/';
@@ -175,7 +175,7 @@ const INVENTORY_ITEM_INCLUDE = {
   slots: UNIT_SLOTS_INCLUDE,
 } satisfies Prisma.InventoryItemInclude;
 
-// ISSUE_172: the schema-level GetPayload type doesn't know about the
+// #330: the schema-level GetPayload type doesn't know about the
 // money-fields-as-number result extension in lib/prisma.ts, so it still
 // reports purchasePrice/estimatedValue as Decimal — override them to match
 // what the extended client actually returns, same as the InventoryItem
@@ -213,7 +213,7 @@ function attachReadiness<
 
 export class InventoryService {
   /**
-   * ISSUE_083: an unbounded `findMany` here loads the entire inventory into
+   * #156: an unbounded `findMany` here loads the entire inventory into
    * memory and serializes all of it on every page load — fine at hundreds of
    * items, not at tens of thousands. A hard ceiling bounds the worst case;
    * `truncated` tells the caller the list isn't complete so it isn't
@@ -687,7 +687,7 @@ export class InventoryService {
           const family = Object.keys(familyPatch).length > 0
             ? await writeFamilyDescription(tx, row.productId, familyPatch, {
               // A bulk action is an explicit user action, exactly like the regular
-              // single-item PATCH (ISSUE_034): every field sent is written.
+              // single-item PATCH (#107): every field sent is written.
               userId, onlyChanged: true,
               // FEAT-93: the selection's cells fitted to what this edit makes of them.
               unitPatch: { ids, columns: unitPatch },
@@ -854,7 +854,7 @@ export class InventoryService {
   }
 
   /**
-   * ISSUE_096: a permanently-purged item's photo (uploads/products/*) was
+   * #169: a permanently-purged item's photo (uploads/products/*) was
    * never deleted alongside its row — the upload volume only ever grew.
    * Rows only here, same two-phase contract as scanService's scan-photo
    * purge (#183): the caller must only call `deletePhotoFiles` on the
@@ -1060,7 +1060,7 @@ export class InventoryService {
   }
 
   /**
-   * ISSUE_096 complement: a photo can be orphaned without ever going through
+   * #169 complement: a photo can be orphaned without ever going through
    * `purgeTrashed` — e.g. the item's photo was replaced (the old file's URL
    * was simply overwritten, nothing ever deleted it) or the save completed
    * but the surrounding item creation/update didn't. Sweeps uploads/products/

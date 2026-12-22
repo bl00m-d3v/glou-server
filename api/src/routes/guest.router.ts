@@ -206,7 +206,7 @@ router.patch('/inventory/:itemId', async (req: Request, res: Response): Promise<
       });
     }
 
-    // ISSUE_483: `result.item` is the full row (purchase price, estimated
+    // #483: `result.item` is the full row (purchase price, estimated
     // value, notes…). Re-read it through the share's own select so the
     // response honours hidePrices/hideNotes exactly like the read routes.
     // #471 (D8): the unit carrying the state, and the other units written.

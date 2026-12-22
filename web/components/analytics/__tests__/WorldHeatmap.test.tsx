@@ -33,7 +33,7 @@ vi.mock('@heroui/react', () => ({
   SelectItem: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
 
-// ISSUE_225 — react-leaflet replaced with react-simple-maps for licensing
+// #398 — react-leaflet replaced with react-simple-maps for licensing
 // reasons (Hippocratic-2.1 isn't open source). This pins the behaviour that
 // matters regardless of which mapping library renders it: markers derived
 // from the region breakdown, mode switching, and the "unmapped region"

@@ -9,7 +9,7 @@ export {
 export type { UnitKind, UnitState, StockSummary } from '../../../shared/units';
 
 /**
- * ISSUE_239: the app-wide "this bottle is finished" criterion, in one place.
+ * #433: the app-wide "this bottle is finished" criterion, in one place.
  *
  * A finished bottle is an opened bottle with nothing left in it
  * (`isOpened = true`, `fillLevel = 0`). The criterion was already written by

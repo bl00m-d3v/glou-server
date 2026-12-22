@@ -13,7 +13,7 @@ export const shareCreateSchema = z
     label: z.string().max(100).optional(),
     // Display name of the invited person (FEAT-37) — distinct from `label`, purely informational.
     inviteeName: z.string().max(100).optional(),
-    // ISSUE_046: omitting this field used to mean "never expires". `.default`
+    // #119: omitting this field used to mean "never expires". `.default`
     // only ever fires on `undefined`, never on an explicit `null` — so the
     // web form's "unlimited" duration (which sends `null` on purpose, see
     // ShareForm.tsx's computeExpiresAt) still works exactly as before; only
@@ -36,7 +36,7 @@ export const shareCreateSchema = z
     message: 'writeCellarIds must be a subset of cellarIds',
     path: ['writeCellarIds'],
   })
-  // ISSUE_046: no cellar and no collection ticked used to mean "the whole
+  // #119: no cellar and no collection ticked used to mean "the whole
   // inventory", the opposite of what a share link should default to.
   .refine((data) => data.cellarIds.length > 0 || data.collectionIds.length > 0, {
     message: 'A share must expose at least one cellar or collection',

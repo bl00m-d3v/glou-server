@@ -172,7 +172,7 @@ function servedLine<T extends { product: Record<string, unknown> }>(
 }
 
 /**
- * Belt-and-suspenders for ISSUE_172: `buildShareItemSelect` already asks
+ * Belt-and-suspenders for #330: `buildShareItemSelect` already asks
  * Prisma to leave `purchasePrice`/`estimatedValue` out of the query
  * entirely when `hidePrices` is true. This strips them again from the
  * fetched rows regardless, so this confidentiality guarantee never
@@ -202,7 +202,7 @@ export const sharesService = {
    * to the user immediately; it cannot be retrieved again afterwards.
    */
   async create(userId: string, data: Omit<ShareCreateInput, 'password'>) {
-    // ISSUE_046: the schema can only check shape, not that these ids are
+    // #119: the schema can only check shape, not that these ids are
     // real — without this, a typo'd or stale id would silently create a
     // share that exposes nothing, which looks like success to the creator.
     if (data.cellarIds.length > 0) {
@@ -313,7 +313,7 @@ export const sharesService = {
   },
 
   /**
-   * ISSUE_486: a share only lives as long as its creator's account. When an
+   * #486: a share only lives as long as its creator's account. When an
    * admin deactivates a member (roommate moved out, compromised account),
    * every link that member handed out stops working with it.
    */
@@ -342,7 +342,7 @@ export const sharesService = {
   },
 
   /**
-   * ISSUE_082: used to load the whole shared inventory just to `.find()` a
+   * #155: used to load the whole shared inventory just to `.find()` a
    * single id in JS — a single-row query, scoped the same way as
    * `getInventoryForShare`, now does the filtering in SQL instead.
    */

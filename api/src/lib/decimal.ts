@@ -1,7 +1,7 @@
 import { Prisma } from '@prisma/client';
 
 /**
- * ISSUE_172: Prisma aggregates (`_sum`/`_avg`/`_min`/`_max` on a Decimal
+ * #330: Prisma aggregates (`_sum`/`_avg`/`_min`/`_max` on a Decimal
  * column) always return a `Prisma.Decimal` instance — the result-field
  * extension in `lib/prisma.ts` only rewrites plain model reads, not
  * aggregate output. Call this at every aggregate call site instead of

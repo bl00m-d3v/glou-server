@@ -26,7 +26,7 @@ interface NotificationPayload {
   /**
    * Deliver the email channel to this address instead of the account's
    * current one. Reserved for security events whose whole point is to warn
-   * the *previous* recipient (e.g. an email change, ISSUE_042). The Gotify
+   * the *previous* recipient (e.g. an email change, #115). The Gotify
    * channel is unaffected.
    */
   emailOverride?: string;
@@ -102,7 +102,7 @@ export const notificationService = {
         await emailService.send({ to: payload.emailOverride ?? user.email, subject: payload.subject, html: payload.htmlBody });
       } catch (error) {
         // An email failure must not block the other channels, but a notification
-        // that never left still has to leave a trace (ISSUE_063).
+        // that never left still has to leave a trace (#136).
         console.error('[notification] email delivery failed:', error);
       }
     }

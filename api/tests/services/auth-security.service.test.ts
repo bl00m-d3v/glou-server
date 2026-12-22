@@ -1,10 +1,10 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 
 // Non-regression tests for the three account-security findings of AUDIT_002:
-//   ISSUE_042 — changing the account email required no password and warned nobody.
-//   ISSUE_043 — the `2fa_pending` token lived 30 days and the 6-digit code had
+//   #115 — changing the account email required no password and warned nobody.
+//   #116 — the `2fa_pending` token lived 30 days and the 6-digit code had
 //               no per-account failure counter.
-//   ISSUE_044 — a password reset by email revoked neither sessions nor trusted
+//   #117 — a password reset by email revoked neither sessions nor trusted
 //               devices (covered in password-reset.service.test.ts).
 
 vi.mock('../../src/lib/prisma', () => ({
@@ -111,9 +111,9 @@ beforeEach(() => {
   process.env.JWT_SECRET = 'test-secret';
 });
 
-// ─── ISSUE_042 ───────────────────────────────────────────────────────────────
+// ─── #115 ───────────────────────────────────────────────────────────────
 
-describe('authService.updateEmail (ISSUE_042)', () => {
+describe('authService.updateEmail (#115)', () => {
   it('rejects the change when the current password is wrong, without touching the row', async () => {
     vi.mocked(prisma.user.findUniqueOrThrow).mockResolvedValue(
       { passwordHash: 'stored-hash', email: 'old@example.com' } as never,
@@ -183,9 +183,9 @@ describe('security alert location credit (#434)', () => {
   });
 });
 
-// ─── ISSUE_043 ───────────────────────────────────────────────────────────────
+// ─── #116 ───────────────────────────────────────────────────────────────
 
-describe('2FA pending token lifetime (ISSUE_043)', () => {
+describe('2FA pending token lifetime (#116)', () => {
   it('signs the 2fa_pending token with a short expiry instead of the 30-day session one', async () => {
     vi.mocked(prisma.user.findFirst).mockResolvedValue(userRow({ isTwoFactorEnabled: true }) as never);
     vi.mocked(bcrypt.compare).mockResolvedValue(true as never);
@@ -204,7 +204,7 @@ describe('2FA pending token lifetime (ISSUE_043)', () => {
   });
 });
 
-describe('authService.verifyTwoFactorLogin lockout (ISSUE_043)', () => {
+describe('authService.verifyTwoFactorLogin lockout (#116)', () => {
   it('refuses to even check the code while the account is locked', async () => {
     vi.mocked(prisma.user.findUniqueOrThrow).mockResolvedValue(
       userRow({ twoFactorLockedUntil: new Date(Date.now() + 60_000) }) as never,
@@ -269,9 +269,9 @@ describe('authService.verifyTwoFactorLogin lockout (ISSUE_043)', () => {
   });
 });
 
-// ─── ISSUE_044 ───────────────────────────────────────────────────────────────
+// ─── #117 ───────────────────────────────────────────────────────────────
 
-describe('trusted devices follow credential rotations (ISSUE_044)', () => {
+describe('trusted devices follow credential rotations (#117)', () => {
   it('revokes every trusted device when the password changes from the profile', async () => {
     vi.mocked(prisma.user.findUniqueOrThrow).mockResolvedValue(userRow() as never);
     vi.mocked(bcrypt.compare).mockResolvedValue(true as never);

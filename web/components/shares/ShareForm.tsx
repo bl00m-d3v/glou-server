@@ -46,7 +46,7 @@ export function ShareForm({ onSubmit, onCancel, isLoading }: ShareFormProps) {
   const [customDate, setCustomDate] = useState('');
   const [hidePrices, setHidePrices] = useState(true);
   const [hideNotes, setHideNotes] = useState(true);
-  // ISSUE_046: no "all cellars" option — that used to mean sending empty
+  // #119: no "all cellars" option — that used to mean sending empty
   // cellarIds/collectionIds, which the API now rejects outright (and which
   // was the exact "forgot to tick anything, shared the whole cellar"
   // scenario the issue described). Sharing everything now means ticking

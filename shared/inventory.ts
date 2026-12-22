@@ -52,7 +52,7 @@ export type FieldSource = FieldSourceTag | EnrichmentFieldSource;
 /** Days an item stays in the trash before the nightly cleanup deletes it for good. */
 export const TRASH_RETENTION_DAYS = 7;
 
-/** Items listed at most by GET /api/inventory (ISSUE_083, #475): beyond, `truncated` is true. */
+/** Items listed at most by GET /api/inventory (#156, #475): beyond, `truncated` is true. */
 export const INVENTORY_LIST_LIMIT = 50_000;
 
 /** #624: the oldest vintage (and base year of a sparkling) a bottle may carry; the newest is this year. */

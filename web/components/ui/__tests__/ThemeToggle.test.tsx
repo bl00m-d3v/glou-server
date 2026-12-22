@@ -5,7 +5,7 @@ import { ThemeModeProvider } from '@/hooks/useThemeMode';
 import { ThemeToggle } from '../ThemeToggle';
 import { THEME_STORAGE_KEY } from '@/lib/theme-mode';
 
-// ISSUE_112 — the sidebar light/dark switch required by ux-ui.md §3.1.
+// #185 — the sidebar light/dark switch required by ux-ui.md §3.1.
 
 let mockUser: { theme?: string } | null = null;
 const savePreferences = vi.fn();

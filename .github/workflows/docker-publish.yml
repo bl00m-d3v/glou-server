@@ -40,7 +40,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      # ISSUE_105: scans the checked-out tree for committed secrets before
+      # #178: scans the checked-out tree for committed secrets before
       # anything else runs. The CLI directly, not gitleaks/gitleaks-action —
       # that wrapper requires a paid GITLEAKS_LICENSE on anything but a public
       # repo, which this project doesn't carry. `--no-git`: this repo's history
@@ -112,7 +112,7 @@ jobs:
         working-directory: api
         run: npm ci
 
-      # ISSUE_005: nothing in CI checked for known-vulnerable dependencies.
+      # #77: nothing in CI checked for known-vulnerable dependencies.
       # Scoped to --omit=dev (devDependencies never ship in the image built
       # below) and --audit-level=critical: at `high`, long-standing advisories
       # with no fixed version upstream would make this check permanently red
@@ -159,7 +159,7 @@ jobs:
         working-directory: web
         run: npm ci
 
-      # ISSUE_005: same rationale as "Audit API dependencies" above.
+      # #77: same rationale as "Audit API dependencies" above.
       - name: Audit web dependencies
         working-directory: web
         run: npm audit --omit=dev --audit-level=critical

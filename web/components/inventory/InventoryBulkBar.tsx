@@ -86,7 +86,7 @@ const WINES_ACTIONS: ReadonlyArray<{ key: BulkWinesActionName | 'edit'; icon: Re
  *
  * The post-update confirmation is a plain success toast raised by the
  * dashboard through the shared notification system. It deliberately offers
- * no "Undo" (`notifyUndoable`): a bulk update cannot be undone (ISSUE_124).
+ * no "Undo" (`notifyUndoable`): a bulk update cannot be undone (#197).
  * The before/after recap in `BulkActionDialog` is the safeguard instead.
  */
 export function InventoryBulkBar({

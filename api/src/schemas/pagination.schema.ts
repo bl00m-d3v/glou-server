@@ -6,7 +6,7 @@ import { firstStr } from '../lib/http';
 // Hand-rolled `parseInt`/`Math.max` guards used to differ from router to
 // router, and `Math.max(1, parseInt('abc', 10))` evaluates to `NaN`, which
 // travelled all the way down to Prisma's `skip`/`take` and surfaced as an
-// opaque 500 (ISSUE_108). Validating here instead keeps the "validation
+// opaque 500 (#181). Validating here instead keeps the "validation
 // systématique des inputs (Zod)" rule of design.md and gives the caller a
 // 400 VALIDATION_ERROR it can act on.
 

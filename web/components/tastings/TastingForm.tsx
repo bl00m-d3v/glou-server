@@ -193,7 +193,7 @@ export function TastingForm({ open, onClose, initialItemId, initialProductId, in
   // isSubmitting also covers reading the tasted item's stock after the save.
   const isSaving = createMutation.isPending || updateMutation.isPending || isSubmitting;
 
-  // ISSUE_119: once a field has been edited, the modal can no longer be
+  // #192: once a field has been edited, the modal can no longer be
   // dismissed by a backdrop click or Escape, and the explicit cancel
   // control asks for confirmation before throwing the note away.
   const guard = useUnsavedChangesGuard({

@@ -1,4 +1,4 @@
--- ISSUE_172: monetary amounts were stored as double-precision floats,
+-- #330: monetary amounts were stored as double-precision floats,
 -- which can drift by fractions of a cent across storage and SQL SUM()
 -- aggregates. NUMERIC(12,2) stores the exact decimal value and sums
 -- exactly in Postgres. The explicit ::numeric cast preserves existing

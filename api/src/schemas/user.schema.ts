@@ -22,7 +22,7 @@ export const updateProfileSchema = z.object({
 
 export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
 
-// ISSUE_042: changing the account email reroutes the password-reset channel,
+// #115: changing the account email reroutes the password-reset channel,
 // so it requires the current password, like every other sensitive change.
 export const updateEmailSchema = z.object({
   email: z.string().email(),

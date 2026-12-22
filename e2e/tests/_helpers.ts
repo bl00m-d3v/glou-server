@@ -44,7 +44,7 @@ export async function instanceMonth(api: APIRequestContext): Promise<{ year: num
 }
 
 /**
- * ISSUE_434: the sidebar's single "bottles" entry became 3 category
+ * #434: the sidebar's single "bottles" entry became 3 category
  * shortcuts (`/bottles?category=wine|sparkling|spirit`) — rendered as
  * `<a role="button" href="/bottles?category=...">`, so neither
  * `getByRole('link')` nor `getByRole('button', { name })` is reliable.

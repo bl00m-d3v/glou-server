@@ -3,7 +3,7 @@ import path from 'path';
 
 function readVersion(): string {
   try {
-    // ISSUE_169 / #466: read at runtime (a compile-time import of package.json
+    // #327 / #466: read at runtime (a compile-time import of package.json
     // would pull it into the TypeScript program). Resolved from the working
     // directory — the package root however the API runs (Docker WORKDIR /app,
     // `npm run dev`, vitest), like uploads/ and backups/. Not from __dirname:

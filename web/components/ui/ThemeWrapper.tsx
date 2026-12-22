@@ -54,7 +54,7 @@ export function ThemeWrapper({ children }: { children: React.ReactNode }) {
   // failed): keep the boot placeholder up meanwhile so raw keys never show (#495).
   const { i18n, ready } = useTranslation();
   const hasMounted = useHasMounted();
-  // ISSUE_080: honour the OS-level "reduce motion" accessibility setting —
+  // #153: honour the OS-level "reduce motion" accessibility setting —
   // nothing upstream of this previously read it, so it had zero effect on
   // HeroUI's own transitions/animations. Read once a media query is
   // actually available (SSR has no `window`) and kept live: it's a setting
@@ -77,7 +77,7 @@ export function ThemeWrapper({ children }: { children: React.ReactNode }) {
     if (user?.language) {
       const lang = user.language.toLowerCase();
       if (i18n.language !== lang) i18n.changeLanguage(lang);
-      // ISSUE_079: the server-rendered <html> is hardcoded lang="fr" (there's
+      // #152: the server-rendered <html> is hardcoded lang="fr" (there's
       // no session to read before hydration) — correct it client-side once
       // the real preference is known, so a non-French user isn't told by
       // their own screen reader / browser translate prompt that the page is

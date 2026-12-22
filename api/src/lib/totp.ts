@@ -1,7 +1,7 @@
 import { createGuardrails, generateSecret, generateURI, verifySync } from 'otplib';
 
 // #604: authenticator codes (RFC 6238: SHA-1, 30 s steps, 6 digits) through
-// otplib 13. otplib 12, used since speakeasy was dropped (ISSUE_090), is
+// otplib 13. otplib 12, used since speakeasy was dropped (#163), is
 // deprecated upstream.
 
 /** RFC 4226 (R6) recommends 160 bits; otplib 12 generated 80 by default. */

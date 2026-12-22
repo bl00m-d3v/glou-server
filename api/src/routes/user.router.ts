@@ -397,7 +397,7 @@ router.post('/notifications/test/:channel', authMiddleware, notificationTestLimi
     const result = await notificationService.testChannel(req.userId, channel);
     res.json({ data: result });
   } catch (err) {
-    // ISSUE_063: let the central handler classify and log it instead of
+    // #136: let the central handler classify and log it instead of
     // echoing the raw error message back to the client.
     next(err);
   }

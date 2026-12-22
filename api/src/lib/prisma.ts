@@ -22,7 +22,7 @@ function createPrismaClient() {
       : ['warn', 'error'],
   });
 
-  // ISSUE_172: these columns are NUMERIC(12,2) in Postgres, which the
+  // #330: these columns are NUMERIC(12,2) in Postgres, which the
   // driver maps to Prisma.Decimal rather than `number`. Every caller in
   // this codebase (and the whole API response contract) expects a plain
   // JS number, same as before the Float→Decimal migration — overriding

@@ -5,7 +5,7 @@ import HttpBackend from 'i18next-http-backend';
 import { safeReadStorage, safeWriteStorage } from './safe-storage';
 import { frenchTypography } from './frenchTypography';
 
-// ISSUE_383: both locale files (~160KB combined) used to be static imports,
+// #383: both locale files (~160KB combined) used to be static imports,
 // so every page's JS bundle carried both languages' full translations even
 // for a guest hitting a lightweight page like /login or a shared link.
 // HttpBackend fetches only the active language's file at startup, from the

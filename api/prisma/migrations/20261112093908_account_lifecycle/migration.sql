@@ -3,7 +3,7 @@
 -- #695: an administrator can delete a member for good. Their audit and
 -- configuration history rows stay, detached (SET NULL), with the name they
 -- were shown under kept in `actorName` (filled by the deletion itself).
--- Budget envelopes are household-wide (ISSUE_142): like the other shared
+-- Budget envelopes are household-wide (#215): like the other shared
 -- rows, they no longer go with their author's account (CASCADE -> RESTRICT;
 -- the deletion re-attributes them first).
 -- No data change: existing rows keep their author.

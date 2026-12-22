@@ -6,7 +6,7 @@ import {
 
 // ─── Types miroirs du backend ────────────────────────────────────────────────
 
-// ISSUE_137 / #466: the category list is declared once, in shared/inventory.ts,
+// #210 / #466: the category list is declared once, in shared/inventory.ts,
 // with the alert statuses, curve shapes and FieldSource (FEAT-05). Every
 // `type X = 'wine' | …` duplicate across web/lib aliases InventoryCategory. #102: FieldSource's unused
 // 'enrichment' value (a lookup never built, #74) was removed.

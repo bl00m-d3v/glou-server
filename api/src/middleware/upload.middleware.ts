@@ -8,7 +8,7 @@ import { ALLOWED_IMAGE_TYPES, inspectImage } from '../lib/upload';
 
 // A rejected upload is the caller's mistake, so every `fileFilter` below hands
 // back an AppError carrying its own 400; multer's own LIMIT_FILE_SIZE becomes a
-// 413 in error.middleware.ts. Neither is a 500 any more (ISSUE_105).
+// 413 in error.middleware.ts. Neither is a 500 any more (#178).
 const uploadDir = path.join(process.cwd(), 'uploads', 'avatars');
 
 if (!fs.existsSync(uploadDir)) {
@@ -19,7 +19,7 @@ const storage = multer.diskStorage({
     destination: (_req, _file, cb) => {
         cb(null, uploadDir);
     },
-    // ISSUE_050: `${userId}-${Date.now()}` is not a secret — the user id is
+    // #123: `${userId}-${Date.now()}` is not a secret — the user id is
     // known to every member and appears in API responses, and the filename
     // is recoverable by sweeping a millisecond time range. Random, like
     // search.router.ts's product-image upload already does; the owning
@@ -79,7 +79,7 @@ if (!fs.existsSync(scanUploadDir)) {
 const scanUpload = multer({
     storage: multer.diskStorage({
         destination: (_req, _file, cb) => cb(null, scanUploadDir),
-        // ISSUE_050: same reasoning as avatarUpload's storage above.
+        // #123: same reasoning as avatarUpload's storage above.
         filename: (_req, file, cb) => {
             const ext = ALLOWED_IMAGE_TYPES[file.mimetype.toLowerCase()] ?? 'jpg';
             cb(null, `${crypto.randomUUID()}.${ext}`);

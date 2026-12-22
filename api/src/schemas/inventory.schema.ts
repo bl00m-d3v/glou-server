@@ -158,7 +158,7 @@ export const cigarInventorySchema = commonInventorySchema.extend({
   // #471 (FEAT-95): a group of cigars — `quantity` closed boxes of
   // `cigarsPerBox` cigars, or `quantity` single cigars (`cigarsPerBox` absent
   // or null). Always at least one: a box smoked through is a finished one
-  // (FEAT-103), no longer created empty (ISSUE_101).
+  // (FEAT-103), no longer created empty (#101).
   quantity: z.number().int().min(1).max(MAX_COPIES),
   cigarsPerBox: z.number().int().min(1).max(MAX_COPIES).nullable().optional(),
   // One box already opened: the cigars left in it (from 1 to the box size).
@@ -299,7 +299,7 @@ export const inventoryPatchObject = z.object({
   caskProof: z.number().min(0).max(100).optional().nullable(),
   // Cigar
   format: z.string().max(100).optional().nullable(),
-  // ISSUE_101/ISSUE_029: min(0) kept on the patch only; a cigar group is
+  // #101: min(0) kept on the patch only; a cigar group is
   // created with min(1) (FEAT-95, cigarInventorySchema above), and the
   // detach rule refuses a count of 0 on an opened box (stock-state.service.ts).
   quantity: z.number().int().min(0).max(1000).optional().nullable(),
@@ -343,7 +343,7 @@ export const inventoryPatchSchema = inventoryPatchObject
 
 export type InventoryPatch = z.infer<typeof inventoryPatchSchema>;
 
-// ISSUE_052: `ids` used to be cast `as string[]` with no content check and
+// #125: `ids` used to be cast `as string[]` with no content check and
 // no length cap — bounded only by the 2MB request body limit, i.e. tens of
 // thousands of ids could reach a single `updateMany`.
 // #471 (FEAT-111, D18): a state (opened, a level, a smoked cigar) is never

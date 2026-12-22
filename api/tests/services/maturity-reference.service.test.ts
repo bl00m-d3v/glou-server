@@ -105,7 +105,7 @@ describe('maturityReferenceService.reorder — FEAT-86', () => {
   });
 });
 
-describe('maturityReferenceService update/delete — ISSUE_107', () => {
+describe('maturityReferenceService update/delete — #180', () => {
   function prismaError(code: string) {
     return new Prisma.PrismaClientKnownRequestError('prisma detail', {
       code,

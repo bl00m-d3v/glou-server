@@ -81,7 +81,7 @@ describe('authService.purgeDueAccountDeletions', () => {
       expect(deleteManyOf(table), table).toHaveBeenCalledWith({ where: { userId: { in: ['u3'] } } });
     }
     // #476: collections are shared by the household and outlive their author;
-    // so are budget envelopes (ISSUE_142).
+    // so are budget envelopes (#215).
     expect(prisma.collection.deleteMany).not.toHaveBeenCalled();
     expect(prisma.budgetEnvelope.deleteMany).not.toHaveBeenCalled();
     expect(vi.mocked(prisma.user.update).mock.calls[0][0].data).toMatchObject({ appName: null, appSlogan: null });

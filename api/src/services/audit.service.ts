@@ -127,7 +127,7 @@ export async function readFieldHistory(where: Prisma.AuditLogWhereInput): Promis
 
   return logs.map((log) => {
     const details = log.details as Record<string, unknown> | null;
-    // ISSUE_483: a guest edit is logged under the share creator's id; show
+    // #483: a guest edit is logged under the share creator's id; show
     // the guest's name instead so the history does not blame the member.
     const viaGuest = log.action === 'GUEST_UPDATE';
     const guestName = viaGuest && typeof details?.['inviteeName'] === 'string' ? details['inviteeName'] : null;

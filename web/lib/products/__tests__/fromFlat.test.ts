@@ -32,7 +32,7 @@ describe('productsFromFlatItems', () => {
   });
 });
 
-describe('withFlatItem / withoutUnit (ISSUE_381: the card updated in place)', () => {
+describe('withFlatItem / withoutUnit (#381: the card updated in place)', () => {
   const [wine] = productsFromFlatItems([
     flat({ id: 'a', productId: 'p1', quantity: 4 }),
     flat({ id: 'b', productId: 'p1', isOpened: true, fillLevel: 60 }),

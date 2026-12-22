@@ -22,10 +22,10 @@ export function BottomNav() {
   const [moreOpen, setMoreOpen] = useState(false);
   const { data: user } = useMe();
 
-  // Bottom nav is capped at 5 touch targets (UX convention). ISSUE_434: the
+  // Bottom nav is capped at 5 touch targets (UX convention). #434: the
   // 4 category tabs now take the primary row; caves/collections/tastings/
   // inventory count/wishlist/analytics (transversal, span every category —
-  // see Sidebar.tsx) move into the "More" sheet (see .vibe/ux-ui.md §5.4 —
+  // see Sidebar.tsx) move into the "More" sheet (ux-ui.md §5.4 —
   // Modal menu on mobile when items are numerous).
   const primaryLinks = [
     { label: t('nav.wines'), href: '/bottles?category=wine', category: 'wine', icon: <Wine size={22} /> },

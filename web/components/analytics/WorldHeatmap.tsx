@@ -134,7 +134,7 @@ function countryName(code: string, lang: string): string {
   }
 }
 
-// ─── Tooltip content (ISSUE_225: react-simple-maps has no built-in tooltip
+// ─── Tooltip content (#398: react-simple-maps has no built-in tooltip
 // like react-leaflet's <Tooltip>, so hover state is tracked manually below
 // and this renders into a fixed-position div that follows the pointer) ────────
 

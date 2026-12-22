@@ -177,7 +177,7 @@ export const scanService = {
   },
 
   /**
-   * ISSUE_084: a process restart (crash, deploy) while a job's background
+   * #157: a process restart (crash, deploy) while a job's background
    * `processJob` promise was mid-flight leaves its row stuck in 'pending' or
    * 'processing' forever — the client polling it never sees a terminal
    * status. Called once on bootstrap, before anything new can be enqueued.

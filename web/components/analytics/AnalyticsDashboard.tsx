@@ -570,7 +570,7 @@ export function AnalyticsDashboard() {
   return (
     <MainLayout>
     <div className="max-w-5xl mx-auto py-6 px-4 space-y-6">
-      {/* ISSUE_128: the page renders several Skeleton placeholders at once
+      {/* #201: the page renders several Skeleton placeholders at once
           while isLoading — one shared live region announces the state
           once instead of each skeleton block competing to announce it. */}
       <span role="status" aria-live="polite" className="sr-only">
@@ -651,7 +651,7 @@ export function AnalyticsDashboard() {
         )}
       </div>
 
-      {/* Movements — ISSUE_035/ISSUE_104: the period selector lives inside
+      {/* Movements — #108/#177: the period selector lives inside
           this card because the range only narrows these counters (the API
           echoes `period.scope === 'movements'`); every other card describes
           the whole cellar as it stands today. The card always renders so the

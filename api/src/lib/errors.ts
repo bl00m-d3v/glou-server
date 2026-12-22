@@ -41,7 +41,7 @@ export const conflict = (code = 'CONFLICT'): AppError => new AppError(409, code)
  * that legitimately means "this row does not exist". Any other failure of an
  * `update`/`delete` (database unreachable, constraint violation, invalid
  * value) must keep bubbling up instead of being reported as a 404, otherwise
- * an outage reads to the user as a deleted record (ISSUE_107).
+ * an outage reads to the user as a deleted record (#180).
  */
 export function isRecordNotFound(error: unknown): boolean {
   return error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025';

@@ -7,7 +7,7 @@ const router = Router();
 
 router.use(authMiddleware);
 
-// ISSUE_087: a plain read used to write an audit-log row on every request —
+// #160: a plain read used to write an audit-log row on every request —
 // no traceability value, and the stats page itself runs a group-by over
 // that same table, which only made things slower.
 router.get('/', async (req: Request, res: Response): Promise<void> => {

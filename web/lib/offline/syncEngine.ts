@@ -21,9 +21,8 @@ import {
 
 // ─── FEAT-16/23 — offline sync engine ──────────────────────────────────────
 // Scope reminder: covers the common inventory mutations only (edit a field,
-// mark consumed/opened — the FEAT-77 flow), never the rest of the app. See
-// .vibe/features/wip/FEAT-16/feature.md and FEAT-23/feature.md, and the
-// "bornage volontaire" note in web/lib/offline/db.ts.
+// mark consumed/opened — the FEAT-77 flow), never the rest of the app
+// (FEAT-16, FEAT-23). See the "bornage volontaire" note in web/lib/offline/db.ts.
 //
 // Framework-agnostic on purpose (no React import besides types) so it can be
 // driven equally by the `online` window event and by the `useOfflineSync`

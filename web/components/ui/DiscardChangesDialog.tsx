@@ -16,7 +16,7 @@ interface DiscardChangesDialogProps {
 }
 
 /**
- * ISSUE_119 — confirmation shown when a form modal holding unsaved input
+ * #192 — confirmation shown when a form modal holding unsaved input
  * is about to be closed. Rendered as a sibling of the guarded form modal,
  * which is hidden while this one is up (same pattern as the post-tasting
  * stock dialog) rather than stacked on top of it.

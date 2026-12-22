@@ -39,7 +39,7 @@ function setKnownBrowserCookie(res: Response, token: string | undefined): void {
   if (token) res.cookie(KNOWN_BROWSER_COOKIE_NAME, token, KNOWN_BROWSER_COOKIE_OPTIONS);
 }
 
-// ─── Public error codes (ISSUE_051) ──────────────────────────────────────────
+// ─── Public error codes (#124) ──────────────────────────────────────────
 // `/reset-password` and `/2fa/verify-login` are reachable without a session, and
 // both used to echo `error.message` straight back. As long as the exception comes
 // from business code that message is a curated code, but a failure raised by the
@@ -81,7 +81,7 @@ function publicAuthError(error: unknown): string {
 
 /**
  * #889: the 2FA lock is a throttling decision, answered 429 like at sign-in
- * (ISSUE_043); any other refusal of a 2FA step-up is a 400.
+ * (#116); any other refusal of a 2FA step-up is a 400.
  */
 function stepUpStatus(code: string): number {
   return code === '2FA_TEMPORARILY_LOCKED' ? 429 : 400;
@@ -225,7 +225,7 @@ router.post('/login', resolveSignInProof, signInLimiter, async (req: Request, re
 router.post('/2fa/verify-login', async (req: Request, res: Response): Promise<void> => {
   const ip = getClientIp(req);
   // Hoisted out of the try so the catch block can audit a lockout against the
-  // right account (ISSUE_043). Empty until the pending token is decoded.
+  // right account (#116). Empty until the pending token is decoded.
   let userId = '';
   try {
     // Get the pending token from headers or cookies
@@ -275,7 +275,7 @@ router.post('/2fa/verify-login', async (req: Request, res: Response): Promise<vo
       return;
     }
     const msg = publicAuthError(error);
-    // ISSUE_043: a locked account is a throttling decision, not a credential
+    // #116: a locked account is a throttling decision, not a credential
     // rejection — 429 so clients (and operators reading logs) can tell them apart.
     if (msg === '2FA_TEMPORARILY_LOCKED') {
       if (userId) void auditLog({ userId, action: 'LOGIN_2FA', status: 'error', ip, details: { reason: '2fa_locked' } });

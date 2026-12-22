@@ -93,7 +93,7 @@ describe('AuthService', () => {
         isTwoFactorEnabled: false,
         twoFactorSecret: null,
         backupCodes: [],
-        // ISSUE_043: per-account 2FA brute-force counters.
+        // #116: per-account 2FA brute-force counters.
         twoFactorFailedAttempts: 0,
         twoFactorLockedUntil: null,
         isAdmin: false,
@@ -127,7 +127,7 @@ describe('AuthService', () => {
         select: { id: true },
       });
       expect(bcrypt.hash).toHaveBeenCalledWith(validData.password, 12);
-      // ISSUE_085: accepted by the schema, must actually reach the DB write.
+      // #158: accepted by the schema, must actually reach the DB write.
       expect(prisma.user.create).toHaveBeenCalledWith(
         expect.objectContaining({ data: expect.objectContaining({ displayName: validData.displayName }) }),
       );
@@ -135,7 +135,7 @@ describe('AuthService', () => {
       expect(result.user.username).toBe(validData.username);
     });
 
-    it('throws a single REGISTRATION_CONFLICT code for either a taken username or email (ISSUE_015: no enumeration)', async () => {
+    it('throws a single REGISTRATION_CONFLICT code for either a taken username or email (#87: no enumeration)', async () => {
       vi.mocked(prisma.user.count).mockResolvedValue(1);
       vi.mocked(prisma.systemConfig.findUnique).mockResolvedValue({ registrationOpen: true } as any);
       vi.mocked(prisma.user.findFirst).mockResolvedValue({ id: 'u1' } as any);
@@ -259,7 +259,7 @@ describe('AuthService', () => {
       isTwoFactorEnabled: false,
       twoFactorSecret: null,
       backupCodes: [],
-      // ISSUE_043: per-account 2FA brute-force counters.
+      // #116: per-account 2FA brute-force counters.
       twoFactorFailedAttempts: 0,
       twoFactorLockedUntil: null,
       isAdmin: false,
@@ -341,7 +341,7 @@ describe('AuthService', () => {
     });
   });
 
-  // ISSUE_045: minting a trusted device (a lasting 2FA bypass) previously
+  // #118: minting a trusted device (a lasting 2FA bypass) previously
   // required no re-confirmation of identity at all.
   describe('trustCurrentDevice', () => {
     const mockUserNo2fa = {

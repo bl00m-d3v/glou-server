@@ -139,7 +139,7 @@ describe('ImportService.previewCsv', () => {
     ]);
   });
 
-  it('accepts a French Excel export: UTF-8 BOM + semicolon delimiter (ISSUE_039)', () => {
+  it('accepts a French Excel export: UTF-8 BOM + semicolon delimiter (#112)', () => {
     const result = importService.previewCsv(
       csv('\uFEFFname;producer;category;vintage\r\nPétrus;Château Pétrus;wine;2015\r\nLagavulin;Diageo;spirit;\r\n'),
     );

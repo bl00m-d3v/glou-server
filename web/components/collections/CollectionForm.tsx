@@ -60,7 +60,7 @@ export function CollectionForm({ open, onClose, onSubmit, initial, isLoading }: 
     }
   }, [open, initial, reset]);
 
-  // ISSUE_119: don't let a backdrop click or Escape wipe a started entry.
+  // #192: don't let a backdrop click or Escape wipe a started entry.
   const guard = useUnsavedChangesGuard({
     isOpen: open,
     isDirty,

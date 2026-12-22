@@ -10,7 +10,7 @@ import { countOtherAdminsLocked } from '../lib/last-admin';
  * deleting it for good (#695, {@link deleteMemberForGood}).
  *
  * Not touched: the shared inventory, tastings, counts, humidor readings,
- * budget envelopes (household-wide, ISSUE_142) and collections (#476: shared
+ * budget envelopes (household-wide, #215) and collections (#476: shared
  * by the household), which stay for everyone.
  *
  * Rows only: the scan photos returned are deleted by the caller once the
@@ -41,7 +41,7 @@ export async function deletePersonalData(
  * - What the member created in the shared inventory (cellars, wines and
  *   bottles, tastings, counts, humidor readings, budget envelopes) is attributed to the
  *   deleting admin: `userId` is an audit field there, and those rows refuse
- *   the deletion otherwise (onDelete: Restrict, ISSUE_098).
+ *   the deletion otherwise (onDelete: Restrict, #171).
  * - Their audit and configuration history stays, detached from the account
  *   (onDelete: SetNull), with the name it was shown under kept in `actorName`.
  * - Their personal data goes ({@link deletePersonalData}); collections they

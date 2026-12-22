@@ -25,8 +25,8 @@ const LOCALES_VERSION = localesVersion(path.join(import.meta.dirname, 'public', 
 // already-loaded inventory and the common inventory mutations queued via
 // web/lib/offline/syncEngine.ts (edit a field, mark consumed/opened — the
 // existing FEAT-77 flow). The rest of the app (map, wishlist, onboarding
-// wizard, CSV import...) is intentionally left online-only — see
-// .vibe/features/wip/FEAT-16/feature.md and FEAT-23/feature.md.
+// wizard, CSV import...) is intentionally left online-only
+// (FEAT-16, FEAT-23).
 //
 // Caching strategy — deliberately conservative, never CacheFirst for data:
 //  - `extendDefaultRuntimeCaching: true` keeps @ducanh2912/next-pwa's built-in
@@ -131,7 +131,7 @@ export const pwaOptions = {
 };
 const withPWA = withPWAInit(pwaOptions);
 
-// ISSUE_053: Strict-Transport-Security tells the browser to only ever speak
+// #126: Strict-Transport-Security tells the browser to only ever speak
 // HTTPS to this origin — correct advice on an instance actually served over
 // TLS, but a self-inflicted lockout on the http://, local-network deployment
 // this project also explicitly supports (FEAT-54). Same override pattern as
@@ -167,7 +167,7 @@ const nextConfig = {
   },
   // Private app: keep every page, guest-share links included, out of search
   // engines (#209). Paired with app/robots.ts, which crawlers may ignore.
-  // ISSUE_053: the API's own `helmet()` only ever covers its JSON responses
+  // #126: the API's own `helmet()` only ever covers its JSON responses
   // and /uploads — the actual HTML pages are served by this Next.js app and
   // went out with none of this.
   async headers() {
@@ -196,7 +196,7 @@ const nextConfig = {
       { source: '/uploads/:path*', destination: `${apiBase}/uploads/:path*` },
     ];
   },
-  // ISSUE_425: the wishlist and analytics slugs only named part of their page
+  // #425: the wishlist and analytics slugs only named part of their page
   // (the budget half, the terroir map half). Permanent redirects so a bookmark
   // or deep link made under an old slug keeps working. #502: /tastings is the
   // page again; browsers cached the old 308 /tastings -> /cellar-journal, so

@@ -4,7 +4,7 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'node',
-    // ISSUE_077: design.md asks for colocated tests, but the API groups them
+    // #150: design.md asks for colocated tests, but the API groups them
     // under tests/ instead — a mismatch on both sides. Rather than move 26
     // files for no behavioral gain, the code side of the fix is this: widen
     // discovery so a src/**/*.test.ts written by mistake (following the old

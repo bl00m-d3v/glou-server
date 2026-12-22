@@ -5,7 +5,7 @@ import { ErrorState } from '../ErrorState';
 import { EmptyState } from '../EmptyState';
 import { ApiError } from '@/lib/api';
 
-// ─── ISSUE_118 / ISSUE_121 ──────────────────────────────────────────────────
+// ─── #191 / #194 ──────────────────────────────────────────────────
 // HeroUI is stubbed with plain DOM elements: react-aria's internals need
 // browser APIs jsdom does not implement, and what matters here is the shared
 // contract of the two states (message, retry wiring, reset action), not
@@ -64,7 +64,7 @@ describe('ErrorState', () => {
     expect(onRetry).toHaveBeenCalledTimes(1);
   });
 
-  it('announces itself to screen readers (ISSUE_128: WCAG 4.1.3 status messages)', () => {
+  it('announces itself to screen readers (#201: WCAG 4.1.3 status messages)', () => {
     render(<ErrorState message="Boom" />);
     expect(screen.getByRole('alert')).toHaveTextContent('Boom');
   });
@@ -97,7 +97,7 @@ describe('EmptyState', () => {
     expect(onReset).toHaveBeenCalledTimes(1);
   });
 
-  it('announces itself to screen readers (ISSUE_128: WCAG 4.1.3 status messages)', () => {
+  it('announces itself to screen readers (#201: WCAG 4.1.3 status messages)', () => {
     render(<EmptyState title="No results for these filters" />);
     expect(screen.getByRole('status')).toHaveTextContent('No results for these filters');
   });

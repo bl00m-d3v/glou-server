@@ -38,7 +38,7 @@ services:
       JWT_SECRET: ${JWT_SECRET}
       CONFIG_ENCRYPTION_KEY: ${CONFIG_ENCRYPTION_KEY}
       APP_URL: ${APP_URL:-http://localhost:3000}
-      # ISSUE_054: this was never actually reaching the container, so setting
+      # #127: this was never actually reaching the container, so setting
       # it in .env silently did nothing — the API stayed pinned to its
       # localhost:3000 fallback.
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:3000}
@@ -59,7 +59,7 @@ services:
       # Advanced: IP geolocation database (MMDB). Empty = DB-IP City Lite shipped in the image.
       GEO_DB_PATH: ${GEO_DB_PATH:-}
       PORT: 3001
-    # ISSUE_016: the browser never calls the API directly (web/lib/api.ts
+    # #88: the browser never calls the API directly (web/lib/api.ts
     # uses the relative /api path, rewritten server-side by Next — see
     # NEXT_PUBLIC_API_URL above), so this port doesn't need to be reachable
     # from the host or the LAN. `expose` keeps it reachable from the `web`
@@ -70,7 +70,7 @@ services:
       - "3001"
     volumes:
       - api_uploads:/app/uploads
-      # ISSUE_020: a bind mount, not a named volume — so the dumps land on
+      # #92: a bind mount, not a named volume — so the dumps land on
       # the host filesystem where whatever backup tool the operator already
       # runs (restic, a NAS snapshot, rsync…) can see and collect them.
       # A named volume keeps backups on the exact same disk as the database
@@ -80,7 +80,7 @@ services:
       #   mkdir -p backups && sudo chown 1001:1001 backups
       - ./backups:/app/backups
     logging: *logging
-    # ISSUE_019: /health now actually queries PostgreSQL (see app.ts) and
+    # #91: /health now actually queries PostgreSQL (see app.ts) and
     # returns 503 on failure — this is the one service, besides `db` and
     # `ollama`, that never surfaced its own status to `docker compose ps`.
     healthcheck:
@@ -100,7 +100,7 @@ services:
       NODE_ENV: ${NODE_ENV:-production}
       NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://api:3001}
       APP_URL: ${APP_URL:-http://localhost:3000}
-      # ISSUE_053: HSTS only when APP_URL is https://, unless overridden —
+      # #126: HSTS only when APP_URL is https://, unless overridden —
       # see next.config.mjs's shouldSendHsts().
       FORCE_HSTS: ${FORCE_HSTS:-}
       # #979: reverse proxies in front of web (default 1); 0 when web is

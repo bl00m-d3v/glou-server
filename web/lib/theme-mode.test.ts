@@ -12,7 +12,7 @@ import {
   writeStoredTheme,
 } from './theme-mode';
 
-// ISSUE_112 — light/dark resolution helpers shared by the sidebar toggle,
+// #185 — light/dark resolution helpers shared by the sidebar toggle,
 // the provider and the pre-paint inline script.
 
 function stubMatchMedia(prefersDark: boolean) {

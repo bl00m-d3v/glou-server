@@ -33,7 +33,7 @@ function zodIssues(error: ZodError): string {
 
 // ─── GET /api/inventory ──────────────────────────────────────────────────────
 
-// ISSUE_087: a plain read used to write an audit-log row on every request —
+// #160: a plain read used to write an audit-log row on every request —
 // the browser refetches the list at most every 30s, so a tab left open
 // accumulated thousands of rows a week for an event with zero traceability
 // value. Only actions that actually change data are logged now.

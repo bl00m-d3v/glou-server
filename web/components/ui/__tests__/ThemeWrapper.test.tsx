@@ -21,7 +21,7 @@ let mockI18nLanguage = 'en';
 
 vi.mock('@/hooks/useAuth', () => ({
   useMe: () => ({ data: mockUser }),
-  // ISSUE_112: ThemeModeProvider persists an explicit toggle to the account.
+  // #185: ThemeModeProvider persists an explicit toggle to the account.
   useUpdatePreferences: () => ({ mutate: vi.fn() }),
 }));
 
@@ -163,7 +163,7 @@ describe('ThemeWrapper', () => {
     expect(document.documentElement.classList.contains('dark')).toBe(false);
   });
 
-  // ISSUE_079: the server-rendered <html> is hardcoded lang="fr" — this is
+  // #152: the server-rendered <html> is hardcoded lang="fr" — this is
   // the one place a real user's preference ever gets to correct it.
   it("syncs <html lang> to the user's language preference", () => {
     mockUser = { language: 'EN' };
@@ -188,7 +188,7 @@ describe('ThemeWrapper', () => {
     expect(document.documentElement.lang).toBe('fr');
   });
 
-  // ISSUE_080: prefers-reduced-motion must actually reach HeroUIProvider.
+  // #153: prefers-reduced-motion must actually reach HeroUIProvider.
   it('passes disableAnimation to HeroUIProvider when prefers-reduced-motion is set', () => {
     Object.defineProperty(window, 'matchMedia', {
       writable: true,
