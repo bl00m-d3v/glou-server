@@ -6,9 +6,9 @@ This document explains how to propose changes to Glou.
 
 ## Ways to contribute
 
-- Report a bug: open a [bug report](https://github.com/jackthomasanderson/glou-server/issues/new?template=bug_report.yml).
-- Suggest a feature: open a [feature request](https://github.com/jackthomasanderson/glou-server/issues/new?template=feature_request.yml).
-- Ask a question: use [Discussions](https://github.com/jackthomasanderson/glou-server/discussions), not the issue tracker.
+- Report a bug: open a [bug report](https://github.com/bl00m-d3v/glou-server/issues/new?template=bug_report.yml).
+- Suggest a feature: open a [feature request](https://github.com/bl00m-d3v/glou-server/issues/new?template=feature_request.yml).
+- Ask a question: use [Discussions](https://github.com/bl00m-d3v/glou-server/discussions), not the issue tracker.
 - Report a vulnerability: see [SECURITY.md](SECURITY.md). Never open a public issue for security problems.
 
 ## Project layout

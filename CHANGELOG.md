@@ -13,6 +13,9 @@ Entries start with the pull request that introduced them where there is one.
 ## v2026.12.6 - 2026-12-22
 
 ### Changed
+- **The repository and the images are now under bl00m-d3v**: `docker-compose.yml`, `docker-compose.dev.yml`, the publish workflow, Renovate and the documentation use `ghcr.io/bl00m-d3v/glou-server-{api,web}` and `github.com/bl00m-d3v/glou-server`. Images published under this name no longer show the move banner. The Contributor License Agreement moves to version 1.1: the maintainer's GitHub account is now `bl00m-d3v`, nothing else changes.
+
+### Changed
 - **The images move to `ghcr.io/bl00m-d3v/`**: the repository moves to the bl00m-d3v GitHub account, and the next versions will only be published as `ghcr.io/bl00m-d3v/glou-server-api` and `ghcr.io/bl00m-d3v/glou-server-web`. The `ghcr.io/jackthomasanderson/` images get no update after the move: replace `jackthomasanderson` with `bl00m-d3v` in your `docker-compose.yml`. Images published under the old name say so: a banner on every page and on the sign-in page (it can be hidden until the browser session ends) and a warning in the API logs at start-up. The publish workflow passes the image name to both builds (`GLOU_IMAGE`); local, development and e2e builds show neither (#1153).
 
 ## v2026.12.5 - 2026-12-11

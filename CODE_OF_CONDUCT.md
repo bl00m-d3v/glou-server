@@ -61,7 +61,7 @@ representative at an online or offline event.
 ## Enforcement
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be
-reported to the project maintainer, [@jackthomasanderson](https://github.com/jackthomasanderson),
+reported to the project maintainer, [@bl00m-d3v](https://github.com/bl00m-d3v),
 using the contact method listed on their GitHub profile. All complaints will be
 reviewed and investigated promptly and fairly.
 

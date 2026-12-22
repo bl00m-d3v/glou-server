@@ -34,7 +34,7 @@ services:
 
   api:
     profiles: ["images"]
-    image: ghcr.io/jackthomasanderson/glou-server-api:beta
+    image: ghcr.io/bl00m-d3v/glou-server-api:beta
     restart: unless-stopped
     depends_on:
       db:
@@ -67,7 +67,7 @@ services:
 
   web:
     profiles: ["images"]
-    image: ghcr.io/jackthomasanderson/glou-server-web:beta
+    image: ghcr.io/bl00m-d3v/glou-server-web:beta
     restart: unless-stopped
     depends_on:
       - api
