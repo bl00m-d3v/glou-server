@@ -10,6 +10,12 @@ Entries start with the pull request that introduced them where there is one.
 
 ## Unreleased
 
+### Fixed
+- A bulk action (move, trash, mark as drunk, delete tastings) whose answer was lost can be relaunched without being applied twice; when no answer came back the window now says so instead of "nothing was changed" (#1106).
+- A drinking window of a single year, or with a single bound, now reads "At its peak" for that year (#1098).
+- Deleting more than 500 tastings at once writes one audit-log entry with the total (#1107).
+- A price seen read from a pasted link has its own block and source, no longer under "On Vivino" (#1115).
+
 ## v2026.12.6 - 2026-12-22
 
 ### Changed

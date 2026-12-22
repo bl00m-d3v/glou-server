@@ -9,6 +9,12 @@ d'une version range les notes à venir sous le nouveau titre `## vYYYY.MM[.PATCH
 
 ## À venir
 
+### Corrections
+- Relancer une action groupée dont la réponse s'est perdue ne l'applique plus deux fois.
+- Un vin dont la fenêtre de dégustation tient en une année est maintenant « À l'apogée » cette année-là.
+- Supprimer de nombreuses dégustations d'un coup donne une seule entrée dans le journal d'audit.
+- Un prix lu depuis un lien collé n'est plus affiché sous « Sur Vivino ».
+
 ## v2026.12.6
 
 ### Points d'attention
