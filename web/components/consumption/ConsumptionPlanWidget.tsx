@@ -1,4 +1,5 @@
 'use client';
+import { PHONE_TARGET } from '@/components/ui/touchTarget';
 import React, { useState } from 'react';
 import { LoadingRegion } from '@/components/ui/LoadingRegion';
 import {
@@ -124,6 +125,7 @@ export function ConsumptionPlanWidget() {
                   variant="light"
                   color="danger"
                   size="sm"
+                  className={PHONE_TARGET}
                   onPress={() => setEditingGoal(false)}
                   isDisabled={setGoal.isPending}
                 >
@@ -133,6 +135,7 @@ export function ConsumptionPlanWidget() {
                   color="primary"
                   variant="solid"
                   size="sm"
+                  className={PHONE_TARGET}
                   onPress={handleSaveGoal}
                   isLoading={setGoal.isPending}
                 >
@@ -159,7 +162,7 @@ export function ConsumptionPlanWidget() {
                 variant="light"
                 color="primary"
                 size="sm"
-                className="self-start"
+                className={`self-start ${PHONE_TARGET}`}
                 onPress={() => setEditingGoal(true)}
               >
                 {t('consumptionPlan.goal.edit')}
@@ -168,7 +171,7 @@ export function ConsumptionPlanWidget() {
           ) : (
             <div className="flex flex-col items-start gap-2">
               <p className="text-sm text-foreground-500">{t('consumptionPlan.goal.empty')}</p>
-              <Button color="primary" variant="bordered" size="sm" onPress={() => setEditingGoal(true)}>
+              <Button color="primary" variant="bordered" size="sm" className={PHONE_TARGET} onPress={() => setEditingGoal(true)}>
                 {t('consumptionPlan.goal.define')}
               </Button>
             </div>
@@ -234,13 +237,14 @@ export function ConsumptionPlanWidget() {
                     </Chip>
                   </div>
                   <div className="flex flex-col gap-1 shrink-0">
-                    <Button color="primary" variant="solid" size="sm" onPress={() => setConsumeTarget(s.id)}>
+                    <Button color="primary" variant="solid" size="sm" className={PHONE_TARGET} onPress={() => setConsumeTarget(s.id)}>
                       {consumeLabel(s, t)}
                     </Button>
                     <Button
                       variant="light"
                       color="default"
                       size="sm"
+                      className={PHONE_TARGET}
                       onPress={() => postpone.mutate(s.id)}
                       isDisabled={postpone.isPending}
                     >

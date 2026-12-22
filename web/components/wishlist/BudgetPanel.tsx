@@ -1,4 +1,5 @@
 'use client';
+import { PHONE_TARGET } from '@/components/ui/touchTarget';
 import React, { useState } from 'react';
 import { LoadingRegion } from '@/components/ui/LoadingRegion';
 import {
@@ -175,7 +176,7 @@ export function BudgetPanel() {
           <Wallet size={64} className="text-foreground-400 mb-4" />
           <p className="text-lg font-semibold text-foreground-500">{t('budget.empty')}</p>
           <p className="text-sm text-foreground-500 mb-6">{t('budget.emptyHint')}</p>
-          <Button color="primary" variant="solid" startContent={<Plus size={16} />} onPress={openCreate}>
+          <Button className={PHONE_TARGET} color="primary" variant="solid" startContent={<Plus size={16} />} onPress={openCreate}>
             {t('budget.create')}
           </Button>
         </div>

@@ -1,4 +1,5 @@
 'use client';
+import { PHONE_TARGET } from '@/components/ui/touchTarget';
 import React, { useState } from 'react';
 import {
   ModalContent, ModalHeader, ModalBody, ModalFooter,
@@ -273,7 +274,7 @@ export function WishlistDashboard() {
           <Gift size={64} className="text-foreground-400 mb-4" />
           <p className="text-lg font-semibold text-foreground-500">{t('wishlist.empty')}</p>
           <p className="text-sm text-foreground-500 mb-6">{t('wishlist.emptyHint')}</p>
-          <Button data-testid="wishlist-create-button" color="primary" variant="solid" startContent={<Plus size={16} />} onPress={openCreate}>
+          <Button data-testid="wishlist-create-button" className={PHONE_TARGET} color="primary" variant="solid" startContent={<Plus size={16} />} onPress={openCreate}>
             {t('wishlist.create')}
           </Button>
         </div>
