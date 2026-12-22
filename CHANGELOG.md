@@ -10,6 +10,9 @@ Entries start with the pull request that introduced them where there is one.
 
 ## Unreleased
 
+### Security
+- A photo or page fetched from an address is now connected only to the addresses checked, so a name that changes its answer in between (DNS rebinding) cannot reach the internal network (#1031).
+
 ### Changed
 - The wish form proposes wine and producer names as the bottle form does, and a wish can show a photo, which follows the wine into the cellar (#1117).
 - A wine's drawer keeps a restock link to where it is bought again; Glou stores it and never loads it (#1032).

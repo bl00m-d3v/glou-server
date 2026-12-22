@@ -9,6 +9,9 @@ d'une version range les notes à venir sous le nouveau titre `## vYYYY.MM[.PATCH
 
 ## À venir
 
+### Sécurité
+- Une photo ou une page lue à partir d’une adresse web ne peut plus être détournée vers votre réseau.
+
 ### Améliorations
 - Le formulaire de souhait propose les noms de vins et de producteurs, et un souhait peut avoir une photo.
 - Un vin peut garder un lien vers la boutique où le racheter.

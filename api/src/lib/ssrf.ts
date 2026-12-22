@@ -1,5 +1,6 @@
 import dns from 'dns';
 import net from 'net';
+import { Agent, fetch as undiciFetch } from 'undici';
 
 /**
  * SSRF guard for the "fetch a user-supplied URL server-side" endpoints
@@ -12,10 +13,10 @@ import net from 'net';
  * a public hostname whose DNS record resolves to a private address.
  *
  * This module instead resolves the hostname and checks every resulting IP
- * against the IANA special-use ranges. A narrow DNS-rebinding window remains
- * between this lookup and the connection `fetch` actually makes (`fetch` gives
- * no hook to pin the resolved address without breaking TLS SNI); that is an
- * accepted, well-understood residual risk for an authenticated-only endpoint.
+ * against the IANA special-use ranges, twice: before the request
+ * (`assertUrlAllowed`) and again when the connection is opened
+ * (`guardedLookup`), so a name whose answer changes in between (DNS
+ * rebinding) cannot reach an internal address. TLS still names the host.
  */
 
 function ipv4ToOctets(ip: string): number[] | null {
@@ -89,6 +90,22 @@ async function resolveHostAddresses(host: string): Promise<{ address: string }[]
 }
 
 /**
+ * The resolution the connection itself uses (`net.LookupFunction`): the
+ * addresses handed to the socket are exactly those checked here.
+ */
+export const guardedLookup: net.LookupFunction = (hostname, options, callback) => {
+  dns.lookup(hostname, { ...options, all: true }, (error, list) => {
+    if (error) return callback(error, '', 0);
+    if (list.length === 0 || list.some((a) => isBlockedAddress(a.address))) return callback(new Error('INVALID_URL'), '', 0);
+    if (options.all) return callback(null, list);
+    return callback(null, list[0].address, list[0].family);
+  });
+};
+
+/** Every outside page and photo goes through connections resolved by `guardedLookup`. */
+const guardedAgent = new Agent({ connect: { lookup: guardedLookup } });
+
+/**
  * Validate a single URL: https only, no embedded credentials, and every
  * address its host resolves to must be public. Throws `INVALID_URL` otherwise.
  */
@@ -132,11 +149,12 @@ export async function resolveSafeUrl(
     await assertUrlAllowed(currentUrl);
     const origin = new URL(currentUrl).origin;
 
-    const response = await fetch(currentUrl, {
+    const response = (await undiciFetch(currentUrl, {
+      dispatcher: guardedAgent,
       signal: AbortSignal.timeout(10000),
       redirect: 'manual',
       headers: { ...headers, Referer: origin + '/' },
-    });
+    })) as unknown as Response;
 
     if (response.status >= 300 && response.status < 400) {
       const location = response.headers.get('location');
