@@ -8,6 +8,11 @@ One plain-text line per note, no Markdown. Releasing moves the upcoming notes un
 
 ## Upcoming
 
+## v2026.12.7
+
+### Points of attention
+- Glou now comes from ghcr.io/bl00m-d3v/glou-server-api and ghcr.io/bl00m-d3v/glou-server-web, and the repository lives at github.com/bl00m-d3v/glou-server: the move is complete and its banner no longer shows. Keep these image names in your docker-compose.yml.
+
 ## v2026.12.6
 
 ### Points of attention

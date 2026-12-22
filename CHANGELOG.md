@@ -10,6 +10,8 @@ Entries start with the pull request that introduced them where there is one.
 
 ## Unreleased
 
+## v2026.12.7 - 2026-12-22
+
 ## v2026.12.6 - 2026-12-22
 
 ### Changed
