@@ -1,4 +1,5 @@
 'use client';
+import type { Language } from '@shared/auth';
 import { Button, SelectItem } from '@heroui/react';
 import { Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -34,7 +35,7 @@ export function WelcomeStep({ joining = false, onNext }: WelcomeStepProps) {
           labelPlacement="outside"
           selectedKeys={[user?.language ?? 'FR']}
           onSelectionChange={(keys) => {
-            const lang = Array.from(keys)[0] as 'FR' | 'EN';
+            const lang = Array.from(keys)[0] as Language;
             if (lang) updatePrefs.mutate({ language: lang });
           }}
         >

@@ -39,3 +39,34 @@ export function opensRegistration(current: { registrationOpen: boolean }, next: 
  */
 export const SMTP_SECURITY_MODES = ['TLS', 'STARTTLS', 'NONE'] as const;
 export type SmtpSecurity = (typeof SMTP_SECURITY_MODES)[number];
+
+/** The instance's settings as GET /api/admin/config serves them: secrets masked. */
+export type PublicSystemConfig = {
+  smtpEnabled: boolean;
+  smtpHost: string | null;
+  smtpPort: number | null;
+  smtpUser: string | null;
+  smtpPassMasked: string | null;
+  smtpFrom: string | null;
+  smtpSecurity: SmtpSecurity;
+  gotifyEnabled: boolean;
+  gotifyUrl: string | null;
+  gotifyTokenMasked: string | null;
+  logRetentionDays: number;
+  sessionRetentionDays: number;
+  guestShareRetentionDays: number;
+  publicUrl: string | null;
+  // Resolved URL actually used by the app (publicUrl, or APP_URL, or the localhost default).
+  effectivePublicUrl: string;
+  registrationOpen: boolean;
+  enrichmentVivinoEnabled: boolean;
+  enrichmentLinkEnabled: boolean;
+  backupEnabled: boolean;
+  backupRetentionDays: number;
+  /** #761: an hour of `timeZone`. */
+  backupHour: number;
+  /** #761: the instance's time zone (`TZ`), in which every scheduled job runs. */
+  timeZone: string;
+  updatedAt: Date | null;
+  updatedBy: string | null;
+};

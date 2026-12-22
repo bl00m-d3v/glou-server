@@ -1,5 +1,6 @@
+import type { Wire } from '@shared/wire';
 import { ApiError, client, requestJson } from '../api';
-import { CreatedGuestShare, GuestInventoryUpdatePayload, GuestShare, GuestShareMeta, GuestTastingPayload, ShareFormValues } from './types';
+import { CreatedGuestShare, GuestInventoryUpdatePayload, GuestShare, GuestShareMeta, GuestItem, GuestTasting, GuestTastingPayload, ShareFormValues } from './types';
 
 /** Carries the HTTP status (and, throttled, the wait in seconds: #1039) so callers can tell an invalid link from a transient failure. */
 export class GuestRequestError extends Error {
@@ -47,18 +48,18 @@ export const guestClient = {
   },
 
   /** #650: the status tells a dead link from a transient failure, as for getMeta. */
-  getInventory(token: string): Promise<unknown[]> {
-    return guestRequest<unknown[]>(`/guest/${token}/inventory`);
+  getInventory(token: string): Promise<GuestItem[]> {
+    return guestRequest<GuestItem[]>(`/guest/${token}/inventory`);
   },
 
   /** Restricted item edit for guests with write access on the item's cellar (FEAT-37). */
-  updateItem(token: string, itemId: string, patch: GuestInventoryUpdatePayload): Promise<unknown> {
+  updateItem(token: string, itemId: string, patch: GuestInventoryUpdatePayload): Promise<GuestItem | null> {
     // #471 (FEAT-109): the code says why (GUEST_ITEM_FINISHED, READ_ONLY_ACCESS…).
-    return guestRequest<unknown>(`/guest/${token}/inventory/${itemId}`, { method: 'PATCH', body: patch });
+    return guestRequest<GuestItem | null>(`/guest/${token}/inventory/${itemId}`, { method: 'PATCH', body: patch });
   },
 
   /** #471 (FEAT-109 c3, D16): a tasting on a wine of a cellar shared with write access. */
-  createTasting(token: string, tasting: GuestTastingPayload): Promise<unknown> {
-    return guestRequest<unknown>(`/guest/${token}/tastings`, { method: 'POST', body: tasting });
+  createTasting(token: string, tasting: GuestTastingPayload): Promise<Wire<GuestTasting>> {
+    return guestRequest<Wire<GuestTasting>>(`/guest/${token}/tastings`, { method: 'POST', body: tasting });
   },
 };

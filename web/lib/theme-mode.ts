@@ -12,13 +12,14 @@
 // Safari and `matchMedia` is missing from jsdom, and neither must ever break
 // the render.
 
+import type { Theme } from '@shared/auth';
 import { readStorageMigrating, safeRemoveStorage, safeWriteStorage } from './safe-storage';
 
 export type ThemeMode = 'light' | 'dark';
 
 /** Server-side enum used by `PATCH /api/user/preferences`. */
 /** 'SYSTEM' (#513) = follow the OS light/dark setting. */
-export type ThemePreference = 'LIGHT' | 'DARK' | 'SYSTEM';
+export type ThemePreference = Theme;
 
 export const THEME_STORAGE_KEY = 'glou:theme';
 /** Key name before #139; still read (and migrated) so nobody's choice is lost. */
