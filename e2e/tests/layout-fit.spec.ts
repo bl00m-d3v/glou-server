@@ -287,4 +287,26 @@ test.describe('Layout fits its width (recette n°5 ter of #847)', () => {
       await api.delete(`/api/wishlist/items/${wish.id}`);
     }
   });
+
+  // FEAT-124 (#1091): the same on a touch tablet, and in the dialogs of a phone and a tablet.
+  for (const [width, height] of [[360, 780], [820, 1180]]) {
+    test(`FEAT-124-AC3 touch targets of 44 px, dialogs included, on a ${width} px touch screen`, async ({ browser }) => {
+      const context = await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true, locale: 'fr-FR', storageState: './.auth/user.json' });
+      const page = await context.newPage();
+      try {
+        for (const [path, opener] of [['/wishlist-budget', 'wishlist-create-button'], ['/collections', 'collection-create-button'], ['/bottles', null], ['/tastings', null]] as const) {
+          await page.goto(path);
+          await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+          await page.waitForLoadState('networkidle');
+          expect(await smallTouchTargets(page), `controls under 44 px on ${path}`).toEqual([]);
+          if (!opener || !(await page.getByTestId(opener).isVisible())) continue;
+          await page.getByTestId(opener).click();
+          await expect(page.getByRole('dialog')).toBeVisible();
+          await expect.poll(() => smallTouchTargets(page), { message: `controls under 44 px in the dialog of ${path}` }).toEqual([]);
+        }
+      } finally {
+        await context.close();
+      }
+    });
+  }
 });

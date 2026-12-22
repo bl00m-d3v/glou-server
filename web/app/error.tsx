@@ -1,4 +1,5 @@
 'use client';
+import { PHONE_TARGET } from '@/components/ui/touchTarget';
 import React from 'react';
 import Link from 'next/link';
 import { Button } from '@heroui/react';
@@ -20,7 +21,7 @@ export default function ErrorPage({ reset }: { error: Error & { digest?: string 
         action={
           <div className="flex gap-2">
             <Button color="primary" onPress={reset}>{t('errorPage.reload')}</Button>
-            <Button as={Link} href="/" variant="bordered">{t('errorPage.backHome')}</Button>
+            <Button className={PHONE_TARGET} as={Link} href="/" variant="bordered">{t('errorPage.backHome')}</Button>
           </div>
         }
       />

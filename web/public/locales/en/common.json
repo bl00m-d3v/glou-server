@@ -2820,7 +2820,8 @@
       "maxPrice": "Ceiling price",
       "maxPricePlaceholder": "E.g.: 25",
       "maxPriceHint": "An observed price at or below this ceiling is marked in the list.",
-      "notes": "Notes"
+      "notes": "Notes",
+      "knownPhoto": "Photo of the wine you already have"
     },
     "status": {
       "active": "Active",
@@ -3386,6 +3387,16 @@
       "summary": "{{counts}} · {{cells}}",
       "groupCell": "Placed in {{cells}}",
       "groupUnplaced": "Unplaced"
+    },
+    "restock": {
+      "title": "Restock link",
+      "add": "Add a restock link",
+      "open": "Buy again",
+      "edit": "Change the link",
+      "remove": "Remove the link",
+      "field": "Web address",
+      "invalid": "Enter an address starting with https:// or http://.",
+      "error": "The link was not saved."
     }
   },
   "cigarGroup": {

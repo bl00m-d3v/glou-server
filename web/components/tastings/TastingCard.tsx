@@ -53,12 +53,13 @@ export function TastingCard({ note, onView, onEdit, onDelete, selection }: Tasti
         <div className="flex justify-between items-start gap-2 mb-2">
           <div className="flex items-center gap-2 min-w-0">
             {selection && (
-              // A 40 px target (ux-ui.md §5.4), the box itself keyboard-reachable.
+              // A 40 px target (44 where a finger is used, ux-ui.md §5.4), the box itself keyboard-reachable.
               <div className="w-10 h-10 -m-1 shrink-0 flex items-center justify-center">
                 <Checkbox
                   isSelected={selection.isSelected}
                   onValueChange={() => selection.onToggle(note)}
                   size="md"
+                  classNames={{ base: 'touch:min-w-11 touch:min-h-11 touch:justify-center' }}
                   aria-label={t('tastings.selection.select', { name: title, date: tastedOn })}
                 />
               </div>

@@ -206,6 +206,8 @@ describe('reviewService.merge (FEAT-102 c2)', () => {
     expect(outcome).toMatchObject({ productId: 'p1', removedProductIds: ['p2'], removedItemIds: [], overLimits: { notes: false, tags: false } });
     expect(rawLike('UPDATE "bottles" SET "productId"')[0].values).toEqual(['p1', ['p2']]);
     expect(rawLike('UPDATE "tasting_notes" SET "productId"')[0].values).toEqual(['p1', ['p2']]);
+    // FEAT-124: and the wishes for it.
+    expect(rawLike('UPDATE "wishlist_items" SET "productId"')[0].values).toEqual(['p1', ['p2']]);
     expect(rawLike('UPDATE "audit_logs" SET "productId"')[0].values).toEqual(['p1', ['p2']]);
     // #848: the absorbed wine's movement journal follows its bottles.
     expect(rawLike('UPDATE "stock_movements" SET "productId"')[0].values).toEqual(['p1', ['p2']]);

@@ -9,7 +9,8 @@ Ajoutez les bouteilles que vous convoitez avec un prix plafond, suivez vos envel
 ## Action
 
 1. Ouvrez **Souhaits & Budget** dans la barre latérale.
-2. Onglet **Souhaits** : cliquez **Ajouter un souhait**, renseignez nom, producteur, catégorie, quantité cible et prix plafond (optionnel).
+2. Onglet **Souhaits** : cliquez **Ajouter un souhait**, renseignez nom, producteur, catégorie, quantité cible et prix plafond (optionnel). Comme dans le formulaire d'une bouteille, taper le nom ou le producteur propose ce que Glou connaît déjà ; choisir un vin remplit les autres champs.
+   **Photo** : si vous avez déjà ce vin, sa photo est affichée ; sinon ajoutez-en une (fichier, recherche ou adresse). Elle suit le vin quand vous basculez le souhait vers l'inventaire.
 3. Pour noter un prix constaté (saisie manuelle ; aucune source de prix externe n'est connectée), ouvrez **Marquer un prix observé** sur le souhait concerné. Si le prix saisi est inférieur ou égal au plafond, le souhait est marqué **Dans votre plafond** dans la liste. Aucun message n'est envoyé : c'est vous qui avez saisi ce prix.
 4. Une fois l'article acheté, cliquez **Basculer vers l'inventaire** : complétez prix d'achat, lieu d'achat, cave de destination et format, puis validez. Le nombre de bouteilles est celui du souhait (modifiable) : elles forment une ligne « ×6 » sur un seul vin. Le souhait passe au statut « Acquis ».
    Si vous avez déjà ce vin, Glou affiche **Vous avez déjà ce vin** : **Ajouter des bouteilles à ce vin** repart de votre dernière ligne (contenance, cave, prix si vous n'en saisissez pas) et complète la ligne si la date d'achat, la cave et le prix sont les mêmes, **C'est un autre vin** crée un nouveau vin. Pour une envie de cigares comptée en cigares et un vin qui se range en boîtes de 25, Glou arrondit au nombre de boîtes (10 cigares → 1 boîte) et reprend le prix de la boîte.

@@ -72,6 +72,10 @@ Mettre à la corbeille une ligne, des bouteilles (action groupée) ou un vin ent
 * si c'est le **vin lui-même** que vous avez mis à la corbeille, il est effacé pour de bon, **dégustations comprises** (la fenêtre de confirmation le rappelle).
 Corriger un nombre avec le motif « Erreur de saisie » n'envoie rien à la corbeille : les bouteilles disparaissent (voir [05-Ajout-Bouteille.md](./05-Ajout-Bouteille.md)).
 
+## Racheter un vin
+
+Dans la fiche d'un vin, **Ajouter un lien de rachat** garde l'adresse web (`https://` ou `http://`) où vous l'achetez. **Racheter** l'ouvre dans un autre onglet. Glou ne fait que garder l'adresse : le serveur ne la charge jamais. Le lien appartient au vin, pour toutes ses bouteilles ; le modifier ou le retirer demande une connexion.
+
 ## Très grandes caves
 
 La liste, la recherche, les filtres, les compteurs et **Tout sélectionner** (tous les vins des filtres) portent sur toute la cave, jusqu'à 20 000 vins et 50 000 lignes de bouteilles ; au-delà, un bandeau signale que la liste est coupée. Avec 20 000 vins, la liste met environ 10 secondes à s'ouvrir sur un téléphone de milieu de gamme.

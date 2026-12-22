@@ -1,5 +1,6 @@
 import { prisma } from '../lib/prisma';
 import { inventoryService } from './inventory.service';
+import { productService } from './product.service';
 import { addUnitsIn, lockedListedFamily } from './stock.service';
 import { badRequest } from '../lib/errors';
 import { namesSameWine } from '../../../shared/units';
@@ -24,16 +25,36 @@ import { InventoryDraft } from '../schemas/inventory.schema';
 
 export type WishlistItemDTO = Awaited<ReturnType<typeof prisma.wishlistItem.findFirst>>;
 
+/** FEAT-124: a wish as served, with the photo of the known wine it is linked to. */
+const WISH_INCLUDE = { product: { select: { photoUrl: true } } } as const;
+
+const served = <T extends { product?: { photoUrl: string | null } | null }>({ product, ...wish }: T) =>
+  ({ ...wish, productPhotoUrl: product?.photoUrl ?? null });
+
+/** FEAT-124: the wine the app already knows under the wished name, or null. A wish has no vitola: any one of it. */
+async function knownWineId(wish: { name: string; producer?: string | null; category: WishlistCreateInput['category']; vintage?: number | null }): Promise<string | null> {
+  if (!wish.producer?.trim()) return null;
+  const [known] = await productService.matching({
+    category: wish.category, producer: wish.producer, name: wish.name, vintage: wish.vintage ?? null, format: null, anyFormat: true,
+  });
+  return known?.id ?? null;
+}
+
 export async function listWishlist(userId: string) {
-  return prisma.wishlistItem.findMany({
+  const wishes = await prisma.wishlistItem.findMany({
     where: { userId },
     orderBy: { createdAt: 'desc' },
+    include: WISH_INCLUDE,
   });
+  return wishes.map(served);
 }
 
 export async function createWishlistItem(userId: string, input: WishlistCreateInput) {
-  return prisma.wishlistItem.create({
+  const wish = await prisma.wishlistItem.create({
+    include: WISH_INCLUDE,
     data: {
+      productId: await knownWineId(input),
+      photoUrl: input.photoUrl ?? null,
       userId,
       name: input.name,
       producer: input.producer ?? null,
@@ -44,12 +65,15 @@ export async function createWishlistItem(userId: string, input: WishlistCreateIn
       notes: input.notes ?? null,
     },
   });
+  return served(wish);
 }
 
 export async function updateWishlistItem(userId: string, id: string, patch: WishlistPatchInput) {
   const existing = await prisma.wishlistItem.findFirst({ where: { id, userId } });
   if (!existing) return null;
-  return prisma.wishlistItem.update({ where: { id }, data: patch });
+  const renamed = (['name', 'producer', 'category', 'vintage'] as const).some((field) => patch[field] !== undefined);
+  const link = renamed ? { productId: await knownWineId({ ...existing, ...patch }) } : {};
+  return served(await prisma.wishlistItem.update({ where: { id }, data: { ...patch, ...link }, include: WISH_INCLUDE }));
 }
 
 export async function deleteWishlistItem(userId: string, id: string): Promise<boolean> {
@@ -113,6 +137,8 @@ export async function convertToInventory(userId: string, id: string, additionalF
     alertStatus: 'none' as const,
     purchasePrice: additionalFields.purchasePrice ?? wish.lastSeenPrice ?? undefined,
     purchasePlace: additionalFields.purchasePlace ?? undefined,
+    // FEAT-124: the wine created takes the wish's photo.
+    photoUrl: wish.photoUrl ?? undefined,
     cellarId: additionalFields.cellarId ?? undefined,
   };
   const bottleSize = additionalFields.bottleSize ?? undefined;
@@ -161,6 +187,8 @@ export async function convertToInventory(userId: string, id: string, additionalF
         ...(wish.category === 'cigar' ? { cigarsPerBox } : { bottleSize }),
       });
       created = added.result.data;
+      // FEAT-124: the wish's photo goes to a wine that has none.
+      if (wish.photoUrl) await tx.product.updateMany({ where: { id: productId, photoUrl: null }, data: { photoUrl: wish.photoUrl } });
     } else {
       created = await inventoryService.createItem(userId, inventoryInput, tx);
       // FEAT-97 c5: "C'est un autre vin".

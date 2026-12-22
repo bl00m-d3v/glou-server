@@ -25,6 +25,9 @@ import { buildEditPatch } from '@/lib/forms/editPatch';
 import { formatCurrency, formatDate } from '@/lib/format';
 import { MAX_COPIES } from '@shared/product';
 import { VINTAGE_MIN } from '@shared/inventory';
+import { ProductAutocomplete } from '@/components/inventory/ProductAutocomplete';
+import { ProducerAutocomplete } from '@/components/inventory/ProducerAutocomplete';
+import { ItemImageSection } from '@/components/inventory/ItemImageSection';
 import { KnownWineBanner } from '@/components/inventory/KnownWineBanner';
 import { useKnownWine } from '@/hooks/useKnownWine';
 import { wineName } from '@/lib/products/stock';
@@ -35,7 +38,7 @@ import type { Product } from '@/lib/products/types';
 import { SingleSelect } from '@/components/ui/SingleSelect';
 
 /** The card's actions are 44 px high on a phone (ux-ui.md §5.4). */
-const ACTION_PHONE = 'max-sm:h-11';
+const ACTION_PHONE = 'touch:h-11';
 
 /** A vintage a bottle may carry (the API's rule, #624). */
 const isVintage = (year: number) => Number.isInteger(year) && year >= VINTAGE_MIN && year <= new Date().getFullYear();
@@ -55,7 +58,7 @@ const STATUS_COLOR: Record<string, 'primary' | 'success' | 'default'> = {
 type WishlistForm = Omit<WishlistCreateInput, 'targetQuantity'> & { targetQuantity?: number };
 
 const EMPTY_FORM: WishlistForm = {
-  name: '', producer: '', category: 'wine', vintage: null, targetQuantity: 1, maxPrice: null, notes: '',
+  name: '', producer: '', category: 'wine', vintage: null, targetQuantity: 1, maxPrice: null, notes: '', photoUrl: null,
 };
 
 export function WishlistDashboard() {
@@ -141,6 +144,7 @@ export function WishlistDashboard() {
     const nextForm: WishlistForm = {
       name: item.name, producer: item.producer ?? '', category: item.category,
       vintage: item.vintage, targetQuantity: item.targetQuantity, maxPrice: item.maxPrice, notes: item.notes ?? '',
+      photoUrl: item.photoUrl ?? null,
     };
     setForm(nextForm);
     setFormBaseline(nextForm);
@@ -156,6 +160,11 @@ export function WishlistDashboard() {
     onClose: closeForm,
     isLocked: createMutation.isPending || updateMutation.isPending,
   });
+
+  const formWine = useKnownWine({
+    category: form.category, producer: form.producer, name: form.name, vintage: form.vintage, anyFormat: true,
+  }, formOpen);
+  const knownPhoto = formWine.find((product) => product.photoUrl)?.photoUrl ?? null;
 
   const handleSubmit = async () => {
     if (!form.name.trim()) { setFormTried(true); return; }
@@ -273,6 +282,12 @@ export function WishlistDashboard() {
           {activeItems.map((item) => (
             <Card key={item.id} radius="lg" shadow="sm" data-testid="wishlist-item">
               <CardBody className="flex-row items-center gap-3 flex-wrap">
+                {(item.productPhotoUrl ?? item.photoUrl) && (
+                  <img
+                    src={(item.productPhotoUrl ?? item.photoUrl)!} alt="" loading="lazy" decoding="async"
+                    data-testid="wishlist-photo" className="h-16 w-12 shrink-0 rounded-md object-contain"
+                  />
+                )}
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-semibold truncate">
                     {item.name}{item.producer ? ` — ${item.producer}` : ''}{item.vintage ? ` (${item.vintage})` : ''}
@@ -341,23 +356,46 @@ export function WishlistDashboard() {
             <>
               <ModalHeader>{editing ? t('wishlist.edit') : t('wishlist.create')}</ModalHeader>
               <ModalBody className="gap-4">
-                <Input
-                  data-testid="wishlist-name-input"
+                <ProductAutocomplete
+                  testId="wishlist-name-input"
                   label={t('wishlist.form.name')}
                   placeholder={t('wishlist.form.namePlaceholder')}
                   value={form.name}
-                  onValueChange={(v) => setForm((f) => ({ ...f, name: v }))}
-                  variant="bordered" size="md" radius="md" labelPlacement="outside" isRequired validationBehavior="aria"
+                  onChange={(v) => setForm((f) => ({ ...f, name: v }))}
+                  onSelect={(picked) => setForm((f) => ({
+                    ...f,
+                    name: picked.name,
+                    producer: picked.producer ?? f.producer,
+                    category: (picked.category as WishlistCategory) ?? f.category,
+                    vintage: picked.vintage ?? f.vintage,
+                  }))}
+                  category={form.category}
                   isInvalid={formTried && !form.name.trim()}
-                  errorMessage={t('inventory.validation.required')}
                 />
-                <Input
+                <ProducerAutocomplete
+                  testId="wishlist-producer-input"
+                  value={form.producer ?? ''}
+                  onChange={(v) => setForm((f) => ({ ...f, producer: v }))}
+                  category={form.category}
                   label={t('wishlist.form.producer')}
                   placeholder={t('wishlist.form.producerPlaceholder')}
-                  value={form.producer ?? ''}
-                  onValueChange={(v) => setForm((f) => ({ ...f, producer: v }))}
-                  variant="bordered" size="md" radius="md" labelPlacement="outside"
                 />
+                {/* FEAT-124: the photo of a wine already known, else the wish's own. */}
+                {knownPhoto ? (
+                  <figure className="mx-auto flex flex-col items-center gap-1">
+                    <img src={knownPhoto} alt="" loading="lazy" decoding="async" className="h-32 w-24 rounded-lg border border-default-200 object-contain" />
+                    <figcaption className="text-xs text-foreground-500">{t('wishlist.form.knownPhoto')}</figcaption>
+                  </figure>
+                ) : (
+                  <div className="mx-auto w-[150px]">
+                    <ItemImageSection
+                      photoUrl={form.photoUrl ?? ''}
+                      onPhotoChange={(url) => setForm((f) => ({ ...f, photoUrl: url || null }))}
+                      category={form.category}
+                      autoSearchQuery={[form.producer, form.name].filter(Boolean).join(' ')}
+                    />
+                  </div>
+                )}
                 <SingleSelect
                   label={t('wishlist.form.category')}
                   selectedKeys={[form.category]}

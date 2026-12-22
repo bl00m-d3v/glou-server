@@ -3,6 +3,13 @@
  * loading one instead of rewriting it as native CSS `@theme`. */
 @import "tailwindcss";
 @config "../tailwind.config.ts";
+
+/* FEAT-124 (#1091): where a finger is used, on a phone or a touch screen of any width (ux-ui.md §5.4). */
+@custom-variant touch {
+  @media (width < 40rem), (pointer: coarse) {
+    @slot;
+  }
+}
 /* #721: Tailwind 4 drops any path listed in a .gitignore, and the repo-root
  * .gitignore lists node_modules/, so the JS config's `content` globs into
  * node_modules no longer count from a git checkout. `npm run dev` and local
@@ -101,4 +108,38 @@ html {
   background-repeat: no-repeat;
   background-size: 2.5rem 100%, 2.5rem 100%, 0.75rem 100%, 0.75rem 100%;
   background-attachment: local, local, scroll, scroll;
+}
+
+/*
+ * FEAT-124 (#1091): 44 px wherever a finger is used. In a dialog on a phone or a
+ * touch screen, and everywhere on a touch screen of tablet width (on a phone the
+ * pages size their own controls, ui/touchTarget.ts). A control that already
+ * grows its hit area with an `::after` layer keeps its drawing. `min-*` does
+ * not touch a link inside a sentence.
+ */
+@media (width < 40rem), (pointer: coarse) {
+  [role="dialog"] :is(button, a[href], [role="button"], [role="tab"]):not([class*="after:absolute"], [data-slot="clear-button"]) {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+  [role="dialog"] label:has(input[type="checkbox"], input[type="radio"]) {
+    min-height: 2.75rem;
+  }
+}
+@media (pointer: coarse) and (width >= 40rem) {
+  :is(button, a[href], [role="button"], [role="tab"], [role="option"], [role="menuitem"]):not([class*="after:absolute"], [data-slot="clear-button"]) {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+  label:has(input[type="checkbox"], input[type="radio"]) {
+    min-height: 2.75rem;
+  }
+}
+/* A field's clear button: a larger hit area, the field keeps its height. */
+@media (width < 40rem), (pointer: coarse) {
+  [data-slot="clear-button"]::after {
+    content: "";
+    position: absolute;
+    inset: -0.875rem;
+  }
 }

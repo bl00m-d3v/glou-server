@@ -72,8 +72,13 @@ jobs:
             last=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/docker-publish.yml/runs?branch=$BRANCH&event=push&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // empty') || last=
             range="${last:+$last..$GITHUB_SHA}"
           fi
+          # No file at all (a branch merged back with nothing new): nothing to run.
           if [ -n "$range" ] && files=$(git diff --name-only --no-renames "$range"); then
-            code=$(printf '%s\n' "$files" | bash scripts/ci-needs-tests.sh)
+            if [ -z "$files" ]; then
+              code=false
+            else
+              code=$(printf '%s\n' "$files" | bash scripts/ci-needs-tests.sh)
+            fi
           fi
           echo "code=$code" | tee -a "$GITHUB_OUTPUT"
 

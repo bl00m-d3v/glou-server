@@ -1033,10 +1033,15 @@ export class InventoryService {
       where: { photoUrl: { contains: LOCAL_PRODUCT_PHOTO_PREFIX } },
       select: { photoUrl: true },
     });
+    // FEAT-124: a wish's own photo is in use until the wish is deleted.
+    const wishes = await client.wishlistItem.findMany({
+      where: { photoUrl: among ? { in: among } : { startsWith: LOCAL_PRODUCT_PHOTO_PREFIX } },
+      select: { photoUrl: true },
+    });
     const tastingPaths = tastings.map((tasting) => localPhotoPath(tasting.photoUrl))
       .filter((url) => url !== null && (!among || among.includes(url)));
     return new Set(
-      [...families.flatMap((family) => [family.photoUrl, ...family.otherPhotoUrls]), ...tastingPaths]
+      [...families.flatMap((family) => [family.photoUrl, ...family.otherPhotoUrls]), ...tastingPaths, ...wishes.map((wish) => wish.photoUrl)]
         .filter((url): url is string => !!url && url.startsWith(LOCAL_PRODUCT_PHOTO_PREFIX)),
     );
   }

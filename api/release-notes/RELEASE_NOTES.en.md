@@ -9,6 +9,9 @@ One plain-text line per note, no Markdown. Releasing moves the upcoming notes un
 ## Upcoming
 
 ### Improved
+- The wish form proposes wine and producer names, and a wish can have a photo.
+- A wine can keep a link to the shop where you buy it again.
+- Buttons are large enough for fingers on tablets too, and in the windows on phones.
 - Cellars of more than 2,000 wines are now shown whole, up to 20,000 wines.
 - One file import now takes up to 5,000 rows instead of 500.
 

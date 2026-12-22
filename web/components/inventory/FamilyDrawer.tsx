@@ -44,6 +44,7 @@ import { useSyncQueue } from '@/hooks/useOfflineSync';
 import { isProvisional } from '@/lib/offline/optimistic';
 import { FamilyHistory } from './FamilyHistory';
 import { FamilyMovements } from './FamilyMovements';
+import { RestockLink } from './RestockLink';
 import { StockLineMenu } from './StockLineMenu';
 import { StockMoveActions } from './StockMoveActions';
 import { usePutBackOpened } from './PutBackOpened';
@@ -553,6 +554,8 @@ export function FamilyDrawer({ productId, onClose, onEdit, lineActions, primaryA
             </ul>
           )}
         </section>
+
+        <RestockLink productId={p.id} url={p.restockUrl ?? null} />
 
         {/* 6. History: the movements of its bottles first (#848), then the changes of its fields */}
         <FamilyMovements

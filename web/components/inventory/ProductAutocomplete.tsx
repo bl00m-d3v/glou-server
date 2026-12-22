@@ -16,11 +16,15 @@ interface Props {
   suggestions?: boolean;
   autoFocus?: boolean;
   isInvalid?: boolean;
+  /** Another form than the bottle's (FEAT-124: the wish). */
+  testId?: string;
+  label?: string;
+  placeholder?: string;
   /** Said under the field when it is invalid; "required" when absent. */
   errorMessage?: string;
 }
 
-export function ProductAutocomplete({ value, onChange, onSelect, category, suggestions = true, autoFocus, isInvalid, errorMessage }: Props) {
+export function ProductAutocomplete({ value, onChange, onSelect, category, suggestions = true, autoFocus, isInvalid, errorMessage, testId = 'inventory-name-input', label, placeholder }: Props) {
   const { t, i18n } = useTranslation();
   const { data: inventoryItems } = useInventory();
 
@@ -76,14 +80,14 @@ export function ProductAutocomplete({ value, onChange, onSelect, category, sugge
           </span>
         </div>
       )}
-      testId="inventory-name-input"
+      testId={testId}
       inputProps={{
         isRequired: true,
         isInvalid,
         errorMessage: isInvalid ? errorMessage ?? t('inventory.validation.required') : undefined,
-        label: t('inventory.fields.name'),
+        label: label ?? t('inventory.fields.name'),
         // #701: like the producer field, an example of what goes here.
-        placeholder: t(`inventory.fields.namePlaceholder.${category}`),
+        placeholder: placeholder ?? t(`inventory.fields.namePlaceholder.${category}`),
         autoFocus,
       }}
     />

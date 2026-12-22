@@ -14,6 +14,8 @@ interface Props {
   placeholder?: string;
   required?: boolean;
   isInvalid?: boolean;
+  /** Another form than the bottle's (FEAT-124: the wish). */
+  testId?: string;
   /** Said under the field when it is invalid; "required" when absent. */
   errorMessage?: string;
 }
@@ -25,7 +27,7 @@ interface ProducerOption extends SuggestionOption {
 const sameProducer = (external: ProducerOption, internal: ProducerOption[]) =>
   internal.some((i) => i.label.toLowerCase() === external.label.toLowerCase());
 
-export function ProducerAutocomplete({ value, onChange, category, label, placeholder, required, isInvalid, errorMessage }: Props) {
+export function ProducerAutocomplete({ value, onChange, category, label, placeholder, required, isInvalid, errorMessage, testId = 'inventory-producer-input' }: Props) {
   const { t, i18n } = useTranslation();
   const { data: inventoryItems } = useInventory();
 
@@ -67,7 +69,7 @@ export function ProducerAutocomplete({ value, onChange, category, label, placeho
           {chip}
         </div>
       )}
-      testId="inventory-producer-input"
+      testId={testId}
       inputProps={{
         isRequired: required,
         isInvalid,

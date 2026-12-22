@@ -336,12 +336,15 @@ export const reviewService = {
       const walk = [...families].sort(byAge);
       const [survivor, ...others] = walk;
       const otherIds = others.map((family) => family.id);
-      const data = mergedFamily(walk, input.choices);
+      // FEAT-124: a restock link is kept, the oldest wine's first.
+      const data = { ...mergedFamily(walk, input.choices), restockUrl: walk.find((family) => family.restockUrl)?.restockUrl ?? null };
 
       // In SQL (D22): a unit only changes family; its `updatedAt` stays, so no pending offline change conflicts.
       const absorbed = Prisma.join(otherIds);
       await tx.$executeRaw`UPDATE "bottles" SET "productId" = ${survivor.id} WHERE "productId" IN (${absorbed})`;
       await tx.$executeRaw`UPDATE "tasting_notes" SET "productId" = ${survivor.id} WHERE "productId" IN (${absorbed})`;
+      // FEAT-124: the wishes for an absorbed wine are for the merged one.
+      await tx.$executeRaw`UPDATE "wishlist_items" SET "productId" = ${survivor.id} WHERE "productId" IN (${absorbed})`;
       await tx.$executeRaw`UPDATE "audit_logs" SET "productId" = ${survivor.id} WHERE "productId" IN (${absorbed})`;
       // #848: the movement journals follow their bottles, so the merged wine's journal still adds up —
       // with one first line ("Mise à jour : N en cave"), the sum of theirs.

@@ -1,5 +1,6 @@
 'use client';
 
+import { PHONE_TARGET } from '@/components/ui/touchTarget';
 import React from 'react';
 import { Tooltip, Button, Input } from '@heroui/react';
 import { ACCESSIBLE_POPOVER } from '@/components/ui/accessiblePopover';
@@ -134,7 +135,7 @@ export function MapFiltersPanel({ filters, onChange, t, regions, selectedRegion,
               variant="light"
               size="sm"
               aria-label={t('analytics.map.filters.ratingHint')}
-              className="min-w-0 w-auto h-auto text-foreground-400"
+              className={`min-w-0 w-auto h-auto text-foreground-400 ${PHONE_TARGET}`}
             >
               <Info size={11} />
             </Button>

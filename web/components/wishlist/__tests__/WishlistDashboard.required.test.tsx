@@ -19,6 +19,15 @@ vi.mock('@/hooks/useWishlist', () => {
 });
 vi.mock('@/hooks/useKnownWine', () => ({ useKnownWine: () => [] }));
 vi.mock('@/hooks/useCellars', () => ({ useCellars: () => ({ data: [] }) }));
+// FEAT-124: the name and producer suggestions read the member's bottles.
+vi.mock('@/hooks/useInventory', () => ({ useInventory: () => ({ data: [] }) }));
+vi.mock('@/components/inventory/ItemImageSection', () => ({ ItemImageSection: () => null }));
+vi.mock('@tanstack/react-query', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@tanstack/react-query')>()),
+  useQuery: () => ({ data: undefined, isFetching: false }),
+}));
+vi.mock('@/hooks/useConnectivity', () => ({ useConnectivity: () => true }));
+vi.mock('@/hooks/useConnectivityWarning', () => ({ useConnectivityWarning: () => ({ shouldWarn: false, dismiss: () => {} }) }));
 vi.mock('@/hooks/useIsMobile', () => ({ useIsMobile: () => false }));
 vi.mock('@/hooks/useProducts', () => ({ useAddUnits: () => ({ mutate: vi.fn(), isPending: false }) }));
 vi.mock('react-i18next', async (importOriginal) => ({

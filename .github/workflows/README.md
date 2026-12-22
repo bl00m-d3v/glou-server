@@ -10,7 +10,7 @@ This repository has two workflows: `docker-publish.yml` (tests, end-to-end check
 
 A new run cancels the in-progress run of the same ref only for pull requests. The default `GITHUB_TOKEN` permission is `contents: read`; only `build-and-push` and `publish-manifest` get `packages: write`.
 
-**Documentation-only changes** (root `*.md`, `docs/`, `LICENSE`, issue and PR templates) run `changes` alone: the other jobs are skipped, which satisfies the required checks. The list is `scripts/ci-needs-tests.sh`; two wiki pages read by a web test and `THIRD_PARTY_NOTICES.md` count as code. On a push, the comparison is with the last commit the workflow succeeded on.
+**Documentation-only changes** (root `*.md`, `docs/`, `LICENSE`, issue and PR templates) run `changes` alone: the other jobs are skipped, which satisfies the required checks. The list is `scripts/ci-needs-tests.sh`; two wiki pages read by a web test and `THIRD_PARTY_NOTICES.md` count as code. On a push, the comparison is with the last commit the workflow succeeded on. A comparison with no file at all (a branch merged back with nothing new) skips them too.
 
 **Jobs, in order**
 

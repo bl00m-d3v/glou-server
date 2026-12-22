@@ -109,6 +109,8 @@ describe('shared/product.ts lists every field the history can name', () => {
     // FEAT-121: what a source read, beside the description; a reading is not told in the history.
     'vivinoRating', 'vivinoRatingCount', 'vivinoRatingReadAt', 'seenPrice', 'seenPriceCurrency', 'seenPriceReadAt',
     'vivinoTaste', 'vivinoTasteReadAt',
+    // FEAT-124: a note about where to buy, set on its own route; not told in the history.
+    'restockUrl',
   ]);
   const recorded = [
     ...Object.values(Prisma.InventoryItemScalarFieldEnum),

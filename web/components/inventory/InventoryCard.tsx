@@ -315,7 +315,7 @@ export function InventoryCard({
             <TapTooltip
               content={windowDescription}
               aria-label={windowDescription}
-              className="relative z-10 flex items-center gap-0.5 overflow-hidden min-w-0 rounded max-sm:min-h-11 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-focus"
+              className="relative z-10 flex items-center gap-0.5 overflow-hidden min-w-0 rounded touch:min-h-11 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-focus"
             >
               <WindowIcon size={12} aria-hidden="true" className={`shrink-0 ${windowIconColor}${item.alertsPaused ? ' opacity-60' : ''}`} />
               <span className={`text-xs truncate ${step ? 'font-semibold text-foreground' : 'text-foreground-500'}`} aria-hidden="true">
