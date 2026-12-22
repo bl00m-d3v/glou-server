@@ -168,3 +168,30 @@ describe('the navigation category is the page, not a filter (#503)', () => {
     expect(replace).not.toHaveBeenCalled();
   });
 });
+
+describe('the filters are kept in the URL (#1010)', () => {
+  it('reads back every filter', () => {
+    const { result } = renderFilters('categories=wine&categories=spirit&cellar=c1&tag=a&color=red&min=10&max=20&sort=urgency&filter=opened&gone=1');
+    expect(result.current.selectedCategories).toEqual(['wine', 'spirit']);
+    expect(result.current.selectedCellars).toEqual(['c1']);
+    expect(result.current.selectedTags).toEqual(['a']);
+    expect(result.current.selectedWineColors).toEqual(['red']);
+    expect([result.current.minValue, result.current.maxValue, result.current.sortBy]).toEqual(['10', '20', 'urgency']);
+    expect(result.current.openedFilter).toBe('opened');
+    expect(result.current.showGone).toBe(true);
+  });
+
+  it('writes a filter picked on the page, keeping the other parameters', () => {
+    const write = vi.spyOn(window.history, 'replaceState');
+    const { result } = renderFilters('category=wine&scan=1');
+    expect(write).not.toHaveBeenCalled();
+    act(() => result.current.setSelectedCellars(['garage']));
+    expect(write).toHaveBeenLastCalledWith(null, '', '/bottles?category=wine&scan=1&cellar=garage');
+    write.mockRestore();
+  });
+
+  it('does not take an unknown sort', () => {
+    const { result } = renderFilters('sort=price');
+    expect(result.current.sortBy).toBe('default');
+  });
+});

@@ -2,6 +2,8 @@
 
 **TL;DR**: Organize your bottles by storage zone (aging, service, display).
 
+* **Bookmark a filtered list**: the search, filters and sort are kept in the page address.
+
 ## Prerequisites
 - An active user account.
 - Being logged into the application.
