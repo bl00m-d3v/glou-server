@@ -140,6 +140,8 @@ export async function request(path: string, { signal, timeoutMs = DEFAULT_TIMEOU
 export interface JsonOptions extends Omit<RequestOptions, 'body' | 'headers'> {
   /** Sent as JSON. */
   body?: unknown;
+  /** #1106: a write the server answers once; a relaunch with the same key gets that answer back. */
+  idempotencyKey?: string;
 }
 
 /**
@@ -147,10 +149,10 @@ export interface JsonOptions extends Omit<RequestOptions, 'body' | 'headers'> {
  * answer — for the callers that read more than `data` (`truncated`, the
  * other lines a write changed…).
  */
-export async function requestJson<B>(path: string, { body, ...options }: JsonOptions = {}): Promise<B> {
+export async function requestJson<B>(path: string, { body, idempotencyKey, ...options }: JsonOptions = {}): Promise<B> {
   const res = await request(path, {
     ...options,
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}) },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   if (!res.ok) throw await apiErrorFrom(res);
@@ -170,8 +172,8 @@ export const client = {
   },
 
   /** `timeoutMs`: for the rare request the server is allowed to work on longer (CSV import). */
-  post<T>(url: string, data?: unknown, { timeoutMs }: { timeoutMs?: number } = {}): Promise<{ data: T }> {
-    return send<T>('POST', url, data, { timeoutMs });
+  post<T>(url: string, data?: unknown, { timeoutMs, idempotencyKey }: { timeoutMs?: number; idempotencyKey?: string } = {}): Promise<{ data: T }> {
+    return send<T>('POST', url, data, { timeoutMs, idempotencyKey });
   },
 
   patch<T>(url: string, data?: unknown): Promise<{ data: T }> {

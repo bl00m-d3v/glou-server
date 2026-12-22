@@ -3845,6 +3845,7 @@
     "interrupted_tasting_one": "Interrupted: {{done}} tasting out of {{total}} deleted. The others have not been deleted.",
     "interrupted_tasting_other": "Interrupted: {{done}} tastings out of {{total}} deleted. The others have not been deleted.",
     "resume": "Relaunch the rest",
+    "unanswered": "Interrupted: {{done}} / {{total}} confirmed. The server's answer was lost: the last request may have been applied. Relaunching it will not apply it twice.",
     "reason": {
       "other": "The last request failed.",
       "COUNT_ABOVE_STOCK": "One of the wines no longer has that many bottles in the cellar.",

@@ -142,3 +142,33 @@ describe('idempotent (#824)', () => {
     expect(applied).toBe(0);
   });
 });
+
+describe('FEAT-122-AC1: a request whose connection is cut while it still runs (#1106)', () => {
+  it('keeps its key: a relaunch waits, then gets the first answer back', async () => {
+    let finish!: () => void;
+    hold = new Promise<void>((resolve) => { finish = resolve; });
+    const server = app.listen(0);
+    const url = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+    const cut = new AbortController();
+    const first = fetch(`${url}/items/a`, {
+      method: 'PATCH', signal: cut.signal,
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': 'k-cut-0001' },
+      body: JSON.stringify({ isOpened: true }),
+    }).catch(() => undefined);
+    await vi.waitFor(() => expect(applied).toBe(1));
+    cut.abort();
+    await first;
+    await new Promise((resolve) => setTimeout(resolve, 50));
+
+    const during = await send('k-cut-0001');
+    expect(during.status).toBe(409);
+    expect(during.body.error).toBe('IDEMPOTENCY_IN_PROGRESS');
+
+    finish();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    const after = await send('k-cut-0001');
+    expect(after.status).toBe(200);
+    expect(applied).toBe(1);
+    server.close();
+  });
+});

@@ -14,7 +14,7 @@ import { notifyError, notifySuccess } from '@/lib/toast';
 import { invalidateAfterInventoryChange, qk } from '@/lib/queryKeys';
 import type { SourceWrite } from '@/lib/enrichment/formSources';
 import { bulkWinesBatches, winesOfRequest } from '@/lib/products/bulk';
-import { useBatchedAction, type BatchedAction } from './useBatchedAction';
+import { isAnswerLost, useBatchedAction, type BatchedAction } from './useBatchedAction';
 
 const PRODUCTS_KEY = qk.products.list;
 
@@ -224,12 +224,16 @@ export function useBulkWines(): BatchedAction<BulkWinesAction, BulkStockResult> 
   return useBatchedAction<BulkWinesAction, BulkWinesAction, BulkStockResult>({
     split: bulkWinesBatches,
     send: productsClient.bulk,
+    replayable: true,
     sizeOf: winesOfRequest,
     reasonOf: (error) => error instanceof Error && (BULK_WINES_ERRORS as readonly string[]).includes(error.message)
       ? `batchProgress.reason.${error.message}` : undefined,
     onSettled: (outcome) => {
-      if (outcome.done > 0) invalidateAfterInventoryChange(queryClient);
-      if (outcome.complete || outcome.done > 0) return;
+      // #1106: an answer lost may have been applied: read the lists again, and
+      // never say "nothing was changed" (the dialog offers the relaunch).
+      const unanswered = !outcome.complete && isAnswerLost(outcome.error);
+      if (outcome.done > 0 || unanswered) invalidateAfterInventoryChange(queryClient);
+      if (outcome.complete || outcome.done > 0 || unanswered) return;
       // A refusal the dialog can name (a wine with fewer bottles left, a line
       // over the maximum, a cellar deleted meanwhile); any other one is generic.
       const error = outcome.error instanceof Error ? outcome.error : new Error(String(outcome.error));

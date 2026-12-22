@@ -106,19 +106,20 @@ function answerBulk(req: Request, res: Response, outcome: BulkOutcome, meta?: Re
   res.json({ data: outcome.result, ...(meta ? { meta } : {}) });
 }
 
+// #1106: each request of the three carries an Idempotency-Key, kept when relaunched.
 // POST /api/products/bulk-move — "Déplacer" the wines selected: every bottle of them in the cellar (point 54).
-router.post('/products/bulk-move', authMiddleware, async (req: Request, res: Response): Promise<void> => {
+router.post('/products/bulk-move', authMiddleware, idempotent, async (req: Request, res: Response): Promise<void> => {
   answerBulk(req, res, await bulkStockService.move(req.userId, bulkMoveSchema.parse(req.body)));
 });
 
 // POST /api/products/bulk-trash — "Mettre à la corbeille" every bottle in the cellar of the wines selected (point 54).
-router.post('/products/bulk-trash', authMiddleware, async (req: Request, res: Response): Promise<void> => {
+router.post('/products/bulk-trash', authMiddleware, idempotent, async (req: Request, res: Response): Promise<void> => {
   const { deletedAt, ...outcome } = await bulkStockService.trash(req.userId, bulkTrashSchema.parse(req.body));
   answerBulk(req, res, outcome, { daysUntilPermanentDelete: inventoryService.daysUntilPermanentDelete(deletedAt) });
 });
 
 // POST /api/products/bulk-drink — "Marquer comme bus": how many of each wine selected (point 42).
-router.post('/products/bulk-drink', authMiddleware, async (req: Request, res: Response): Promise<void> => {
+router.post('/products/bulk-drink', authMiddleware, idempotent, async (req: Request, res: Response): Promise<void> => {
   answerBulk(req, res, await bulkStockService.drink(req.userId, bulkDrinkSchema.parse(req.body)));
 });
 

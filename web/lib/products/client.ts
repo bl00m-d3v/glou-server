@@ -131,8 +131,8 @@ export const productsClient = {
   },
 
   /** FEAT-111: POST /api/products/bulk-move, bulk-trash or bulk-drink — all of it, or nothing. */
-  async bulk({ action, ...body }: BulkWinesAction): Promise<BulkStockResult> {
-    const { data } = await client.post<BulkStockResult>(`/products/bulk-${action}`, body);
+  async bulk({ action, ...body }: BulkWinesAction, idempotencyKey?: string): Promise<BulkStockResult> {
+    const { data } = await client.post<BulkStockResult>(`/products/bulk-${action}`, body, { idempotencyKey });
     return data;
   },
 };

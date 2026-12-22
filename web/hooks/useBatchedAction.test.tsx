@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
 import { toBatches } from '@/lib/bulk/batches';
 import { useBatchedAction, type BatchOutcome } from './useBatchedAction';
+import { NetworkError } from '@/lib/network-error';
 
 const range = (from: number, count: number) => Array.from({ length: count }, (_, i) => from + i);
 
@@ -114,5 +115,39 @@ describe('useBatchedAction (FEAT-117)', () => {
     expect(sent).toEqual([range(0, 500), range(500, 500)]);
     expect(send).toHaveBeenCalledTimes(4);
     expect(result.current.progress).toBeNull();
+  });
+});
+
+describe('FEAT-122-AC1: an answer lost (#1106)', () => {
+  const setupReplayable = (send: (batch: number[], key: string) => Promise<number>) => renderHook(() => useBatchedAction<number[], number[], number>({
+    split: (ids) => toBatches(ids, 500), send, sizeOf: (batch) => batch.length, onSettled: vi.fn(), replayable: true,
+  }));
+
+  it('keeps the only request to relaunch, under the same key', async () => {
+    const keys: string[] = [];
+    const { result } = setupReplayable(async (batch, key) => {
+      keys.push(key);
+      if (keys.length === 1) throw new NetworkError(new TypeError('failed'));
+      return batch.length;
+    });
+
+    await act(async () => { await result.current.run(range(0, 3)); });
+    expect(result.current.progress).toMatchObject({ done: 0, total: 3, status: 'interrupted', unanswered: true });
+    await act(async () => { await result.current.resume(); });
+
+    expect(keys).toHaveLength(2);
+    expect(keys[1]).toBe(keys[0]);
+    expect(result.current.progress).toBeNull();
+  });
+
+  it('gives each request its own key, and a refusal before anything was done leaves nothing to relaunch', async () => {
+    const keys: string[] = [];
+    const { result } = setupReplayable(async (batch, key) => { keys.push(key); return batch.length; });
+    await act(async () => { await result.current.run(range(0, 1200)); });
+    expect(new Set(keys).size).toBe(3);
+
+    const refused = setupReplayable(async () => { throw new Error('CELLAR_NOT_FOUND'); });
+    await act(async () => { await refused.result.current.run(range(0, 3)); });
+    expect(refused.result.current.progress).toBeNull();
   });
 });

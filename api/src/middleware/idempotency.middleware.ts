@@ -150,7 +150,8 @@ export function idempotent(req: Request, res: Response, next: NextFunction): voi
     else store.release(scoped, reserved);
     return json(body);
   };
-  // An answer that is not JSON, or a connection cut: the key is free again.
-  res.on('close', () => store.release(scoped, reserved));
+  // An answer that is not JSON: the key is free again. Not on a connection cut
+  // (#1106): the handler still runs, and a relaunch must not apply it twice.
+  res.on('finish', () => store.release(scoped, reserved));
   next();
 }
