@@ -150,7 +150,10 @@ test('add 3 bottles to a wine without any bottle left, from its drawer', async (
     const card = page.getByTestId('family-card').filter({ hasText: name });
     await expect(card).toHaveCount(0);
     const goneFilter = page.getByRole('button', { name: 'Plus en cave', exact: true }).locator('visible=true');
-    if ((await goneFilter.count()) === 0) await page.getByRole('button', { name: 'Filtrer', exact: true }).click();
+    const filterToggle = page.getByRole('button', { name: 'Filtrer', exact: true }).locator('visible=true');
+    // #1100: `count()` does not wait — the filter bar (or the phone's toggle) first.
+    await expect(goneFilter.or(filterToggle).first()).toBeVisible();
+    if ((await goneFilter.count()) === 0) await filterToggle.click();
     await goneFilter.first().click();
     await expect(card.getByTestId('family-stock-line')).toContainText('Plus de bouteille');
     await goneFilter.first().click();
