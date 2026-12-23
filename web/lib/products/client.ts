@@ -1,4 +1,4 @@
-import type { BottleLeftReason, BottleRecordList } from '@shared/bottle-record';
+import type { BottleLeftReason, BottleRecordList, ScannedBottle } from '@shared/bottle-record';
 import { client, requestJson } from '../api';
 import type { BulkStockResult, BulkWinesAction, ProductDescription, UnitWriteResult } from '@shared/product';
 import type { StockMovementView } from '@shared/stock-movement';
@@ -94,6 +94,11 @@ export const productsClient = {
   /** #1028: the optional records of the wine's bottles. */
   async records(id: string): Promise<BottleRecordList> {
     const { data } = await client.get<BottleRecordList>(`/products/${encodeURIComponent(id)}/records`);
+    return data;
+  },
+
+  async record(recordId: string): Promise<ScannedBottle> {
+    const { data } = await client.get<ScannedBottle>(`/products/records/${encodeURIComponent(recordId)}`);
     return data;
   },
 

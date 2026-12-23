@@ -31,7 +31,7 @@ export function CellarMenu() {
     (range[0] === range[1] ? formatCurrency(range[0], lang) : `${formatCurrency(range[0], lang)} - ${formatCurrency(range[1], lang)}`);
 
   return (
-    <div className="max-w-3xl mx-auto">
+    <div className="max-w-3xl mx-auto px-4 pt-6 pb-24 md:pb-6">
       <PageHeader
         icon={BookOpen}
         title={t('cellarMenu.title')}

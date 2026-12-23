@@ -3,7 +3,7 @@ import { prisma, type PrismaClientOrTx } from '../lib/prisma';
 import { conflict, notFound } from '../lib/errors';
 import { purchaseDayFromInput, purchaseDayOf } from '../lib/product-fields';
 import { summarizeStock, unitKind } from '../../../shared/units';
-import type { BottleLeftReason, BottleRecordList, BottleRecordView } from '../../../shared/bottle-record';
+import type { BottleLeftReason, BottleRecordList, BottleRecordView, ScannedBottle } from '../../../shared/bottle-record';
 import type { BottleRecordInput, BottleRecordPatch } from '../schemas/bottle-record.schema';
 
 /**
@@ -59,6 +59,17 @@ export const bottleRecordService = {
     });
     const present = records.filter((record) => record.leftAt === null).length;
     return { records: records.map(view), inStock, unresolved: Math.max(0, present - inStock) };
+  },
+
+  /** #1030: what a scanned label opens. */
+  async get(id: string): Promise<ScannedBottle> {
+    const record = await prisma.bottleRecord.findUnique({
+      where: { id },
+      include: { product: { select: { id: true, name: true, producer: true, vintage: true } } },
+    });
+    const inStock = record && await bottlesInStock(prisma, record.productId);
+    if (!record || inStock === null) throw notFound('BOTTLE_RECORD_NOT_FOUND');
+    return { record: view(record), product: record.product, inStock };
   },
 
   async create(productId: string, input: BottleRecordInput): Promise<BottleRecordView> {

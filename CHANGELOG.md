@@ -11,6 +11,7 @@ Entries start with the pull request that introduced them where there is one.
 ## Unreleased
 
 ### Added
+- QR labels for the bottles of a wine, printed by the browser (#1029, one wine at a time). Scanning a label with a signed-in phone opens that bottle, and one button drinks it (#1030).
 - An optional record per bottle (date, source, price, note, and whether it was drunk, given or lost). The number of bottles stays the reference; when fewer are left than have a record, the wine's page asks which one left (#1028).
 - A printable wine list of the cellar, grouped by type, country or region, with prices hidden unless asked for (#1007).
 

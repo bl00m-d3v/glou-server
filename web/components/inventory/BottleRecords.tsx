@@ -1,6 +1,7 @@
 'use client';
 import React, { useState } from 'react';
 import { Button, Dropdown, DropdownItem, DropdownMenu, DropdownTrigger, Input, Textarea } from '@heroui/react';
+import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { useBottleRecords } from '@/hooks/useBottleRecords';
 import { useOfflineBlocked } from '@/components/offline/OfflineBlockedButton';
@@ -132,6 +133,11 @@ export function BottleRecords({ productId }: { productId: string }) {
         <div className="flex flex-wrap items-center gap-2">
           <Button size="sm" variant="light" className={PHONE_TARGET} isDisabled={offline || full} onPress={() => setDraft(EMPTY)}>{t('bottleRecords.add')}</Button>
           {full && list.inStock > 0 && <span className="text-xs text-foreground-500">{t('bottleRecords.full')}</span>}
+          {present.length > 0 && (
+            <Button as={Link} href={`/bottle-labels?product=${productId}`} size="sm" variant="light" className={PHONE_TARGET}>
+              {t('bottleRecords.labels')}
+            </Button>
+          )}
           {gone.length > 0 && (
             <Button size="sm" variant="light" className={PHONE_TARGET} aria-expanded={showGone} onPress={() => setShowGone((open) => !open)}>
               {t('bottleRecords.gone', { count: gone.length })}

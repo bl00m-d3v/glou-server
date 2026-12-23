@@ -5,6 +5,7 @@
 * **Garder une liste filtrée** : la recherche, les filtres et le tri restent dans l'adresse de la page, à mettre en favori.
 * **Carte des vins pour un dîner** : le bouton **Carte des vins** de la page des bouteilles affiche les bouteilles en cave (sans les cigares), classées par type, pays ou région, et les imprime. Les prix sont cachés tant que **Montrer les prix** n'est pas coché.
 * **Une fiche par bouteille** (facultatif, hors cigares) : dans la fiche du vin, **Fiches par bouteille** garde la date, la provenance, le prix et la note d'une bouteille, et permet de la déclarer bue, offerte ou perdue. Elle ne change jamais le nombre de bouteilles ; quand il reste moins de bouteilles que de fiches, Glou demande laquelle est partie.
+* **Étiquettes QR** : **Étiquettes QR**, sous les fiches d'un vin, imprime une étiquette par bouteille fichée (le navigateur peut aussi en faire un PDF). La scanner avec un téléphone connecté à Glou ouvre la bouteille ; **Je la bois** la sort de la cave. L'étiquette seule ne donne aucun accès.
 
 ## Prérequis
 - Avoir un compte utilisateur actif.
