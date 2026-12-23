@@ -12,6 +12,9 @@ One plain-text line per note, no Markdown. Releasing moves the upcoming notes un
 - A photo or a page read from a web address can no longer be redirected to your home network.
 
 ### New
+- Choose the AI in Admin > System configuration: none, on your server, or an online service (OpenRouter or Mistral).
+- Ask the AI sommelier which bottle of your cellar goes with a dish.
+- Photograph a receipt or drop an invoice PDF, check each line, and the bottles are added.
 - Print QR labels for your bottles, scan one with your phone and take the bottle out in one tap.
 - Add a record to one particular bottle: date, source, price, note.
 - Print your cellar's wine list for a dinner, with or without prices.

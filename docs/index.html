@@ -399,7 +399,7 @@ curl -fsSLO https://raw.githubusercontent.com/bl00m-d3v/glou-server/main/.env.ex
 mkdir -p backups &amp;&amp; sudo chown 1001:1001 backups
 docker compose up -d</code></pre>
           <div class="note"><span>Docker Desktop on macOS and Windows does not need the <code>backups</code> step.</span></div>
-          <div class="note"><span>The AI label scan is optional and off by default (~9 GB disk, ~3 GB RAM). Enable it with <code>docker compose --profile scan up -d</code>.</span></div>
+          <div class="note"><span>The AI (label and receipt scan, sommelier) is optional. On your server: <code>docker compose --profile scan up -d</code> (off by default, ~10 GB disk, ~3 GB RAM). Or with an online service (OpenRouter, Mistral) chosen in the administration.</span></div>
         </div>
       </div>
       <div class="step">
@@ -423,7 +423,7 @@ docker compose up -d</code></pre>
         <h3>Recently added</h3>
         <ul class="clean done">
           <li>Expert / Collector mode: sommelier-grade tasting grid, appellation &amp; cask fields, humidor panel.</li>
-          <li>Label scanning: a self-hosted, CPU-only vision model pre-fills name, producer, category, vintage.</li>
+          <li>Label and receipt scanning, and an AI sommelier: on your own server or with an online service, as you choose.</li>
           <li>Food pairing: ranked shortlist from your own cellar with a "drink it now" button.</li>
           <li>Consumption plan: a personal drink-now / drink-soon list.</li>
           <li>Wishlist &amp; budget tracking with deal alerts and spending envelopes.</li>

@@ -13,6 +13,9 @@ d'une version range les notes à venir sous le nouveau titre `## vYYYY.MM[.PATCH
 - Une photo ou une page lue à partir d’une adresse web ne peut plus être détournée vers votre réseau.
 
 ### Nouveautés
+- Choisissez l'IA dans Admin > Configuration système : aucune, sur votre serveur, ou un service en ligne (OpenRouter ou Mistral).
+- Demandez au sommelier IA quelle bouteille de votre cave va avec un plat.
+- Photographiez un ticket ou déposez une facture PDF, vérifiez chaque ligne, et les bouteilles sont ajoutées.
 - Imprimez des étiquettes QR pour vos bouteilles, scannez-les avec le téléphone et sortez la bouteille d'un geste.
 - Ajoutez une fiche à une bouteille en particulier : date, provenance, prix, note.
 - Imprimez la carte des vins de votre cave pour un dîner, avec ou sans les prix.
