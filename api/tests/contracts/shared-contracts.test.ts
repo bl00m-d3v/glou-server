@@ -70,7 +70,7 @@ describe('shared/product.ts matches the Prisma schema (#471)', () => {
 
   it('serves a family with exactly its columns', () => {
     /** FEAT-121: the price seen as a number, the taste as its shape. */
-    type ConvertedReading = 'seenPrice' | 'seenPriceEur' | 'vivinoTaste';
+    type ConvertedReading = 'seenPrice' | 'seenPriceEur' | 'vivinoTaste' | 'drinkNowYear';
     expectTypeOf<Omit<ProductView, 'readiness' | 'lastActivityAt' | 'collections' | 'items' | 'fieldSources' | ConvertedReading>>()
       .toEqualTypeOf<Omit<Product, 'fieldSources' | ConvertedReading>>();
     expectTypeOf<ProductView['seenPrice']>().toEqualTypeOf<number | null>();

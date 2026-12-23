@@ -4,8 +4,11 @@
  * #469/#338: the categories that have a real sender, in display order.
  * A member's stored list (`User.notifCategories`) holds the ones they receive.
  */
-export const NOTIFICATION_CATEGORIES = ['peak', 'temperature', 'security', 'backup', 'members'] as const;
+export const NOTIFICATION_CATEGORIES = ['peak', 'drink_now', 'opened', 'digest', 'temperature', 'security', 'backup', 'members'] as const;
 export type NotificationCategory = (typeof NOTIFICATION_CATEGORIES)[number];
+
+/** #1006: off until the member ticks them; every other category starts on. */
+export const OPT_IN_NOTIFICATION_CATEGORIES: readonly NotificationCategory[] = ['opened', 'digest'];
 
 /**
  * #780: categories whose only sender writes to administrators: backup
@@ -33,12 +36,14 @@ export function isMandatoryNotificationCategory(category: NotificationCategory):
 }
 
 /**
- * An empty stored list means "every category" — the default of a new
- * account. The profile screen saves `[]` again once every category is ticked.
+ * An empty stored list means the default of a new account: every category
+ * but the opt-in ones (#1006). The profile screen saves `[]` again once exactly
+ * those are ticked.
  * A mandatory category is always on, whatever was stored before #981.
  */
 export function isNotificationCategoryEnabled(stored: readonly string[], category: NotificationCategory): boolean {
-  return stored.length === 0 || isMandatoryNotificationCategory(category) || stored.includes(category);
+  if (isMandatoryNotificationCategory(category)) return true;
+  return stored.length === 0 ? !OPT_IN_NOTIFICATION_CATEGORIES.includes(category) : stored.includes(category);
 }
 
 /**
@@ -63,6 +68,8 @@ export type ChannelOffReason = 'off' | 'notConfigured';
 export interface NotificationChannelPolicy {
   smtpEnabled: boolean;
   gotifyEnabled: boolean;
+  /** #1006: the instance can send to browsers (it has its encryption key). */
+  pushEnabled?: boolean;
   offReasons?: {
     email: ChannelOffReason | null;
     gotify: ChannelOffReason | null;

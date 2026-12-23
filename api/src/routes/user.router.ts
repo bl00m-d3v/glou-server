@@ -14,6 +14,8 @@ import { systemConfigService } from '../services/system-config.service';
 import { auditLog } from '../services/audit.service';
 import { onboardingService } from '../services/onboarding.service';
 
+import { pushService } from '../services/push.service';
+import { pushSubscribeSchema, pushUnsubscribeSchema } from '../schemas/push.schema';
 const router = Router();
 
 /**
@@ -331,6 +333,21 @@ router.get('/notifications', authMiddleware, async (req: Request, res: Response)
   });
 });
 
+// #1006: Web Push of one device.
+router.get('/push/key', authMiddleware, async (_req: Request, res: Response) => {
+  res.json({ data: { publicKey: await pushService.publicKey() } });
+});
+
+router.post('/push/subscriptions', authMiddleware, async (req: Request, res: Response) => {
+  await pushService.subscribe(req.userId, req.sessionId, pushSubscribeSchema.parse(req.body));
+  res.status(201).json({ data: { subscribed: true } });
+});
+
+router.post('/push/unsubscribe', authMiddleware, async (req: Request, res: Response) => {
+  await pushService.unsubscribe(req.userId, pushUnsubscribeSchema.parse(req.body).endpoint);
+  res.json({ data: { subscribed: false } });
+});
+
 /**
  * PATCH /api/user/notifications
  * Update notification preferences
@@ -389,7 +406,7 @@ const notificationTestLimiter = accountRequestLimit(NOTIFICATION_TESTS_PER_WINDO
  */
 router.post('/notifications/test/:channel', authMiddleware, notificationTestLimiter, async (req: Request, res: Response, next: NextFunction) => {
   const channel = routeParam(req.params.channel);
-  if (channel !== 'email' && channel !== 'webhook') {
+  if (channel !== 'email' && channel !== 'webhook' && channel !== 'push') {
     res.status(400).json({ error: 'UNKNOWN_CHANNEL' });
     return;
   }

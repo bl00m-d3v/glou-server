@@ -2187,12 +2187,15 @@
       "securityLocked": "Les alertes de sécurité (connexion depuis un nouvel appareil, changement de mot de passe, d'email, de nom d'utilisateur ou de double authentification) vous préviennent quand quelqu'un d'autre utilise votre compte : elles ne peuvent pas être désactivées. Elles partent toujours à l'email de votre compte, même si le canal email est désactivé. Gotify n'en reçoit une copie que si vous l'avez activé.",
       "securityLockedNoChannel": "Les alertes de sécurité (connexion depuis un nouvel appareil, changement de mot de passe, d'email, de nom d'utilisateur ou de double authentification) vous préviennent quand quelqu'un d'autre utilise votre compte : elles ne peuvent pas être désactivées. Ce serveur ne peut envoyer ni email ni message Gotify : elles ne peuvent pas vous parvenir tant que votre administrateur n'a pas configuré l'email.",
       "securityLockedNoEmail": "Les alertes de sécurité (connexion depuis un nouvel appareil, changement de mot de passe, d'email, de nom d'utilisateur ou de double authentification) vous préviennent quand quelqu'un d'autre utilise votre compte : elles ne peuvent pas être désactivées. Ce serveur ne peut pas envoyer d'email : elles ne vous parviennent que par Gotify, si vous l'activez. Demandez à votre administrateur de configurer l'email.",
-      "peak": "Fenêtre de dégustation ouverte",
+      "peak": "Vin à son apogée (entre dans sa fenêtre)",
       "temperature": "Variations température/hygrométrie",
       "security": "Sécurité du compte",
       "backup": "Échec des sauvegardes",
       "members": "Comptes des membres (demandes de suppression et suppressions)",
-      "backupAutomaticOff": "Les sauvegardes automatiques sont désactivées : seule une sauvegarde manuelle, ou la copie prise avant une restauration, peut encore échouer et vous alerter."
+      "backupAutomaticOff": "Les sauvegardes automatiques sont désactivées : seule une sauvegarde manuelle, ou la copie prise avant une restauration, peut encore échouer et vous alerter.",
+      "drink_now": "Vin à boire cette année",
+      "opened": "Bouteille ouverte à finir",
+      "digest": "Résumé chaque lundi"
     },
     "quietHours": {
       "title": "Plage silencieuse",
@@ -2214,7 +2217,14 @@
     },
     "saved": "Préférences enregistrées.",
     "saveError": "Ce réglage n'a pas pu être enregistré. Réessayez.",
-    "loadError": "Vos préférences de notification n'ont pas pu être chargées."
+    "loadError": "Vos préférences de notification n'ont pas pu être chargées.",
+    "push": {
+      "title": "Notifications sur cet appareil",
+      "description": "Ce navigateur ou cette application reçoit les notifications cochées ci-dessous.",
+      "unsupported": "Ce navigateur ne le permet pas. Sur iPhone, installe d’abord Glou sur l’écran d’accueil.",
+      "denied": "Les notifications sont bloquées dans les réglages du navigateur.",
+      "failed": "La notification n’a pas pu être activée ou envoyée."
+    }
   },
   "adminConfig": {
     "title": "Configuration système",

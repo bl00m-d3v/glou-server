@@ -84,6 +84,7 @@ model User {
   notifEmail         Boolean    @default(false)
   notifWebhook       Boolean    @default(false)
   notifCategories    String[]   @default([])
+  pushSubscriptions  PushSubscription[]
   notifQuietStart    Int?
   notifQuietEnd      Int?
   notifLanguage      Language?
@@ -258,6 +259,8 @@ model Product {
   consumptionPostponedUntil DateTime?
   reminderDate              DateTime?
   alertStatus               AlertStatus?
+  // #1006: the year the "drink it now" notice was sent for.
+  drinkNowYear              Int?
 
   // FEAT-121: read on Vivino, kept apart from the member's own data and never
   // read by the value rule (itemValue/itemSpend). Each trio is written or
@@ -797,6 +800,7 @@ model Session {
   // sign-in only (reloads and other tabs included); the next sign-in is a new
   // session, so the wizard comes back.
   onboardingPostponedAt DateTime?
+  pushSubscriptions     PushSubscription[]
 
   // No standalone `@@index([userId])` — `[userId, revokedAt]` below already
   // covers it via the leftmost-prefix rule (data-model audit finding).
@@ -843,6 +847,10 @@ model SystemConfig {
   // #924: TLS = implicit TLS (port 465); STARTTLS = required upgrade (port 587),
   // never a fall-back to clear text; NONE = no encryption (trusted local relay).
   smtpSecurity SmtpSecurity @default(STARTTLS)
+
+  // #1006: Web Push identity of the instance, made at first use.
+  vapidPublicKey     String?
+  vapidPrivateKeyEnc String? // AES-256-GCM encrypted
 
   // Gotify/Webhook (FEAT-34/53)
   gotifyEnabled  Boolean @default(false)
@@ -1213,4 +1221,21 @@ model Pour {
 
   @@index([itemId, pouredAt])
   @@map("pours")
+}
+
+// #1006: one browser or installed app a member turned notifications on for.
+// Tied to the sign-in it was made with: a revoked session receives nothing.
+model PushSubscription {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sessionId String
+  session   Session  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@map("push_subscriptions")
 }

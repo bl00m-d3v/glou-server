@@ -2185,12 +2185,15 @@
       "securityLocked": "Security alerts (sign-in from a new device, change of password, email, username or two-factor authentication) tell you when someone else uses your account, so they cannot be turned off. They always go to your account email, even with the email channel off. Gotify gets a copy only if you turned it on.",
       "securityLockedNoChannel": "Security alerts (sign-in from a new device, change of password, email, username or two-factor authentication) tell you when someone else uses your account, so they cannot be turned off. This server can send neither email nor Gotify messages, so they cannot reach you until your administrator sets up email.",
       "securityLockedNoEmail": "Security alerts (sign-in from a new device, change of password, email, username or two-factor authentication) tell you when someone else uses your account, so they cannot be turned off. This server cannot send email, so they reach you only through Gotify, if you turn it on. Ask your administrator to set up email.",
-      "peak": "Drinking window open",
+      "peak": "Wine at its best (enters its window)",
       "temperature": "Temperature/humidity variations",
       "security": "Account security",
       "backup": "Backup failures",
       "members": "Member accounts (deletion requests and deletions)",
-      "backupAutomaticOff": "Automatic backups are off: only a manual backup, or the copy taken before a restore, can still fail and alert you."
+      "backupAutomaticOff": "Automatic backups are off: only a manual backup, or the copy taken before a restore, can still fail and alert you.",
+      "drink_now": "Wine to drink this year",
+      "opened": "Open bottle to finish",
+      "digest": "Summary every Monday"
     },
     "quietHours": {
       "title": "Quiet hours",
@@ -2212,7 +2215,14 @@
     },
     "saved": "Preferences saved.",
     "saveError": "This setting could not be saved. Try again.",
-    "loadError": "Your notification preferences could not be loaded."
+    "loadError": "Your notification preferences could not be loaded.",
+    "push": {
+      "title": "Notifications on this device",
+      "description": "This browser or app receives the notices ticked below.",
+      "unsupported": "This browser cannot. On iPhone, add Glou to the home screen first.",
+      "denied": "Notifications are blocked in the browser settings.",
+      "failed": "The notification could not be turned on or sent."
+    }
   },
   "adminConfig": {
     "title": "System Configuration",
