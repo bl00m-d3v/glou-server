@@ -253,7 +253,7 @@ export type UnitRow = Omit<ItemView, 'purchasedAt' | 'fieldSources' | 'purchaseP
 const ITEM_VIEW_FIELDS = [
   'id', 'productId', 'userId', 'updatedBy', 'cellarId', 'slots', 'location',
   'purchasePlace', 'bottleSize', 'quantity', 'cigarsPerBox', 'cigarsLeft', 'isOpened', 'fillLevel',
-  'openedAt', 'paidCurrency', 'parentItemId', 'writtenOffAt', 'needsReview', 'deletedAt', 'createdAt', 'updatedAt',
+  'openedAt', 'preservation', 'paidCurrency', 'parentItemId', 'writtenOffAt', 'needsReview', 'deletedAt', 'createdAt', 'updatedAt',
 ] as const satisfies readonly (keyof ItemView)[];
 
 // The money extension (lib/prisma.ts) only reaches a unit read at the top

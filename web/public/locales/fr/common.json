@@ -3952,5 +3952,21 @@
     "inStock_other": "{{count}} bouteilles en cave",
     "unknown": "Cette étiquette ne correspond à aucune bouteille.",
     "error": "La bouteille n’a pas pu être sortie."
+  },
+  "pours": {
+    "title": "Servir un verre",
+    "serve": "{{volume}} ml",
+    "served": "{{volume}} ml servis",
+    "failed": "Le verre n’a pas pu être enregistré.",
+    "preservation": "Conservation",
+    "finishBy": "À finir avant le {{date}}",
+    "methods": {
+      "none": "Non précisée",
+      "recork": "Rebouchée",
+      "vacuum": "Pompe à vide",
+      "stopper": "Bouchon à effervescent",
+      "inertGas": "Gaz inerte",
+      "coravin": "Coravin"
+    }
   }
 }

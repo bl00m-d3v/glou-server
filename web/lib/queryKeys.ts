@@ -17,6 +17,8 @@ export const qk = {
     products: (category: string, lang: string, text: string) => ['suggestions', 'products', category, lang, text],
     producers: (category: string, lang: string, text: string) => ['suggestions', 'producers', category, lang, text],
   },
+  /** #1005: the glasses served from one open bottle. */
+  pours: (itemId: string) => ['pours', itemId],
   inventory: {
     /** Prefix of every query read from the stock rows (see the list in {@link invalidateAfterInventoryChange}). */
     all: ['inventory'],

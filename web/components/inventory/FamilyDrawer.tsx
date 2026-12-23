@@ -360,6 +360,7 @@ export function FamilyDrawer({ productId, onClose, onEdit, lineActions, primaryA
         {/* 2-3. Bottles in the cellar, then those already drunk or gone */}
         <FamilyStockLines
           lines={lines}
+          category={product?.category}
           ctx={ctx}
           onLevelCommit={handleLevel}
           lineActions={(item) => (lineActions

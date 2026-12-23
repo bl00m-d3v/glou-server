@@ -1,4 +1,5 @@
 'use client';
+import { OpenBottlePanel } from './OpenBottlePanel';
 import React, { useEffect, useRef, useState } from 'react';
 import { Button, Chip, Slider, Tooltip } from '@heroui/react';
 import { ACCESSIBLE_POPOVER } from '@/components/ui/accessiblePopover';
@@ -13,6 +14,8 @@ import { FieldSourceBadge } from './FieldSourceBadge';
 import { PHONE_TARGET } from '@/components/ui/touchTarget';
 
 interface FamilyStockLinesProps {
+  /** The wine's category: an open wine has a day to be finished by. */
+  category?: string;
   lines: FamilyLines;
   ctx: LineContext;
   /**
@@ -163,7 +166,7 @@ export function OpenedLevel({ item, t, onCommit, canPutBack = true }: {
  * then the opened bottles, the first five then "Voir les N autres"; below,
  * "Déjà bues ou parties", folded.
  */
-export function FamilyStockLines({ lines, ctx, onLevelCommit, lineActions, reviewActions, focus, pendingIds }: FamilyStockLinesProps) {
+export function FamilyStockLines({ lines, category, ctx, onLevelCommit, lineActions, reviewActions, focus, pendingIds }: FamilyStockLinesProps) {
   const isPending = (item: ProductItem) => isProvisional(item) || (pendingIds?.has(item.id) ?? false);
   const { t, kind } = ctx;
   const [showAll, setShowAll] = useState(false);
@@ -240,6 +243,9 @@ export function FamilyStockLines({ lines, ctx, onLevelCommit, lineActions, revie
                   )}
                   {hasOwnLevel(item) && kind === 'bottle' && onLevelCommit && !provisional && (
                     <OpenedLevel item={item} t={t} onCommit={(level) => onLevelCommit(item, level)} />
+                  )}
+                  {hasOwnLevel(item) && kind === 'bottle' && item.isOpened && !provisional && !isPending(item) && (
+                    <OpenBottlePanel item={item} category={category ?? 'wine'} />
                   )}
                 </li>
               );

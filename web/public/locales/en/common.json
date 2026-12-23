@@ -3950,5 +3950,21 @@
     "inStock_other": "{{count}} bottles in the cellar",
     "unknown": "This label matches no bottle.",
     "error": "The bottle could not be taken out."
+  },
+  "pours": {
+    "title": "Serve a glass",
+    "serve": "{{volume}} ml",
+    "served": "{{volume}} ml served",
+    "failed": "The glass could not be recorded.",
+    "preservation": "Preservation",
+    "finishBy": "Finish by {{date}}",
+    "methods": {
+      "none": "Not said",
+      "recork": "Re-corked",
+      "vacuum": "Vacuum pump",
+      "stopper": "Sparkling stopper",
+      "inertGas": "Inert gas",
+      "coravin": "Coravin"
+    }
   }
 }

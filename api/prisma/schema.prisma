@@ -107,6 +107,7 @@ model User {
   scanJobs            ScanJob[]
   humidorReadings     HumidorReading[]
   stockMovements      StockMovement[]
+  pours               Pour[]
 }
 
 enum Theme {
@@ -373,6 +374,10 @@ model InventoryItem {
   isOpened     Boolean   @default(false)
   fillLevel    Int?      // 0-100 (%)
   openedAt     DateTime?
+  // #1005: how the open bottle is kept (shared/preservation.ts), and the one
+  // reminder sent about it since it was last served.
+  preservation       String?
+  openReminderSentAt DateTime?
 
   // Traceability
   updatedBy    String?   // userId of the last editor (null = no edits yet)
@@ -401,6 +406,7 @@ model InventoryItem {
   stockMovements StockMovement[]
   tastingNotes TastingNote[]
   countEntries InventoryCountEntry[]
+  pours        Pour[]
   // FEAT-93: the cells of the cellar plan its copies occupy.
   slots        ItemSlot[]
 
@@ -1180,4 +1186,19 @@ model ExchangeRate {
 
   @@id([currency, day])
   @@map("exchange_rates")
+}
+
+// #1005: one glass served from an open bottle.
+model Pour {
+  id       String        @id @default(uuid())
+  itemId   String
+  item     InventoryItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  volumeMl Int
+  pouredAt DateTime      @default(now())
+  // Who served it: audit only; kept empty once the member is deleted.
+  userId   String?
+  user     User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([itemId, pouredAt])
+  @@map("pours")
 }

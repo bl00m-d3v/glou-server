@@ -189,6 +189,8 @@ export interface ItemView {
   /** Price and value of ONE copy (bottle, box, single cigar), never of the group. */
   purchasePrice: number | null;
   estimatedValue: number | null;
+  /** #1005: how an open bottle is kept (shared/preservation.ts). */
+  preservation: string | null;
   /** #1004: what was paid in another currency (`purchasePrice` is then its value in euros). */
   paidPrice: number | null;
   paidCurrency: string | null;

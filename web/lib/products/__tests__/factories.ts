@@ -8,7 +8,7 @@ export function unit(over: Partial<ProductItem> = {}): ProductItem {
   return {
     id: `u${seq}`, productId: 'p1', userId: 'user', updatedBy: null,
     cellarId: null, slots: [], location: null,
-    purchasePrice: null, estimatedValue: null, paidPrice: null, paidCurrency: null, observedPrice: null, purchasePlace: null, purchasedAt: null,
+    purchasePrice: null, estimatedValue: null, paidPrice: null, paidCurrency: null, observedPrice: null, preservation: null, purchasePlace: null, purchasedAt: null,
     bottleSize: null, quantity: 1, cigarsPerBox: null, cigarsLeft: null,
     isOpened: false, fillLevel: null, openedAt: null, parentItemId: null, writtenOffAt: null,
     needsReview: false, fieldSources: null, deletedAt: null,

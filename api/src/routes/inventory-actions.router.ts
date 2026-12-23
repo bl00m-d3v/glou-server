@@ -15,6 +15,8 @@ import { routeParam } from '../lib/http';
 import { notFound } from '../lib/errors';
 
 import { fxService } from '../services/fx.service';
+import { pourService } from '../services/pour.service';
+import { pourSchema, preservationSchema } from '../schemas/pour.schema';
 
 /**
  * #471 (FEAT-92/95/98/101): the stock actions that change a number of copies —
@@ -38,6 +40,27 @@ router.post('/products/:id/items', authMiddleware, async (req: Request, res: Res
     bottleId: result.data.id, productId, details: { merged, changes: [{ field: 'quantity', from, to }] },
   });
   res.status(merged ? 200 : 201).json(result);
+});
+
+// #1005: the glasses served from an open bottle and how it is kept.
+router.get('/inventory/:id/pours', authMiddleware, async (req: Request, res: Response): Promise<void> => {
+  res.json({ data: await pourService.read(routeParam(req.params.id)) });
+});
+
+router.post('/inventory/:id/pours', authMiddleware, idempotent, async (req: Request, res: Response): Promise<void> => {
+  const id = routeParam(req.params.id);
+  const { volumeMl } = pourSchema.parse(req.body);
+  const { result, open } = await pourService.pour(req.userId, id, volumeMl);
+  void auditLog({
+    userId: req.userId, action: 'UPDATE', status: 'success', ip: getClientIp(req),
+    bottleId: id, productId: result.item.productId, details: { changes: result.changes },
+  });
+  res.status(201).json({ data: open });
+});
+
+router.put('/inventory/:id/preservation', authMiddleware, async (req: Request, res: Response): Promise<void> => {
+  const { preservation } = preservationSchema.parse(req.body);
+  res.json({ data: await pourService.setPreservation(routeParam(req.params.id), preservation) });
 });
 
 // POST /api/inventory/:id/correct — "Corriger le nombre" of a group, with its reason (point 34).

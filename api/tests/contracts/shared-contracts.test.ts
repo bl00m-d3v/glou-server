@@ -81,7 +81,7 @@ describe('shared/product.ts matches the Prisma schema (#471)', () => {
   it('serves a unit with its own columns only: no description (mirror), no FEAT-87 flag, no finish stamp', () => {
     // #589: `finishedAt`/`finishedBy` date the consumption figures (analytics, goal); no screen shows them.
     expectTypeOf<Omit<ItemView, Converted | 'slots'>>()
-      .toEqualTypeOf<Omit<InventoryItem, ProductField | 'isOwned' | 'finishedAt' | 'finishedBy' | Converted>>();
+      .toEqualTypeOf<Omit<InventoryItem, ProductField | 'isOwned' | 'finishedAt' | 'finishedBy' | 'openReminderSentAt' | Converted>>();
     // FEAT-93: its live cells, as item_slots holds them.
     expectTypeOf<ItemView['slots'][number]>().toEqualTypeOf<Pick<ItemSlot, 'id' | 'column' | 'row'>>();
     expectTypeOf<ItemView['purchasedAt']>().toEqualTypeOf<string | null>();
