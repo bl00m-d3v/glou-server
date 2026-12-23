@@ -45,6 +45,7 @@ import { isProvisional } from '@/lib/offline/optimistic';
 import { FamilyHistory } from './FamilyHistory';
 import { FamilyMovements } from './FamilyMovements';
 import { RestockLink } from './RestockLink';
+import { BottleRecords } from './BottleRecords';
 import { StockLineMenu } from './StockLineMenu';
 import { StockMoveActions } from './StockMoveActions';
 import { usePutBackOpened } from './PutBackOpened';
@@ -554,6 +555,8 @@ export function FamilyDrawer({ productId, onClose, onEdit, lineActions, primaryA
             </ul>
           )}
         </section>
+
+        {!isCigar && <BottleRecords productId={p.id} />}
 
         <RestockLink productId={p.id} url={p.restockUrl ?? null} />
 

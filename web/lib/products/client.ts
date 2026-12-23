@@ -1,3 +1,4 @@
+import type { BottleLeftReason, BottleRecordList } from '@shared/bottle-record';
 import { client, requestJson } from '../api';
 import type { BulkStockResult, BulkWinesAction, ProductDescription, UnitWriteResult } from '@shared/product';
 import type { StockMovementView } from '@shared/stock-movement';
@@ -38,6 +39,15 @@ export interface KnownWineQuery {
 export type UnitWrite = Wire<UnitWriteResult<ProductItem, ProductItem>>;
 
 // ─── Families API client (#471, D9/D10) ─────────────────────────────────────
+
+/** #1028: a field left out is unchanged; `leftReason: null` brings the bottle back. */
+export interface BottleRecordWrite {
+  acquiredAt?: string | null;
+  source?: string | null;
+  price?: number | null;
+  note?: string | null;
+  leftReason?: BottleLeftReason | null;
+}
 
 export const productsClient = {
   /**
@@ -81,6 +91,24 @@ export const productsClient = {
    * `expectedUpdatedAt` is the wine's own version as the form read it: a
    * change made meanwhile is refused (409 `CONFLICT`) instead of overwritten.
    */
+  /** #1028: the optional records of the wine's bottles. */
+  async records(id: string): Promise<BottleRecordList> {
+    const { data } = await client.get<BottleRecordList>(`/products/${encodeURIComponent(id)}/records`);
+    return data;
+  },
+
+  async addRecord(id: string, record: BottleRecordWrite): Promise<void> {
+    await client.post(`/products/${encodeURIComponent(id)}/records`, record);
+  },
+
+  async updateRecord(recordId: string, patch: BottleRecordWrite): Promise<void> {
+    await client.patch(`/products/records/${encodeURIComponent(recordId)}`, patch);
+  },
+
+  async removeRecord(recordId: string): Promise<void> {
+    await client.delete(`/products/records/${encodeURIComponent(recordId)}`);
+  },
+
   /** FEAT-124: sets or removes (null) the wine's restock link. */
   async setRestockLink(id: string, url: string | null): Promise<void> {
     await client.put(`/products/${encodeURIComponent(id)}/restock-link`, { url });

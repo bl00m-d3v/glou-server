@@ -343,6 +343,8 @@ export const reviewService = {
       const absorbed = Prisma.join(otherIds);
       await tx.$executeRaw`UPDATE "bottles" SET "productId" = ${survivor.id} WHERE "productId" IN (${absorbed})`;
       await tx.$executeRaw`UPDATE "tasting_notes" SET "productId" = ${survivor.id} WHERE "productId" IN (${absorbed})`;
+      // #1028: the records of its bottles follow them.
+      await tx.$executeRaw`UPDATE "bottle_records" SET "productId" = ${survivor.id} WHERE "productId" IN (${absorbed})`;
       // FEAT-124: the wishes for an absorbed wine are for the merged one.
       await tx.$executeRaw`UPDATE "wishlist_items" SET "productId" = ${survivor.id} WHERE "productId" IN (${absorbed})`;
       await tx.$executeRaw`UPDATE "audit_logs" SET "productId" = ${survivor.id} WHERE "productId" IN (${absorbed})`;

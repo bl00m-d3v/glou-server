@@ -3902,5 +3902,30 @@
     "empty": "Aucune bouteille en cave.",
     "loadError": "La liste n’a pas pu être chargée.",
     "other": "Autres"
+  },
+  "bottleRecords": {
+    "title": "Fiches par bouteille",
+    "hint": "Facultatif : ce que vous savez d’une bouteille en particulier.",
+    "add": "Ajouter une fiche",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "acquiredAt": "Date d’achat ou de cadeau",
+    "source": "Provenance",
+    "price": "Prix",
+    "note": "Note",
+    "left": "Partie",
+    "back": "Remettre",
+    "unresolved_one": "{{count}} bouteille avec fiche n’est plus en cave. Laquelle est partie ?",
+    "unresolved_other": "{{count}} bouteilles avec fiche ne sont plus en cave. Lesquelles sont parties ?",
+    "reasons": {
+      "consumed": "Bue",
+      "given": "Offerte",
+      "lost": "Perdue ou cassée"
+    },
+    "unnamed": "Bouteille",
+    "full": "Chaque bouteille en cave a déjà sa fiche.",
+    "error": "La fiche n’a pas pu être enregistrée.",
+    "gone_one": "Bouteille partie ({{count}})",
+    "gone_other": "Bouteilles parties ({{count}})"
   }
 }

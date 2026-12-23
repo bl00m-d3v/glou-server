@@ -8,6 +8,8 @@ import { productService, type UnitSlotChanges } from '../services/product.servic
 import { inventoryService } from '../services/inventory.service';
 import { auditLog } from '../services/audit.service';
 import { listMovements } from '../services/stock-movement.service';
+import { bottleRecordService } from '../services/bottle-record.service';
+import { bottleRecordPatchSchema, bottleRecordSchema } from '../schemas/bottle-record.schema';
 import { adminMiddleware, authMiddleware, getClientIp } from '../middleware/auth.middleware';
 import { logTrashDeletion } from '../lib/trash-audit';
 import { routeParam } from '../lib/http';
@@ -86,6 +88,35 @@ router.patch('/:id', async (req: Request, res: Response): Promise<void> => {
   void auditLog({ userId: req.userId, action: 'UPDATE', status: 'success', ip, productId: id, details: { changes: result.changes } });
   logUnitSlots(req, ip, id, result.unitSlotChanges);
   res.json({ data: result.product });
+});
+
+/** #1028: a write on a bottle record, in the wine's history. */
+function logRecord(req: Request, action: 'CREATE' | 'UPDATE' | 'DELETE', productId: string): void {
+  void auditLog({ userId: req.userId, action, status: 'success', ip: getClientIp(req), productId, details: { fields: ['bottleRecord'] } });
+}
+
+// #1028: the optional records of the wine's bottles.
+router.get('/:id/records', async (req: Request, res: Response): Promise<void> => {
+  res.json({ data: await bottleRecordService.list(routeParam(req.params.id)) });
+});
+
+router.post('/:id/records', async (req: Request, res: Response): Promise<void> => {
+  const id = routeParam(req.params.id);
+  const record = await bottleRecordService.create(id, bottleRecordSchema.parse(req.body));
+  logRecord(req, 'CREATE', id);
+  res.status(201).json({ data: record });
+});
+
+router.patch('/records/:recordId', async (req: Request, res: Response): Promise<void> => {
+  const patch = bottleRecordPatchSchema.parse(req.body);
+  const { productId, record } = await bottleRecordService.update(routeParam(req.params.recordId), patch, new Date());
+  logRecord(req, 'UPDATE', productId);
+  res.json({ data: record });
+});
+
+router.delete('/records/:recordId', async (req: Request, res: Response): Promise<void> => {
+  logRecord(req, 'DELETE', await bottleRecordService.remove(routeParam(req.params.recordId)));
+  res.json({ data: { id: routeParam(req.params.recordId) } });
 });
 
 // PUT /api/products/:id/restock-link — FEAT-124: where the wine is bought again; null removes it.

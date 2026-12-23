@@ -37,6 +37,8 @@ export const qk = {
     ofCellar: (cellarId: string) => ['inventory', 'cellar-products', cellarId],
     /** Prefix of every wine's drawer. */
     details: ['inventory', 'product'],
+    /** #1028: the records of a wine's bottles; under `inventory`, so a stock change reads them again. */
+    records: (id: string) => ['inventory', 'bottle-records', id],
     /** A wine's drawer: its copies, tastings and history. */
     detail: (id: string | null) => ['inventory', 'product', id],
     trash: ['inventory', 'products-trash'],
