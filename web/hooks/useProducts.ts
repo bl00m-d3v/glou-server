@@ -280,6 +280,17 @@ export function useUpdateProduct() {
   });
 }
 
+/** FEAT-124: the wine's restock link; its drawer and lists are read again. */
+export function useSetRestockLink() {
+  const queryClient = useQueryClient();
+  return useMutation<void, Error, { id: string; url: string | null }>({
+    meta: { handlesError: true },
+    mutationFn: ({ id, url }) => productsClient.setRestockLink(id, url),
+    onError: (error) => notifyError('familyDrawer.restock.error', undefined, error),
+    onSettled: () => invalidateAfterInventoryChange(queryClient),
+  });
+}
+
 export interface AddUnitsVariables {
   /** The wine the bottles are added to (its name goes into the message; cigars are counted in cigars). */
   product: Pick<Product, 'id' | 'name' | 'vintage'> & Partial<Pick<Product, 'category'>>;

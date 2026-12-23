@@ -1,6 +1,6 @@
 import { Router, Request, Response } from 'express';
 import { ZodError } from 'zod';
-import { productListQuerySchema, productMatchQuerySchema, productPatchSchema, productRollbackSchema } from '../schemas/product.schema';
+import { productListQuerySchema, productMatchQuerySchema, productPatchSchema, productRollbackSchema, restockLinkSchema } from '../schemas/product.schema';
 import { providersOf } from '../schemas/enrichment.schema';
 import { assertSourcesOn } from '../services/enrichment/switches';
 import { isRestorableDescriptionField } from '../../../shared/product';
@@ -86,6 +86,15 @@ router.patch('/:id', async (req: Request, res: Response): Promise<void> => {
   void auditLog({ userId: req.userId, action: 'UPDATE', status: 'success', ip, productId: id, details: { changes: result.changes } });
   logUnitSlots(req, ip, id, result.unitSlotChanges);
   res.json({ data: result.product });
+});
+
+// PUT /api/products/:id/restock-link — FEAT-124: where the wine is bought again; null removes it.
+router.put('/:id/restock-link', async (req: Request, res: Response): Promise<void> => {
+  const id = routeParam(req.params.id);
+  const { url } = restockLinkSchema.parse(req.body);
+  if (!(await productService.setRestockLink(id, url))) throw notFound('PRODUCT_NOT_FOUND');
+  void auditLog({ userId: req.userId, action: 'UPDATE', status: 'success', ip: getClientIp(req), productId: id, details: { fields: ['restockUrl'] } });
+  res.json({ data: { url } });
 });
 
 // POST /api/products/:id/rollback — FEAT-05: one description field back to a

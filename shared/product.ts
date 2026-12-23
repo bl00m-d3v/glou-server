@@ -226,6 +226,8 @@ export interface ProductCollection {
  */
 export interface ProductView extends ProductDescription, ProductSourceReadings {
   id: string;
+  /** FEAT-124: where the wine is bought again; set on its own (PUT /restock-link). */
+  restockUrl: string | null;
   /** Audit field (creator), never an access filter. */
   userId: string;
   updatedBy: string | null;

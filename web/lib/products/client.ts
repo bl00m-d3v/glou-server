@@ -81,6 +81,11 @@ export const productsClient = {
    * `expectedUpdatedAt` is the wine's own version as the form read it: a
    * change made meanwhile is refused (409 `CONFLICT`) instead of overwritten.
    */
+  /** FEAT-124: sets or removes (null) the wine's restock link. */
+  async setRestockLink(id: string, url: string | null): Promise<void> {
+    await client.put(`/products/${encodeURIComponent(id)}/restock-link`, { url });
+  },
+
   async update(id: string, patch: Partial<ProductDescription> & SourceWrite, expectedUpdatedAt?: string): Promise<Product> {
     const { data } = await client.patch<Product>(`/products/${encodeURIComponent(id)}`, expectedUpdatedAt ? { ...patch, expectedUpdatedAt } : patch);
     return data;

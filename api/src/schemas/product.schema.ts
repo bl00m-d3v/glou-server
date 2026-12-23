@@ -82,3 +82,8 @@ export type ProductMatchQuery = z.infer<typeof productMatchQuerySchema>;
  * wine created is told apart from (a creation, the conversion of a wish).
  */
 export const distinctFromSchema = z.array(z.string().min(1).max(100)).max(50);
+
+/** FEAT-124: the restock link: an http or https address, or null to remove it. */
+export const restockLinkSchema = z.object({
+  url: z.string().trim().max(2000).url().refine((url) => /^https?:\/\//i.test(url), 'INVALID_URL').nullable(),
+}).strict();

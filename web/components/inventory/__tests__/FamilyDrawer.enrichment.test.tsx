@@ -25,6 +25,7 @@ vi.mock('@/hooks/useProducts', () => ({
   productDetailKey: (id: string) => ['inventory', 'product', id],
   useProductDetail: () => ({ data: detail, isLoading: false, isError: false, refetch: vi.fn(), isRefetching: false }),
   useProductMovements: () => ({ data: undefined, isError: false }),
+  useSetRestockLink: () => ({ mutate: vi.fn(), mutateAsync: vi.fn(), isPending: false }),
   useUpdateProduct: () => ({ mutateAsync: updateProduct, isPending: false }),
 }));
 vi.mock('@/hooks/useIsMobile', () => ({ useIsMobile: () => false }));

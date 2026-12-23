@@ -59,7 +59,7 @@ export function ConnectivityIndicator() {
         type="button"
         onClick={() => setPanelOpen(true)}
         aria-label={tooltipContent}
-        className="relative inline-flex items-center justify-center gap-1 flex-shrink-0 rounded-full px-1 py-1 text-foreground-500 outline-none focus-visible:ring-2 focus-visible:ring-focus max-sm:after:absolute max-sm:after:-inset-3.5 max-sm:after:content-['']"
+        className="relative inline-flex items-center justify-center gap-1 flex-shrink-0 rounded-full px-1 py-1 text-foreground-500 outline-none focus-visible:ring-2 focus-visible:ring-focus touch:after:absolute touch:after:-inset-3.5 touch:after:content-['']"
       >
         {offline ? (
           <WifiOff size={14} className="text-warning" aria-hidden="true" />

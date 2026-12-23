@@ -15,6 +15,8 @@ export const wishlistCreateSchema = z.object({
   targetQuantity: z.number().int().min(1).max(1000).default(1),
   maxPrice: z.number().min(0).optional().nullable(),
   notes: z.string().max(2000).optional().nullable(),
+  // FEAT-124: the wish's own photo, stored by Glou (never an outside address).
+  photoUrl: z.string().max(500).regex(/^\/uploads\/products\/[\w.-]+$/).optional().nullable(),
 });
 
 export type WishlistCreateInput = z.infer<typeof wishlistCreateSchema>;

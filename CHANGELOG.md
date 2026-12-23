@@ -11,9 +11,12 @@ Entries start with the pull request that introduced them where there is one.
 ## Unreleased
 
 ### Changed
+- The wish form proposes wine and producer names as the bottle form does, and a wish can show a photo, which follows the wine into the cellar (#1117).
+- A wine's drawer keeps a restock link to where it is bought again; Glou stores it and never loads it (#1032).
+- Controls are at least 44 px on touch tablets as on phones, dialogs included (#1091).
 - A cellar of more than 2,000 wines is listed, searched, filtered and selected whole: the ceiling is now 20,000 wines and 50,000 lines, read by batches on the server (#1087).
 - One file import takes 5,000 rows instead of 500, still all or nothing; the preview shows 200 lines at a time and a progress bar runs during the import. The server may now work up to four minutes on it (#1086).
-- CI: a change that only touches documentation no longer runs the tests, the end-to-end suite or the image builds.
+- CI: a change that only touches documentation, or changes no file at all (a branch merged back), no longer runs the tests, the end-to-end suite or the image builds.
 
 ### Fixed
 - The personal data export failed on a very large cellar (#1087).

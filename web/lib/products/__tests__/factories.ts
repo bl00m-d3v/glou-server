@@ -27,7 +27,7 @@ export function product(over: Partial<Product> = {}): Product {
     createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-01T00:00:00.000Z',
     readiness: null, lastActivityAt: null, collections: [], items: [unit()],
     category: 'wine', name: 'Cuvée X', producer: 'Domaine', tags: [],
-    photoUrl: null, otherPhotoUrls: [], notes: null,
+    photoUrl: null, otherPhotoUrls: [], notes: null, restockUrl: null,
     vintage: 2020, color: null, region: null, grapeVarieties: [], alcoholDegree: null, needsAeration: null,
     serviceTemp: null, lotNumber: null, batchDate: null, appellation: null, classification: null,
     sparklingType: null, sugarLevel: null, disgorgingDate: null, baseYear: null,

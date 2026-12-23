@@ -1,5 +1,6 @@
 'use client';
 
+import { PHONE_TARGET } from '@/components/ui/touchTarget';
 import React from 'react';
 import { Chip } from '@heroui/react';
 
@@ -23,7 +24,7 @@ export function FilterChip({ selected, onPress, startContent, radius, size = 'sm
       onClick={onPress}
       // #835: never wider than its row; a long label is cut, the full name stays in the tooltip.
       title={typeof children === 'string' ? children : undefined}
-      className="min-w-0 max-w-full rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      className={`${PHONE_TARGET} min-w-0 max-w-full rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary`}
     >
       <Chip
         size={size}
@@ -58,7 +59,7 @@ export function FilterOption({ selected, onPress, mode = 'radio', children }: Fi
       type="button"
       {...a11y}
       onClick={onPress}
-      className={`w-full text-left px-2 py-1.5 rounded-xl cursor-pointer flex items-center justify-between transition-colors focus-visible:outline-2 focus-visible:outline-primary ${selected ? 'bg-default-100' : 'hover:bg-default-50'}`}
+      className={`${PHONE_TARGET} w-full text-left px-2 py-1.5 rounded-xl cursor-pointer flex items-center justify-between transition-colors focus-visible:outline-2 focus-visible:outline-primary ${selected ? 'bg-default-100' : 'hover:bg-default-50'}`}
     >
       <span className={`text-xs flex items-center gap-1 ${selected ? 'font-semibold' : 'font-normal'}`}>
         {children}

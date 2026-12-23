@@ -72,6 +72,10 @@ Trashing a line, bottles (bulk action) or a whole wine is **restorable** from th
 * if it is the **wine itself** you moved to the trash, it is erased for good, **tastings included** (the confirmation window says so).
 Correcting a number with the reason "Input error" sends nothing to the trash: the bottles simply disappear (see [05-Bottle-Addition.md](./05-Bottle-Addition.md)).
 
+## Buying a wine again
+
+In the wine's drawer, **Add a restock link** keeps the web address (`https://` or `http://`) where you buy it. **Buy again** opens it in another tab. Glou only stores the address: the server never loads it. The link belongs to the wine, for all its bottles; editing or removing it needs a connection.
+
 ## Very large cellars
 
 The list, the search, the filters, the counters and **Select all matching the filters** cover the whole cellar, up to 20,000 wines and 50,000 lines of bottles; beyond, a banner says the list is cut. With 20,000 wines, the list takes about 10 seconds to open on a mid-range phone.

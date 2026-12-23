@@ -89,7 +89,7 @@ export function CollectionPickerInline({ productId, currentCollections }: Collec
           <button
             onClick={() => setDropdownOpen((prev) => !prev)}
             aria-label={t('collections.addToItem')}
-            className={`max-sm:relative max-sm:after:absolute max-sm:after:inset-x-0 max-sm:after:-inset-y-3 max-sm:after:content-[''] flex items-center gap-0.5 px-2 h-6 rounded-full border border-dashed border-default-300 text-foreground-500 hover:border-primary hover:text-primary transition-colors text-xs font-semibold`}
+            className={`touch:relative touch:after:absolute touch:after:inset-x-0 touch:after:-inset-y-3 touch:after:content-[''] flex items-center gap-0.5 px-2 h-6 rounded-full border border-dashed border-default-300 text-foreground-500 hover:border-primary hover:text-primary transition-colors text-xs font-semibold`}
           >
             <Plus size={11} />
             {t('collections.addToItem')}

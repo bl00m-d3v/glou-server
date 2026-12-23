@@ -9,7 +9,8 @@ Add the bottles you're after with a target price cap, track budget envelopes by 
 ## Action
 
 1. Open **Wishlist & Budget** in the sidebar.
-2. **Wishlist** tab: click **Add a wish**, fill in name, producer, category, target quantity, and an optional price cap.
+2. **Wishlist** tab: click **Add a wish**, fill in name, producer, category, target quantity, and an optional price cap. As in the bottle form, typing the name or the producer proposes what Glou already knows; picking a wine fills the other fields.
+   **Photo**: if you already have the wine, its photo is shown; otherwise add one (file, search or address). It goes to the wine when you convert the wish.
 3. To log an observed price (manual entry; no external price source is connected), open **Mark an observed price** on the item. If the price you enter is at or below the cap, the wish is marked **At or below your ceiling** in the list. No message is sent: you typed the price yourself.
 4. Once you've bought the item, click **Convert to inventory**: fill in purchase price, purchase place, target cellar, and format, then submit. The number of bottles is the wish's (editable): they make a line "×6" on a single wine. The wish moves to "Acquired".
    If you already have the wine, Glou shows **You already have this wine**: **Add bottles to this wine** starts from your latest line (bottle size, cellar, price if you enter none) and completes the line if the purchase date, cellar and price are the same; **It's another wine** creates a new wine. For a cigar wish counted in cigars and a wine stored in boxes of 25, Glou rounds up to a number of boxes (10 cigars → 1 box) and uses the box price.

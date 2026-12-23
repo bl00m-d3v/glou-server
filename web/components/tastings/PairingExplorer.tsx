@@ -1,4 +1,5 @@
 'use client';
+import { PHONE_TARGET } from '@/components/ui/touchTarget';
 import React, { useMemo, useState } from 'react';
 import { LoadingRegion } from '@/components/ui/LoadingRegion';
 import { Avatar, Button, Card, CardBody, Chip, Input, Skeleton } from '@heroui/react';
@@ -133,6 +134,7 @@ export function PairingExplorer() {
               color="primary"
               size="sm"
               radius="full"
+              className={PHONE_TARGET}
               onPress={() => setQuery(chipQuery)}
             >
               {t(chip.i18nKey)}
@@ -217,7 +219,7 @@ export function PairingExplorer() {
                     color="primary"
                     variant="bordered"
                     size="sm"
-                    className="mt-1"
+                    className={`mt-1 ${PHONE_TARGET}`}
                     onPress={() => setConsumeTarget({ itemId: item.id, foodPairing: query.trim() })}
                   >
                     {t('tastings.pairing.consumeNow')}

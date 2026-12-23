@@ -28,6 +28,7 @@ vi.mock('../src/lib/prisma', () => ({
       deleteMany: vi.fn(),
     },
     tastingNote: { deleteMany: vi.fn(), count: vi.fn(), findMany: vi.fn(), updateMany: vi.fn() },
+    wishlistItem: { findMany: vi.fn() },
     // FEAT-93 (lot S2): "Annuler" puts a bottle back in a cell of the cellar's grid.
     cellar: { findUnique: vi.fn() },
     // #471 (FEAT-100): a detach during an open count adjusts its entries.
@@ -98,6 +99,7 @@ describe('InventoryService', () => {
     })) as never);
     vi.mocked(prisma.product.findMany).mockResolvedValue([] as never);
     vi.mocked(prisma.tastingNote.findMany).mockResolvedValue([] as never);
+    vi.mocked(prisma.wishlistItem.findMany).mockResolvedValue([] as never);
     // #471: the unit is read again once its family is locked — here, as the test served it.
     vi.mocked(prisma.inventoryItem.findUnique).mockImplementation((async () =>
       vi.mocked(prisma.inventoryItem.findFirst).mock.results.at(0)?.value) as never);
@@ -1869,6 +1871,16 @@ describe('InventoryService', () => {
 
       expect(count).toBe(1);
       expect(fsUnlink.mock.calls[0][0]).toContain('deleted-tasting.jpg');
+    });
+
+    it('FEAT-124-AC2 keeps the photo of a wish', async () => {
+      fsReaddir.mockResolvedValue(['wished.jpg', 'orphan.jpg']);
+      vi.mocked(prisma.inventoryItem.findMany).mockResolvedValue([] as never);
+      vi.mocked(prisma.product.findMany).mockResolvedValue([] as never);
+      vi.mocked(prisma.wishlistItem.findMany).mockResolvedValue([{ photoUrl: '/uploads/products/wished.jpg' }] as never);
+
+      expect(await service.sweepOrphanProductPhotos()).toBe(1);
+      expect(fsUnlink.mock.calls[0][0]).toContain('orphan.jpg');
     });
 
     it('returns 0 without touching the database when the upload dir does not exist', async () => {

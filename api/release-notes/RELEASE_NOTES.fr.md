@@ -10,6 +10,9 @@ d'une version range les notes à venir sous le nouveau titre `## vYYYY.MM[.PATCH
 ## À venir
 
 ### Améliorations
+- Le formulaire de souhait propose les noms de vins et de producteurs, et un souhait peut avoir une photo.
+- Un vin peut garder un lien vers la boutique où le racheter.
+- Les boutons sont assez grands pour les doigts sur tablette aussi, et dans les fenêtres sur téléphone.
 - Les caves de plus de 2 000 vins s'affichent désormais en entier, jusqu'à 20 000 vins.
 - Un import de fichier prend désormais jusqu’à 5 000 lignes au lieu de 500.
 

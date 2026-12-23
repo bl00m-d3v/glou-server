@@ -14,7 +14,7 @@ vi.mock('../../src/middleware/auth.middleware', () => ({
 }));
 vi.mock('../../src/services/product.service', () => ({
   productService: {
-    list: vi.fn(), listTrash: vi.fn(), get: vi.fn(), matching: vi.fn(), updateDescription: vi.fn(), rollbackField: vi.fn(), trash: vi.fn(), restore: vi.fn(),
+    list: vi.fn(), listTrash: vi.fn(), get: vi.fn(), matching: vi.fn(), updateDescription: vi.fn(), rollbackField: vi.fn(), trash: vi.fn(), restore: vi.fn(), setRestockLink: vi.fn(),
   },
 }));
 vi.mock('../../src/services/inventory.service', () => ({
@@ -395,5 +395,35 @@ describe('GET /api/products/match (FEAT-97)', () => {
 
     expect(res.status).toBe(400);
     expect(productService.matching).not.toHaveBeenCalled();
+  });
+});
+
+describe('PUT /api/products/:id/restock-link', () => {
+  it('FEAT-124-AC4 stores an http(s) address, or removes it with null', async () => {
+    vi.mocked(productService.setRestockLink).mockResolvedValue(true);
+
+    for (const url of ['https://shop.example/talbot', null]) {
+      const res = await request(app).put('/api/products/p1/restock-link').send({ url });
+      expect(res.status).toBe(200);
+      expect(productService.setRestockLink).toHaveBeenLastCalledWith('p1', url);
+    }
+    expect(auditLog).toHaveBeenCalledTimes(2);
+  });
+
+  it('FEAT-124-AC4 refuses any other address, a script one included', async () => {
+    for (const url of ['javascript:alert(1)', 'ftp://shop.example', 'shop.example', '', 42]) {
+      const res = await request(app).put('/api/products/p1/restock-link').send({ url });
+      expect(res.status).toBe(400);
+    }
+    expect(productService.setRestockLink).not.toHaveBeenCalled();
+  });
+
+  it('answers 404 for a wine unknown or in the trash', async () => {
+    vi.mocked(productService.setRestockLink).mockResolvedValue(false);
+
+    const res = await request(app).put('/api/products/nope/restock-link').send({ url: null });
+
+    expect(res.status).toBe(404);
+    expect(auditLog).not.toHaveBeenCalled();
   });
 });

@@ -14,7 +14,7 @@ function ModalCloseButton(props: React.ButtonHTMLAttributes<HTMLButtonElement>) 
   const { t } = useTranslation();
   const { className, ...rest } = props;
   return (
-    <button {...rest} aria-label={t('actions.close')} className={`${className ?? ''} max-sm:top-2 max-sm:end-2 max-sm:after:absolute max-sm:after:-inset-1.5 max-sm:after:content-['']`}>
+    <button {...rest} aria-label={t('actions.close')} className={`${className ?? ''} touch:top-2 touch:end-2 touch:after:absolute touch:after:-inset-1.5 touch:after:content-['']`}>
       <X size={16} aria-hidden="true" />
     </button>
   );

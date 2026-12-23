@@ -26,7 +26,7 @@ export function SourceMention({ source, t, className = '' }: { source: Enrichmen
       target="_blank"
       rel="noopener noreferrer"
       aria-label={t('enrichment.mention.label', { site })}
-      className={`relative text-xs font-normal text-foreground-500 underline underline-offset-2 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus rounded max-sm:after:absolute max-sm:after:-inset-y-3.5 max-sm:after:-inset-x-1 max-sm:after:content-[''] ${className}`}
+      className={`relative text-xs font-normal text-foreground-500 underline underline-offset-2 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus rounded touch:after:absolute touch:after:-inset-y-3.5 touch:after:-inset-x-1 touch:after:content-[''] ${className}`}
       data-testid={`field-source-enrichment-${source.provider}`}
     >
       {t('enrichment.mention.text', { site })}

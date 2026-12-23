@@ -1,4 +1,5 @@
 'use client';
+import { PHONE_TARGET } from '@/components/ui/touchTarget';
 import React, { useState, useMemo } from 'react';
 import {
   Button, Spinner,
@@ -112,6 +113,7 @@ export function CollectionsDashboard() {
           <p className="text-sm text-foreground-500 mb-6">{t('collections.emptyHint')}</p>
           <Button
             data-testid="collection-create-button"
+            className={PHONE_TARGET}
             color="primary"
             variant="solid"
             startContent={<Plus size={16} />}

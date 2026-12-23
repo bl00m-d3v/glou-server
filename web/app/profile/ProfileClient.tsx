@@ -361,7 +361,7 @@ export function ProfileClient() {
                       aria-label={t(`profile.colors.${c.name}`)}
                       aria-pressed={prefsData.accentColor === c.val}
                       onClick={() => handlePrefsChange('accentColor', c.val)}
-                      className="w-8 h-8 max-sm:w-11 max-sm:h-11 rounded-full transition-transform hover:scale-110"
+                      className="w-8 h-8 touch:w-11 touch:h-11 rounded-full transition-transform hover:scale-110"
                       style={{
                         backgroundColor: c.val,
                         border: prefsData.accentColor === c.val ? '3px solid #1F1F1F' : '3px solid transparent',

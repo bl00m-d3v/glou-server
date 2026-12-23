@@ -283,6 +283,10 @@ model Product {
   distinctions      ProductDistinction[] @relation("ProductDistinctionFirst")
   otherDistinctions ProductDistinction[] @relation("ProductDistinctionSecond")
 
+  // FEAT-124: where this wine is bought again (http or https only), never fetched by the server.
+  restockUrl String?
+  wishes     WishlistItem[]
+
   @@index([userId])
   @@index([deletedAt])
   @@index([category, deletedAt])
@@ -992,6 +996,10 @@ model WishlistItem {
   status         WishlistStatus @default(active)
   acquiredItemId String? // link to the InventoryItem created on conversion, if any
   notes          String?
+  // FEAT-124: the known wine wished for (its photo is shown), else the wish's own photo.
+  productId      String?
+  product        Product?       @relation(fields: [productId], references: [id], onDelete: SetNull)
+  photoUrl       String?
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @updatedAt
 

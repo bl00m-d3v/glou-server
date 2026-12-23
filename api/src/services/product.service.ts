@@ -358,6 +358,12 @@ export const productService = {
     return this.views(ids);
   },
 
+  /** FEAT-124: the restock link of a listed or finished wine; false when it is unknown or trashed. */
+  async setRestockLink(id: string, url: string | null): Promise<boolean> {
+    const { count } = await prisma.product.updateMany({ where: { id, deletedAt: null }, data: { restockUrl: url } });
+    return count > 0;
+  },
+
   /** Several families as the list shows them (their units in stock), in one read; unknown ids are left out. */
   async views(ids: string[]): Promise<ProductView[]> {
     if (ids.length === 0) return [];

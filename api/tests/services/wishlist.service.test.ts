@@ -2,11 +2,13 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 
 vi.mock('../../src/lib/prisma', () => ({
   prisma: {
-    wishlistItem: { findFirst: vi.fn(), update: vi.fn(), updateMany: vi.fn() },
+    wishlistItem: { findFirst: vi.fn(), create: vi.fn(), update: vi.fn(), updateMany: vi.fn() },
+    product: { updateMany: vi.fn() },
     user: { findUnique: vi.fn() },
     $transaction: vi.fn(),
   },
 }));
+vi.mock('../../src/services/product.service', () => ({ productService: { matching: vi.fn(async () => []) } }));
 vi.mock('../../src/services/inventory.service', () => ({ inventoryService: { createItem: vi.fn() } }));
 vi.mock('../../src/services/notification.service', () => ({ notificationService: { send: vi.fn() } }));
 vi.mock('../../src/services/stock.service', () => ({ addUnitsIn: vi.fn(), lockedListedFamily: vi.fn() }));
@@ -14,7 +16,8 @@ vi.mock('../../src/services/review.service', () => ({ rememberDistinct: vi.fn() 
 
 import { prisma } from '../../src/lib/prisma';
 import { inventoryService } from '../../src/services/inventory.service';
-import { convertToInventory, recordPriceSeen } from '../../src/services/wishlist.service';
+import { productService } from '../../src/services/product.service';
+import { convertToInventory, createWishlistItem, recordPriceSeen, updateWishlistItem } from '../../src/services/wishlist.service';
 import { notificationService } from '../../src/services/notification.service';
 import { addUnitsIn, lockedListedFamily } from '../../src/services/stock.service';
 import { rememberDistinct } from '../../src/services/review.service';
@@ -220,5 +223,49 @@ describe('convertToInventorySchema (review #803)', () => {
     expect(convertToInventorySchema.safeParse({ alcoholDegree: -1 }).success).toBe(false);
     expect(convertToInventorySchema.safeParse({ alcoholDegree: 101 }).success).toBe(false);
     expect(convertToInventorySchema.safeParse({ productId: 'p1', alcoholDegree: 40 }).success).toBe(false);
+  });
+});
+
+describe('the wine a wish is for, and its photo (FEAT-124)', () => {
+  const asked = { name: 'Talbot', producer: 'Château Talbot', category: 'wine' as const, vintage: 2015, targetQuantity: 1 };
+  const known = [{ id: 'p1', photoUrl: '/uploads/products/talbot.jpg' }];
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(prisma.wishlistItem.create).mockResolvedValue(wish({ product: { photoUrl: '/uploads/products/talbot.jpg' } }) as never);
+    vi.mocked(prisma.wishlistItem.update).mockResolvedValue(wish({ product: null }) as never);
+    vi.mocked(prisma.wishlistItem.findFirst).mockResolvedValue(wish() as never);
+    vi.mocked(productService.matching).mockResolvedValue(known as never);
+  });
+
+  it('FEAT-124-AC2 links a new wish to the wine already known and serves its photo', async () => {
+    const created = await createWishlistItem('u1', asked);
+
+    expect(vi.mocked(prisma.wishlistItem.create).mock.calls[0][0].data).toMatchObject({ productId: 'p1', photoUrl: null });
+    expect(created).toMatchObject({ productPhotoUrl: '/uploads/products/talbot.jpg' });
+    expect(created).not.toHaveProperty('product');
+  });
+
+  it('looks for no wine without a producer, and looks again when the wish is renamed only', async () => {
+    await createWishlistItem('u1', { ...asked, producer: undefined });
+    expect(productService.matching).not.toHaveBeenCalled();
+
+    await updateWishlistItem('u1', 'w1', { notes: 'later' });
+    expect(vi.mocked(prisma.wishlistItem.update).mock.calls[0][0].data).not.toHaveProperty('productId');
+
+    vi.mocked(productService.matching).mockResolvedValue([] as never);
+    await updateWishlistItem('u1', 'w1', { name: 'Autre' });
+    expect(vi.mocked(prisma.wishlistItem.update).mock.calls[1][0].data).toMatchObject({ productId: null });
+  });
+
+  it('FEAT-124-AC2 gives the wish photo to the wine its conversion creates', async () => {
+    vi.mocked(prisma.$transaction).mockImplementation(((callback: (tx: unknown) => unknown) => callback(prisma)) as never);
+    vi.mocked(prisma.wishlistItem.findFirst).mockResolvedValue(wish({ photoUrl: '/uploads/products/wish.jpg' }) as never);
+    vi.mocked(prisma.wishlistItem.updateMany).mockResolvedValue({ count: 1 } as never);
+    vi.mocked(inventoryService.createItem).mockResolvedValue({ id: 'i1', productId: 'p1' } as never);
+
+    await convertToInventory('u1', 'w1', {});
+
+    expect(vi.mocked(inventoryService.createItem).mock.calls[0][1]).toMatchObject({ photoUrl: '/uploads/products/wish.jpg' });
   });
 });

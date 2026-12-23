@@ -1,4 +1,5 @@
 'use client';
+import { PHONE_TARGET } from '@/components/ui/touchTarget';
 import React from 'react';
 import Link from 'next/link';
 import { Button } from '@heroui/react';
@@ -17,7 +18,7 @@ export default function NotFound() {
         icon={<SearchX size={40} className="text-foreground-400" />}
         title={t('errorPage.notFoundTitle')}
         description={t('errorPage.notFoundDescription')}
-        action={<Button as={Link} href="/" color="primary">{t('errorPage.backHome')}</Button>}
+        action={<Button className={PHONE_TARGET} as={Link} href="/" color="primary">{t('errorPage.backHome')}</Button>}
       />
     </div>
   );

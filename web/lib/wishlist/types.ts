@@ -18,6 +18,10 @@ export interface WishlistItem {
   status: WishlistStatus;
   acquiredItemId: string | null;
   notes: string | null;
+  /** FEAT-124: the known wine wished for, its photo, and the wish's own. */
+  productId?: string | null;
+  productPhotoUrl?: string | null;
+  photoUrl?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -30,6 +34,7 @@ export interface WishlistCreateInput {
   targetQuantity: number;
   maxPrice?: number | null;
   notes?: string | null;
+  photoUrl?: string | null;
 }
 
 export type WishlistPatchInput = Partial<WishlistCreateInput> & { status?: WishlistStatus };

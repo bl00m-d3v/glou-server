@@ -11,7 +11,7 @@ import { backupAlerts } from './BackupWarning';
 import { backupAlertSignature, dismissBackupAlert, readDismissedBackupAlert } from './backupFailure';
 
 /** A one-line text link (16 px tall): its hit area grows to 44 px above and below, the banner keeps its height. */
-const PHONE_LINK_Y = 'max-sm:relative max-sm:after:absolute max-sm:after:-inset-y-3.5 max-sm:after:inset-x-0 max-sm:after:content-[""]';
+const PHONE_LINK_Y = 'touch:relative touch:after:absolute touch:after:-inset-y-3.5 touch:after:inset-x-0 touch:after:content-[""]';
 
 const noSubscription = () => () => {};
 
