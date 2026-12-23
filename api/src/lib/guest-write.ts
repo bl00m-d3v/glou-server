@@ -1,3 +1,4 @@
+import { position } from './slots';
 import { AppError } from './errors';
 import { isFinishedState, isIntactItem } from './finished-item';
 import type { GuestInventoryUpdate } from '../schemas/inventory.schema';
@@ -115,12 +116,12 @@ const isSlotChange = (change: FieldChange): change is FieldChange & { from: Slot
  * "Annuler", when it rejoins its line). Null when none.
  */
 export function freedCell(changes: readonly FieldChange[], groupChanges: readonly FieldChange[] = []): SlotCell | null {
-  const key = (cell: SlotCell) => `${cell.column}:${cell.row}`;
+  const key = (cell: SlotCell) => `${cell.column}:${cell.row}:${cell.depth ?? 1}`;
   const taken = new Set(changes.filter(isSlotChange).flatMap((change) => (change.from === null && change.to ? [key(change.to)] : [])));
   const freed = [...changes, ...groupChanges].filter(isSlotChange)
     .flatMap((change) => (change.to === null && change.from ? [change.from] : []))
     .find((cell) => !taken.has(key(cell)));
-  return freed ? { column: freed.column, row: freed.row } : null;
+  return freed ? position(freed) : null;
 }
 
 /**
@@ -132,7 +133,7 @@ export function undoPatch(before: GuestStateBefore, cigarsPerBox: number | null,
   const intact = isIntactItem(before);
   return {
     // FEAT-93: the cell the move freed, if nobody took it since (`placeAt`).
-    ...(slot && isCell(slot) ? { placeAt: { column: slot.column, row: slot.row } } : {}),
+    ...(slot && isCell(slot) ? { placeAt: position(slot) } : {}),
     isOpened: before.isOpened,
     fillLevel: before.fillLevel,
     openedAt: before.openedAt ? new Date(before.openedAt) : null,

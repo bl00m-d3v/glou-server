@@ -42,9 +42,10 @@ echo "::group::Update: every migration left, $target included"
 migrate_on "$database"
 echo "::endgroup::"
 
-expected="a1|{peak,security,members}
+# The later #1006 migration then adds `drink_now` to the saved lists holding `peak`.
+expected="a1|{peak,security,members,drink_now}
 a2|{}
-a3|{peak,backup}
+a3|{peak,backup,drink_now}
 a4|{security,members}
 m1|{wishlist,security}"
 read_lists() { psql_on "$database" -tA </dev/null -c "SELECT \"username\" || '|' || \"notifCategories\"::text FROM \"User\" ORDER BY \"username\""; }

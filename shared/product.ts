@@ -101,6 +101,8 @@ export interface ProductSourceReadings {
   /** A price seen on a source, in its currency (ISO 4217), never converted. */
   seenPrice: number | null;
   seenPriceCurrency: string | null;
+  /** #1004: `seenPrice` in euros, once converted. */
+  seenPriceEur: number | null;
   seenPriceReadAt: Date | null;
   /** « Goût selon Vivino ». */
   vivinoTaste: VivinoTaste | null;
@@ -112,12 +114,16 @@ export interface ItemSlotView {
   id: string;
   column: number;
   row: number;
+  /** #1008: 2 = behind, in a rack two bottles deep; absent = front. */
+  depth?: number;
 }
 
 /** FEAT-93: a cell of the cellar plan (1-based), without the slot holding it. */
 export interface SlotCell {
   column: number;
   row: number;
+  /** #1008: 2 = behind; absent = front. */
+  depth?: number;
 }
 
 /**
@@ -187,6 +193,13 @@ export interface ItemView {
   /** Price and value of ONE copy (bottle, box, single cigar), never of the group. */
   purchasePrice: number | null;
   estimatedValue: number | null;
+  /** #1005: how an open bottle is kept (shared/preservation.ts). */
+  preservation: string | null;
+  /** #1004: what was paid in another currency (`purchasePrice` is then its value in euros). */
+  paidPrice: number | null;
+  paidCurrency: string | null;
+  /** #1004: the price last seen for this wine, in euros; 75 cl bottles only. */
+  observedPrice: number | null;
   purchasePlace: string | null;
   /** Purchase day, `YYYY-MM-DD` both ways (D6): never turned into a local Date. */
   purchasedAt: string | null;
@@ -276,6 +289,7 @@ export interface FieldChange {
  * a web test checks the labels, an API test that the API records no other.
  */
 export const HISTORY_FIELDS = [
+  'paidPrice', 'paidCurrency', 'preservation',
   ...RESTORABLE_DESCRIPTION_FIELDS, 'alertStatus', 'consumptionPostponedUntil',
   'cellarId', 'location', 'purchasedAt', 'purchasePrice', 'purchasePlace', 'estimatedValue', 'bottleSize',
   'quantity', 'cigarsPerBox', 'isOpened', 'fillLevel', 'openedAt', 'cigarsLeft',

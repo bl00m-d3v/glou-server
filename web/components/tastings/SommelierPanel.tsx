@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { AiDataNotice } from '@/components/ai/AiDataNotice';
 import { PHONE_TARGET } from '@/components/ui/touchTarget';
 import { useAiStatus, useAskSommelier, useSommelierJob } from '@/hooks/useAi';
+import { useReadOnly } from '@/hooks/useReadOnly';
 import type { InventoryItem } from '@/lib/inventory/types';
 
 const ERRORS = new Set(['AI_UNAVAILABLE', 'AI_TIMEOUT', 'AI_REFUSED', 'AI_LIMIT']);
@@ -19,10 +20,12 @@ export function SommelierPanel({ dish, items, onPick }: {
   const { t, i18n } = useTranslation();
   const { data: status } = useAiStatus();
   const ask = useAskSommelier();
+  // #1012: the API refuses a read-only member's question.
+  const readOnly = useReadOnly();
   const [asked, setAsked] = useState<{ dish: string; jobId: string } | null>(null);
   // An answer about another dish is not shown under this one.
   const job = useSommelierJob(asked?.dish === dish ? asked.jobId : null);
-  if (!status?.sommelier || !dish) return null;
+  if (!status?.sommelier || readOnly || !dish) return null;
 
   const current = asked?.dish === dish;
   const thinking = ask.isPending || (current && !job.isError && job.data?.status !== 'done' && job.data?.status !== 'failed');

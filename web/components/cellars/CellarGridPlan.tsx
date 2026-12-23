@@ -46,6 +46,8 @@ import { cellBadge, cellParts, cellTooltipLines, gridLineParts, noUnplacedCopyTe
 import { gridWording, type GridWording } from '@/lib/cellars/gridWording';
 import { dropAction, moveSlot, swapOwners } from '@/lib/cellars/gridMoves';
 import { unitKind } from '@shared/units';
+import { cellName, placeCount } from '@shared/cellar-layout';
+import { useReadOnly } from '@/hooks/useReadOnly';
 
 // ─── Color mapping ────────────────────────────────────────────────────────────
 // Wine gets its own per-varietal-color dots (red/white/rosé/orange — that's
@@ -156,6 +158,7 @@ interface DraggableBottleProps {
   item: GridCell;
   fromCol: number;
   fromRow: number;
+  fromDepth?: number;
   zone: ZoneType;
   onOpenSlot: (item: GridCell) => void;
   /** Offline (FEAT-108): the bottle opens its wine but does not move. */
@@ -164,12 +167,12 @@ interface DraggableBottleProps {
   dragging?: boolean;
 }
 
-function DraggableBottle({ item, fromCol, fromRow, zone, onOpenSlot, disabled = false, dragging = false }: DraggableBottleProps) {
+function DraggableBottle({ item, fromCol, fromRow, fromDepth = 1, zone, onOpenSlot, disabled = false, dragging = false }: DraggableBottleProps) {
   const { t, i18n } = useTranslation();
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
     // One draggable per cell (FEAT-93: a line may hold several).
     id: `bottle-${item.slotId}`,
-    data: { item, fromCol, fromRow },
+    data: { item, fromCol, fromRow, fromDepth },
     disabled,
   });
 
@@ -209,7 +212,7 @@ function DraggableBottle({ item, fromCol, fromRow, zone, onOpenSlot, disabled = 
         ref={setNodeRef}
         {...attributes}
         {...listeners}
-        data-cell={`${fromCol}:${fromRow}`}
+        data-cell={placeKey(fromCol, fromRow, fromDepth)}
         data-opened={item.isOpened ? 'true' : undefined}
         aria-label={t('cellars.grid.cellLabelOccupied', { col: fromCol, row: fromRow, name: tooltipContent })}
         onClick={() => onOpenSlot(item)}
@@ -245,11 +248,16 @@ function DraggableBottle({ item, fromCol, fromRow, zone, onOpenSlot, disabled = 
   );
 }
 
+/** A place of the plan: "column:row", "column:row:2" behind (#1008). */
+const placeKey = (col: number, row: number, depth = 1) => (depth > 1 ? `${col}:${row}:${depth}` : `${col}:${row}`);
+
 // ─── Droppable slot ───────────────────────────────────────────────────────────
 
 interface DroppableSlotProps {
   col: number;
   row: number;
+  /** #1008: 2 = the place behind, in a rack two bottles deep. */
+  depth?: number;
   zone: ZoneType;
   item: GridCell | null;
   onClickEmpty: () => void;
@@ -259,13 +267,15 @@ interface DroppableSlotProps {
   offlineReasonId?: string;
   /** A bottle of the plan is being dragged. */
   dragging?: boolean;
+  /** Read-only member (#1012): the plan is looked at, nothing is placed or moved. */
+  readOnly?: boolean;
 }
 
-function DroppableSlot({ col, row, zone, item, onClickEmpty, onOpenSlot, wording, offlineReasonId, dragging = false }: DroppableSlotProps) {
+function DroppableSlot({ col, row, depth = 1, zone, item, onClickEmpty, onOpenSlot, wording, offlineReasonId, dragging = false, readOnly = false }: DroppableSlotProps) {
   const { t } = useTranslation();
   const { setNodeRef, isOver } = useDroppable({
-    id: `slot-${col}:${row}`,
-    data: { col, row, item },
+    id: `slot-${placeKey(col, row, depth)}`,
+    data: { col, row, depth, item },
   });
 
   const borderColor = isOver
@@ -275,7 +285,7 @@ function DroppableSlot({ col, row, zone, item, onClickEmpty, onOpenSlot, wording
   return (
     <div
       ref={setNodeRef}
-      data-slot={`${col}:${row}`}
+      data-slot={placeKey(col, row, depth)}
       className="h-7 sm:h-9 md:h-11 rounded relative"
       style={{
         backgroundColor: item ? 'transparent' : ZONE_BG[zone],
@@ -290,17 +300,20 @@ function DroppableSlot({ col, row, zone, item, onClickEmpty, onOpenSlot, wording
           item={item}
           fromCol={col}
           fromRow={row}
+          fromDepth={depth}
           zone={zone}
           onOpenSlot={onOpenSlot}
-          disabled={offlineReasonId !== undefined}
+          disabled={readOnly || offlineReasonId !== undefined}
           dragging={dragging}
         />
+      ) : readOnly ? (
+        <div data-cell={`${col}:${row}`} aria-label={t('cellars.grid.cellLabelEmpty', { col, row, ...wording })} role="img" className="w-full h-full" />
       ) : (
         <div
           role="button"
           tabIndex={0}
-          data-cell={`${col}:${row}`}
-          aria-label={t('cellars.grid.cellLabelEmpty', { col, row, ...wording })}
+          data-cell={placeKey(col, row, depth)}
+          aria-label={`${t('cellars.grid.cellLabelEmpty', { col, row, ...wording })}${depth > 1 ? ` ${t('cellars.grid.behind')}` : ''}`}
           aria-disabled={offlineReasonId ? true : undefined}
           aria-describedby={offlineReasonId}
           onClick={() => { if (!offlineReasonId) onClickEmpty(); }}
@@ -385,6 +398,7 @@ interface AssignDialogProps {
   open: boolean;
   targetCol: number;
   targetRow: number;
+  targetDepth?: number;
   unassignedItems: GridItem[];
   onClose: () => void;
   wording: GridWording;
@@ -394,7 +408,7 @@ interface AssignDialogProps {
   onAddHere?: () => void;
 }
 
-function AssignDialog({ open, targetCol, targetRow, unassignedItems, onClose, wording, isCellarEmpty, onAddHere }: AssignDialogProps) {
+function AssignDialog({ open, targetCol, targetRow, targetDepth, unassignedItems, onClose, wording, isCellarEmpty, onAddHere }: AssignDialogProps) {
   const { t, i18n } = useTranslation();
   const assignSlot = useAssignSlot();
   const [error, setError] = useState<string | null>(null);
@@ -402,7 +416,7 @@ function AssignDialog({ open, targetCol, targetRow, unassignedItems, onClose, wo
   const handleAssign = async (item: GridItem) => {
     setError(null);
     try {
-      await assignSlot.mutateAsync({ itemId: item.id, column: targetCol, row: targetRow });
+      await assignSlot.mutateAsync({ itemId: item.id, column: targetCol, row: targetRow, depth: targetDepth });
       onClose();
     } catch (err) {
       const code = err instanceof Error ? err.message : null;
@@ -515,7 +529,7 @@ export const dropTarget: CollisionDetection = (args) => {
 };
 
 /** A cell of the plan where it is drawn on the screen. */
-export interface PlacedCell { col: number; row: number; rect: { top: number; left: number; bottom: number; right: number } }
+export interface PlacedCell { col: number; row: number; depth?: number; rect: { top: number; left: number; bottom: number; right: number } }
 
 /**
  * Recette n°5 ter of #847: the cell a bottle released at `point` lands on, by
@@ -524,15 +538,15 @@ export interface PlacedCell { col: number; row: number; rect: { top: number; lef
  * pointer move it has drawn: a release right after a move (pointer events in a
  * burst, a quick hand) or away from the last move landed on the cell before.
  */
-export function cellAt(point: { x: number; y: number }, cells: PlacedCell[]): { col: number; row: number } | null {
-  let best: { col: number; row: number } | null = null;
+export function cellAt(point: { x: number; y: number }, cells: PlacedCell[]): { col: number; row: number; depth?: number } | null {
+  let best: { col: number; row: number; depth?: number } | null = null;
   let bestDistance = Infinity;
-  for (const { col, row, rect } of cells) {
+  for (const { col, row, depth, rect } of cells) {
     if (point.x < rect.left - HALF_GAP_PX || point.x > rect.right + HALF_GAP_PX
       || point.y < rect.top - HALF_GAP_PX || point.y > rect.bottom + HALF_GAP_PX) continue;
     const distance = Math.hypot(point.x - (rect.left + rect.right) / 2, point.y - (rect.top + rect.bottom) / 2);
     if (distance < bestDistance) {
-      best = { col, row };
+      best = { col, row, ...(depth ? { depth } : {}) };
       bestDistance = distance;
     }
   }
@@ -552,8 +566,8 @@ function releaseNote() {
 function placedCells(grid: HTMLElement | null): PlacedCell[] {
   if (!grid) return [];
   return Array.from(grid.querySelectorAll<HTMLElement>('[data-slot]'), (node) => {
-    const [col, row] = (node.dataset.slot ?? '').split(':').map(Number);
-    return { col, row, rect: node.getBoundingClientRect() };
+    const [col, row, depth] = (node.dataset.slot ?? '').split(':').map(Number);
+    return { col, row, ...(depth ? { depth } : {}), rect: node.getBoundingClientRect() };
   });
 }
 
@@ -571,7 +585,7 @@ interface CellarGridPlanProps {
 }
 
 /** A cell a bottle is dropped on, and what it holds. */
-type DropSlot = { col: number; row: number; item?: GridCell | null };
+type DropSlot = { col: number; row: number; depth?: number; item?: GridCell | null };
 
 /**
  * What a screen reader hears while a bottle or a cigar is moved on the plan,
@@ -639,11 +653,12 @@ export function CellarGridPlan({ data, onOpenSlot, onAddHere }: CellarGridPlanPr
     setLocalItems(items);
   }
 
-  const [assignTarget, setAssignTarget] = useState<{ col: number; row: number } | null>(null);
+  const [assignTarget, setAssignTarget] = useState<{ col: number; row: number; depth?: number } | null>(null);
   // FEAT-93 (plan §4): placing, moving, swapping or taking out a bottle needs
   // the server; offline the plan is read only, and says so.
   const offline = useOfflineBlocked();
   const offlineReasonId = useId();
+  const readOnly = useReadOnly();
   const [activeDrag, setActiveDrag] = useState<{ item: GridCell; fromCol: number; fromRow: number; width?: number } | null>(null);
 
   const cols = cellar.columns ?? 0;
@@ -655,13 +670,18 @@ export function CellarGridPlan({ data, onOpenSlot, onAddHere }: CellarGridPlanPr
   const slotMap = useMemo(() => {
     const map = new Map<string, GridCell>();
     localItems.forEach((item) => {
-      item.slots.forEach((slot) => map.set(`${slot.column}:${slot.row}`, { ...item, slotId: slot.id }));
+      item.slots.forEach((slot) => map.set(placeKey(slot.column, slot.row, slot.depth), { ...item, slotId: slot.id }));
     });
     return map;
   }, [localItems]);
 
   const assignedCount = slotMap.size;
-  const totalSlots = cols * rows;
+  const depths = cellar.depth ?? 1;
+  const disabled = useMemo(() => new Set(cellar.disabledSlots ?? []), [cellar.disabledSlots]);
+  const columnLabels = cellar.columnLabels ?? [];
+  const rowLabels = cellar.rowLabels ?? [];
+  const labelled = [...columnLabels, ...rowLabels].some(Boolean);
+  const totalSlots = placeCount(cellar);
   const freeSlots = totalSlots - assignedCount;
 
   const wording = useMemo(() => gridWording(cellar.type, localItems), [cellar.type, localItems]);
@@ -746,27 +766,27 @@ export function CellarGridPlan({ data, onOpenSlot, onAddHere }: CellarGridPlanPr
     pointerRef.current = null;
     if (point) {
       const cell = cellAt(point, placedCells(gridRef.current));
-      target = cell ? { ...cell, item: slotMap.get(`${cell.col}:${cell.row}`) ?? null } : undefined;
+      target = cell ? { ...cell, item: slotMap.get(placeKey(cell.col, cell.row, cell.depth)) ?? null } : undefined;
       releasedOn.set(target ?? null);
     }
     if (!target) return;
 
-    const { item: draggedItem, fromCol, fromRow } = active.data.current as { item: GridCell; fromCol: number; fromRow: number };
-    const { col: toCol, row: toRow } = target;
+    const { item: draggedItem, fromCol, fromRow, fromDepth = 1 } = active.data.current as { item: GridCell; fromCol: number; fromRow: number; fromDepth?: number };
+    const { col: toCol, row: toRow, depth: toDepth = 1 } = target;
     const targetItem = target.item ?? null;
 
     const action = dropAction(draggedItem, targetItem);
-    if (action === 'none' || (fromCol === toCol && fromRow === toRow)) return;
+    if (action === 'none' || (fromCol === toCol && fromRow === toRow && fromDepth === toDepth)) return;
 
     const prevItems = [...localItems];
     // FEAT-93: the screen shows what the server will do — a slot moves, or
     // two slots keep their cells and swap their lines (swapOwners).
     setLocalItems((prev) => (action === 'move'
-      ? moveSlot(prev, draggedItem.slotId, toCol, toRow)
+      ? moveSlot(prev, draggedItem.slotId, toCol, toRow, toDepth)
       : swapOwners(prev, draggedItem, targetItem as GridCell)));
     try {
       // #110: a swap is one transactional request, never three.
-      if (action === 'move') await client.patch(`/slots/${draggedItem.slotId}`, { column: toCol, row: toRow });
+      if (action === 'move') await client.patch(`/slots/${draggedItem.slotId}`, { column: toCol, row: toRow, ...(toDepth > 1 ? { depth: toDepth } : {}) });
       else await client.post(`/cellars/${cellar.id}/swap-slots`, { slotAId: draggedItem.slotId, slotBId: (targetItem as GridCell).slotId });
       invalidateGrid();
     } catch (err) {
@@ -844,30 +864,51 @@ export function CellarGridPlan({ data, onOpenSlot, onAddHere }: CellarGridPlanPr
             // #1049: the cells share the page width (up to 8rem each, so a
             // plan of three columns is not stretched) and never fall under
             // their old fixed size; a very wide plan still scrolls sideways.
-            className="grid w-full grid-cols-[repeat(var(--plan-cols),minmax(1.75rem,8rem))] sm:grid-cols-[repeat(var(--plan-cols),minmax(2.25rem,8rem))] md:grid-cols-[repeat(var(--plan-cols),minmax(2.75rem,8rem))]"
+            className={labelled
+              ? 'grid w-full grid-cols-[auto_repeat(var(--plan-cols),minmax(2.25rem,8rem))] items-end'
+              : 'grid w-full grid-cols-[repeat(var(--plan-cols),minmax(1.75rem,8rem))] sm:grid-cols-[repeat(var(--plan-cols),minmax(2.25rem,8rem))] md:grid-cols-[repeat(var(--plan-cols),minmax(2.75rem,8rem))]'}
             style={{ '--plan-cols': cols, gap: '4px' } as React.CSSProperties}
           >
+            {labelled && [
+              <span key="corner" aria-hidden />,
+              ...Array.from({ length: cols }, (_, colIdx) => (
+                <span key={`cl${colIdx}`} className="text-center text-xs text-foreground-500 truncate" data-testid="grid-column-label">{columnLabels[colIdx] || colIdx + 1}</span>
+              )),
+            ]}
             {Array.from({ length: rows }, (_, rowIdx) => {
               const row = rowIdx + 1;
               const zone = getZone(row, rows, hotZoneRows, coldZoneRows);
-              return Array.from({ length: cols }, (_, colIdx) => {
+              const cells = Array.from({ length: cols }, (_, colIdx) => {
                 const col = colIdx + 1;
-                const item = slotMap.get(`${col}:${row}`) ?? null;
-                return (
+                // #1008: a cell that does not exist is a gap, never a drop target.
+                if (disabled.has(cellName(col, row))) {
+                  return <div key={`${col}:${row}`} aria-hidden data-testid="grid-disabled" className="min-h-7 sm:min-h-9 md:min-h-11 rounded bg-default-200/60 self-stretch" />;
+                }
+                const places = Array.from({ length: depths }, (_, depthIdx) => depths - depthIdx);
+                const slots = places.map((depth) => (
                   <DroppableSlot
-                    key={`${col}:${row}`}
+                    key={placeKey(col, row, depth)}
                     col={col}
                     row={row}
+                    depth={depth}
                     zone={zone}
-                    item={item}
-                    onClickEmpty={() => setAssignTarget({ col, row })}
+                    item={slotMap.get(placeKey(col, row, depth)) ?? null}
+                    onClickEmpty={() => setAssignTarget({ col, row, depth })}
                     onOpenSlot={onOpenSlot}
                     wording={wording}
                     offlineReasonId={offline ? offlineReasonId : undefined}
                     dragging={activeDrag !== null}
+                    readOnly={readOnly}
                   />
-                );
+                ));
+                // Behind above, front below: the rack as seen from where one stands.
+                return depths > 1
+                  ? <div key={`${col}:${row}`} className="flex flex-col gap-0.5 rounded bg-default-100/60 p-0.5">{slots}</div>
+                  : slots[0];
               });
+              return labelled
+                ? [<span key={`rl${row}`} className="self-center pr-1 text-xs text-foreground-500" data-testid="grid-row-label">{rowLabels[rowIdx] || row}</span>, ...cells]
+                : cells;
             })}
           </div>
         </div>
@@ -917,6 +958,7 @@ export function CellarGridPlan({ data, onOpenSlot, onAddHere }: CellarGridPlanPr
         open={!!assignTarget && !offline}
         targetCol={assignTarget?.col ?? 0}
         targetRow={assignTarget?.row ?? 0}
+        targetDepth={assignTarget?.depth}
         unassignedItems={unassignedItems}
         onClose={() => setAssignTarget(null)}
         wording={wording}

@@ -60,6 +60,8 @@ function storedUser(overrides: Record<string, unknown> = {}) {
     dateFormat: 'SYSTEM',
     expertMode: false,
     isAdmin: false,
+    isViewer: false,
+    oidcSubject: null,
     isActive: true,
     createdAt: new Date('2026-01-01T00:00:00Z'),
     deletionRequestedAt: null,
@@ -88,7 +90,7 @@ const twoFactorOn = {
 const PUBLIC_USER_FIELDS = [
   'accentColor', 'appName', 'appSlogan', 'autoLockDelayMin', 'avatarUrl',
   'createdAt', 'dateFormat', 'deletionRequestedAt', 'displayName', 'email',
-  'expertMode', 'hasPin', 'id', 'instanceTimeZone', 'isAdmin', 'isTwoFactorEnabled', 'language',
+  'expertMode', 'hasPin', 'id', 'instanceTimeZone', 'isAdmin', 'isTwoFactorEnabled', 'isViewer', 'language',
   'mustChangePassword', 'onboardingCompletedAt', 'tempUnit', 'theme', 'username',
 ] as const;
 

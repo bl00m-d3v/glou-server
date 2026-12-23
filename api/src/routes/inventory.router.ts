@@ -9,6 +9,7 @@ import { SOURCE_READING_KEYS } from '../../../shared/enrichment';
 import { inventoryService, type BulkEditEntry } from '../services/inventory.service';
 import { inventoryExportService } from '../services/inventory-export.service';
 import { scanService } from '../services/scan.service';
+import { fxService } from '../services/fx.service';
 import { auditLog } from '../services/audit.service';
 import { adminMiddleware, authMiddleware, getClientIp } from '../middleware/auth.middleware';
 import { idempotent } from '../middleware/idempotency.middleware';
@@ -159,9 +160,11 @@ router.post('/', async (req: Request, res: Response): Promise<void> => {
     // answer "C'est un autre vin": the new wine is remembered apart from those.
     const distinctFrom = distinctFromSchema.optional().parse((req.body as Record<string, unknown>).distinctFrom) ?? [];
 
+    // #1004: a price typed in another currency is converted before the write.
+    const draft = await fxService.convertPurchase(data, data.purchasedAt);
     const item = distinctFrom.length > 0
-      ? await inventoryService.createApart(req.userId, data, distinctFrom, fieldSources, readings)
-      : await inventoryService.createItem(req.userId, data, undefined, fieldSources, readings);
+      ? await inventoryService.createApart(req.userId, draft, distinctFrom, fieldSources, readings)
+      : await inventoryService.createItem(req.userId, draft, undefined, fieldSources, readings);
     const apart = distinctFrom.length > 0 ? { distinctFrom } : {};
     void auditLog({ userId: req.userId, action: 'CREATE', status: 'success', ip, bottleId: item.id, productId: item.productId, details: { category: data.category, ...apart } });
     res.status(201).json({ data: item });

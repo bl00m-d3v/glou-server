@@ -57,6 +57,8 @@ export interface PublicUser {
   /** "Mode expert / collectionneur": reveals the advanced sections. */
   expertMode: boolean;
   isAdmin: boolean;
+  /** #1012: read-only member, who sees no price. */
+  isViewer: boolean;
   createdAt: Date;
   deletionRequestedAt: Date | null;
   /** FEAT-30: a quick-lock PIN is set (its hash never leaves the API). */

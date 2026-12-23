@@ -14,6 +14,8 @@ import { useCellars } from '@/hooks/useCellars';
 import { useUploadScan, useUploadReceipt, useScanJob } from '@/hooks/useScan';
 import { AiDataNotice } from '@/components/ai/AiDataNotice';
 import type { ReceiptData, ReceiptLine } from '@shared/scan';
+import { PURCHASE_CURRENCIES, type PurchaseCurrency } from '@shared/currency';
+import { CurrencySelect } from '@/components/ui/CurrencySelect';
 import { qk } from '@/lib/queryKeys';
 import { scanErrorCause, type ScanErrorCause } from '@/lib/scan/errors';
 import { getDefaultCellarForCategory, setDefaultCellarForCategory } from '@/lib/scan/defaultLocations';
@@ -32,6 +34,7 @@ import { CategoryIcon } from '@/components/ui/CategoryIcon';
 /** The formats the API accepts for a label photo (upload.middleware.ts). */
 const SCAN_ACCEPT = 'image/jpeg,image/png,image/webp,image/gif';
 const RECEIPT_ACCEPT = `${SCAN_ACCEPT},application/pdf`;
+const isPurchaseCurrency = (code: string): boolean => (PURCHASE_CURRENCIES as readonly string[]).includes(code);
 
 type Phase = 'capture' | 'uploading' | 'processing' | 'review' | 'error';
 
@@ -154,8 +157,11 @@ export function ScanFlow({ open, onClose, defaultCellarId = null, onItemCommitte
       bottleSize: category !== 'cigar' ? line.contenance : undefined,
       format: category === 'cigar' ? line.contenance : undefined,
       quantity: line.quantity,
-      // Prices are kept in euros: another currency is shown, not copied.
-      purchasePrice: (data.currency ?? 'EUR') === 'EUR' ? line.unitPrice : undefined,
+      // #1004: the server converts a currency the ECB publishes to euros; any
+      // other is only shown, for the member to convert.
+      ...(isPurchaseCurrency(data.currency ?? 'EUR')
+        ? { purchasePrice: line.unitPrice, purchaseCurrency: (data.currency ?? 'EUR') as PurchaseCurrency }
+        : {}),
       purchasePlace: data.shop,
       purchasedAt: data.date,
       tags: [],
@@ -623,18 +629,19 @@ export function ScanFlow({ open, onClose, defaultCellarId = null, onItemCommitte
                             onValueChange={(v) => setReviewValues((prev) => (prev ? { ...prev, quantity: v ? Number(v) : undefined } : prev))}
                           />
                           <Input
-                            label={t('inventory.fields.purchasePrice')}
+                            label={t('scan.receipt.price')}
                             type="number"
                             min={0}
                             step={0.01}
                             variant="bordered"
                             size="sm"
                             isClearable
+                            endContent={<CurrencySelect value={reviewValues.purchaseCurrency} onChange={(v) => setReviewValues((prev) => (prev ? { ...prev, purchaseCurrency: v } : prev))} />}
                             value={reviewValues.purchasePrice != null ? String(reviewValues.purchasePrice) : ''}
                             onValueChange={(v) => setReviewValues((prev) => (prev ? { ...prev, purchasePrice: v ? Number(v) : undefined } : prev))}
                           />
                         </div>
-                        {receipt.data.currency && receipt.data.currency !== 'EUR' && receipt.data.lines[receipt.index].unitPrice != null && (
+                        {receipt.data.currency && !isPurchaseCurrency(receipt.data.currency) && receipt.data.lines[receipt.index].unitPrice != null && (
                           <p className="text-xs text-warning-700">
                             {t('scan.receipt.otherCurrency', { price: receipt.data.lines[receipt.index].unitPrice, currency: receipt.data.currency })}
                           </p>

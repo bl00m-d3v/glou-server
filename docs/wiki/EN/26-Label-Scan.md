@@ -24,7 +24,7 @@ The "Scan a label" button opens the camera, sends the photo to a lightweight sel
 
 ## Receipts and invoices
 
-**Receipt or invoice (photo or PDF)**, on the scan screen, reads the lines of a purchase (first 5 pages of a PDF). Each line is shown for review, with its quantity and price, then **Confirm and add** or **Skip this line**. A price in another currency than the euro is shown, not copied. The default local model, `moondream`, is too small to read receipts reliably: use a public provider, or a larger `OLLAMA_MODEL`.
+**Receipt or invoice (photo or PDF)**, on the scan screen, reads the lines of a purchase (first 5 pages of a PDF). Each line is shown for review, with its quantity and price, then **Confirm and add** or **Skip this line**. A price in another currency is converted to euros at the rate of the purchase day; one the European Central Bank does not publish is shown, not copied. The default local model, `moondream`, is too small to read receipts reliably: use a public provider, or a larger `OLLAMA_MODEL`.
 
 ## AI sommelier
 

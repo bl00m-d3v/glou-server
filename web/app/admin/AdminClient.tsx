@@ -8,8 +8,7 @@ import {
 import { ACCESSIBLE_POPOVER } from '@/components/ui/accessiblePopover';
 import {
   ShieldCheck, UserX, UserCheck, KeyRound, UserPlus,
-  Users, Link2, Hourglass, Settings, ScrollText, Download, CalendarClock, CalendarX2, Trash2, type LucideIcon,
-} from 'lucide-react';
+  Users, Link2, Hourglass, Settings, ScrollText, Download, CalendarClock, CalendarX2, Trash2, type LucideIcon, Eye, Pencil } from 'lucide-react';
 import { ACCOUNT_DELETION_GRACE_DAYS } from '@shared/auth';
 import { useTranslation } from 'react-i18next';
 import { useMe } from '@/hooks/useAuth';
@@ -120,6 +119,9 @@ export function AdminClient() {
       {t(u.isActive ? 'admin.users.statusEnabled' : 'admin.users.statusDisabled')}
     </Chip>
   );
+  const viewerChip = (u: AdminUser) => u.isViewer && (
+    <Chip size="sm" variant="flat" radius="sm" color="secondary">{t('admin.users.readOnly')}</Chip>
+  );
   // #661: when a scheduled deletion (the member's or an admin's) is carried out.
   const deletionChip = (u: AdminUser) => u.deletionRequestedAt && (
     <Chip size="sm" variant="flat" radius="sm" color="warning">
@@ -135,6 +137,10 @@ export function AdminClient() {
     const scheduleLabel = t(u.deletionRequestedAt ? 'admin.users.cancelDeletion' : 'admin.users.scheduleDeletion');
     const deleteLabel = t(isMe ? 'admin.users.deleteSelf' : 'admin.users.deleteMember');
     return [
+      ...(u.isAdmin ? [] : [{
+        key: 'viewer', label: t(u.isViewer ? 'admin.users.makeEditor' : 'admin.users.makeViewer'),
+        icon: u.isViewer ? <Pencil size={16} /> : <Eye size={16} />, onPress: () => memberChanges.toggleViewer(u), isDisabled: false,
+      }]),
       { key: 'export', label: t('admin.users.exportData'), icon: <Download size={16} />, onPress: () => memberChanges.exportData(u), isDisabled: false },
       ...(isMe ? [] : [{
         key: 'schedule', label: scheduleLabel, icon: u.deletionRequestedAt ? <CalendarX2 size={16} /> : <CalendarClock size={16} />,
@@ -227,6 +233,7 @@ export function AdminClient() {
                   </div>
                   <div className="flex flex-col items-end gap-1">
                     {statusChip(u)}
+                    {viewerChip(u)}
                     {deletionChip(u)}
                   </div>
                 </div>
@@ -295,6 +302,7 @@ export function AdminClient() {
                   <TableCell className="text-center">
                     <div className="flex flex-col items-center gap-1">
                       {statusChip(u)}
+                      {viewerChip(u)}
                       {deletionChip(u)}
                     </div>
                   </TableCell>

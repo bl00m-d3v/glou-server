@@ -252,6 +252,7 @@ async function notifyPeakReached(items: PeakItem[]): Promise<void> {
       return notificationService.send({
         userId: user.id,
         category: 'peak',
+        url: `/bottles?scan=${encodeURIComponent(items[0].id)}`,
         // FEAT-119 (ux-ui.md §10.14): the alert says the window opens, never
         // "at its peak" — the peak may come later in the window, unannounced.
         subject: isEn ? `${label} enters its drinking window` : `${label} entre dans sa fenêtre de dégustation`,

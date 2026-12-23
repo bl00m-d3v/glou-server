@@ -9,6 +9,7 @@ import type { LineContext } from '@/lib/products/lines';
 import type { ProductItem } from '@/lib/products/types';
 import { CorrectQuantityDialog } from './CorrectQuantityDialog';
 import { TrashLineDialog } from './TrashLineDialog';
+import { useReadOnly } from '@/hooks/useReadOnly';
 
 /**
  * A line marked "à vérifier" after the update, in the drawer (ux-ui.md §10.3,
@@ -19,10 +20,12 @@ import { TrashLineDialog } from './TrashLineDialog';
 export function ReviewLineActions({ item, ctx }: { item: ProductItem; ctx: LineContext }) {
   const { t } = useTranslation();
   const confirmCount = useConfirmCount();
+  const readOnly = useReadOnly();
   const [dialog, setDialog] = useState<'correct' | 'trash' | null>(null);
   // A corrected number is settled (the API clears the mark): the drawer and the
   // review list are read again by the correction itself (#621).
   const close = () => setDialog(null);
+  if (readOnly) return null;
 
   return (
     <div className="flex flex-wrap gap-2 mt-1" data-testid="review-line-actions">

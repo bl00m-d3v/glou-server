@@ -39,7 +39,7 @@ const saved: PublicSystemConfig = {
   gotifyEnabled: false, gotifyUrl: 'https://1.2.3.4', gotifyTokenMasked: null,
   logRetentionDays: 90, sessionRetentionDays: 30, guestShareRetentionDays: 30,
   publicUrl: null, effectivePublicUrl: 'http://localhost:3000',
-  registrationOpen: false, enrichmentVivinoEnabled: false, enrichmentLinkEnabled: false,
+  registrationOpen: false, assistantEnabled: false, enrichmentVivinoEnabled: false, enrichmentLinkEnabled: false,
   aiMode: 'PRIVATE', aiProvider: 'OPENROUTER', aiModel: null, openrouterKeySet: false, mistralKeySet: false, aiSommelierFields: [],
   backupEnabled: true, backupRetentionDays: 7, backupHour: 3, timeZone: 'UTC',
   updatedAt: null, updatedBy: null,
@@ -232,7 +232,7 @@ describe('GET /user/notifications — categories and time zone (#772, #780)', ()
 
     const { data } = (await get()).body;
 
-    expect(data.categories).toEqual(['peak', 'temperature', 'security', 'backup', 'members']);
+    expect(data.categories).toEqual(['peak', 'drink_now', 'opened', 'digest', 'temperature', 'security', 'backup', 'members']);
     expect(data.automaticBackups).toBe(false);
   });
 
@@ -241,7 +241,7 @@ describe('GET /user/notifications — categories and time zone (#772, #780)', ()
 
     const { data } = (await get()).body;
 
-    expect(data.categories).toEqual(['peak', 'temperature', 'security']);
+    expect(data.categories).toEqual(['peak', 'drink_now', 'opened', 'digest', 'temperature', 'security']);
     expect(data).not.toHaveProperty('automaticBackups');
   });
 });

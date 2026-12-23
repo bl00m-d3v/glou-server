@@ -15,6 +15,7 @@ vi.mock('../../src/lib/prisma', () => ({
     user: { findUnique: vi.fn(), findUniqueOrThrow: vi.fn(), findFirst: vi.fn(), update: vi.fn(), count: vi.fn(), create: vi.fn() },
     session: { findUnique: vi.fn(), update: vi.fn(), findMany: vi.fn(), create: vi.fn(), updateMany: vi.fn() },
     auditLog: { create: vi.fn() },
+    assistantToken: { deleteMany: vi.fn(async () => ({ count: 0 })) },
     trustedDevice: { findUnique: vi.fn(), update: vi.fn(), updateMany: vi.fn() },
     $queryRaw: vi.fn(),
   },

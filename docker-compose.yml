@@ -49,6 +49,11 @@ services:
       # #575: the instance's time zone (IANA name). Members' quiet hours and the
       # scheduled jobs (alerts at 10:00, maintenance at 3:00) are read in it.
       TZ: ${TZ:-Europe/Paris}
+      # #998: sign-in with an OpenID Connect provider; off while the first three are empty.
+      OIDC_ISSUER_URL: ${OIDC_ISSUER_URL:-}
+      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-}
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:-}
+      OIDC_PROVIDER_NAME: ${OIDC_PROVIDER_NAME:-}
       # Only used by label scan; see the `scan` profile below.
       OLLAMA_URL: ${OLLAMA_URL:-http://ollama:11434}
       # #639: must match the model `ollama-pull` downloads, or scanning stays hidden.

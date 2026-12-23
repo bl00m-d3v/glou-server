@@ -25,8 +25,10 @@ import { PageSizeToggle } from '@/components/ui/PageSizeToggle';
 import { CreateAction } from '@/components/ui/PageHeader';
 import { PHONE_TARGET } from '@/components/ui/touchTarget';
 import { ErrorState } from '@/components/ui/ErrorState';
+import { useReadOnly } from '@/hooks/useReadOnly';
 
 export function TastingsDashboard() {
+  const readOnly = useReadOnly();
   const { t } = useTranslation();
   const [pageSize, setPageSize] = usePageSize('tastings');
   const [page, setPage] = useState(1);
@@ -144,7 +146,7 @@ export function TastingsDashboard() {
           {!!data?.total && (
             <PageSizeToggle value={pageSize} onChange={(s) => { setPageSize(s); setPage(1); }} />
           )}
-          {(!!data?.total || bulkMode) && (
+          {!readOnly && (!!data?.total || bulkMode) && (
             <InventoryBulkToggleButton bulkMode={bulkMode} onToggle={toggleBulkMode} t={t} />
           )}
           {(data?.notes.length ?? 0) > 0 && (
@@ -206,7 +208,7 @@ export function TastingsDashboard() {
           <Wine size={64} className="text-foreground-400 mb-4" />
           <p className="text-lg font-semibold text-foreground-500">{t('tastings.empty')}</p>
           <p className="text-sm text-foreground-500 mb-6">{t('tastings.emptyHint')}</p>
-          <Button
+          {!readOnly && <Button
             color="primary"
             variant="solid"
             startContent={<Plus size={16} />}
@@ -214,7 +216,7 @@ export function TastingsDashboard() {
             className={PHONE_TARGET}
           >
             {t('tastings.create')}
-          </Button>
+          </Button>}
         </div>
       ) : (
         <>

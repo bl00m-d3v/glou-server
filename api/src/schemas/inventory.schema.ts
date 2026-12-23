@@ -6,7 +6,7 @@ import { manufactureYearSchema, vintageSchema } from '../lib/years';
 import { ALERT_STATUSES, SPARKLING_TYPES, SUGAR_LEVELS, WINE_COLORS } from '../../../shared/inventory';
 import { MAX_BULK_ITEMS, MAX_COPIES, NAME_MAX_LENGTH } from '../../../shared/product';
 import { AROMATIC_PROFILE_MAX_LENGTH } from '../../../shared/enrichment';
-import { unitPrice } from './stock.schema';
+import { purchaseCurrencyField, unitPrice } from './stock.schema';
 import { slotCellSchema } from './cellar.schema';
 
 // ─── Common fields (all categories) ─────────────────────────────────────────
@@ -38,6 +38,8 @@ export const commonInventorySchema = z.object({
   // #471: the price and value of ONE bottle, in cents as the column stores
   // them (12.345 would be stored 12.35 and never find its line again).
   purchasePrice: unitPrice.optional(),
+  // #1004: the currency `purchasePrice` is typed in (euros when absent).
+  purchaseCurrency: purchaseCurrencyField,
   purchasePlace: z.string().max(200).optional(),
   estimatedValue: unitPrice.optional(),
   isOwned: legacyOwnedFlag,
@@ -239,6 +241,7 @@ export const inventoryPatchObject = z.object({
   photoUrl: z.string().max(500).optional().nullable(),
   notes: z.string().max(2000).optional().nullable(),
   purchasePrice: z.number().min(0).optional().nullable(),
+  purchaseCurrency: purchaseCurrencyField,
   purchasePlace: z.string().max(200).optional().nullable(),
   // #471 (D6): the purchase day of a line ("Modifier" in the drawer), a day
   // `YYYY-MM-DD` stored at midnight UTC — never read through a local time zone.

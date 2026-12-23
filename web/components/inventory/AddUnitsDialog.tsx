@@ -13,7 +13,8 @@ import { ParsedNumberInput } from '@/components/ui/ParsedInput';
 import { useAddUnits } from '@/hooks/useProducts';
 import { OfflineBlockedButton, useOfflineBlocked } from '@/components/offline/OfflineBlockedButton';
 import { useCellars } from '@/hooks/useCellars';
-import { currencySymbol } from '@/lib/format';
+import { CurrencySelect } from '@/components/ui/CurrencySelect';
+import type { PurchaseCurrency } from '@shared/currency';
 import { useInstanceToday } from '@/hooks/useInstanceToday';
 import { wineName } from '@/lib/products/stock';
 import type { UnitWrite } from '@/lib/products/client';
@@ -44,6 +45,7 @@ export interface AddUnitsStart {
   quantity?: number;
   cellarId?: string | null;
   purchasePrice?: number;
+  purchaseCurrency?: PurchaseCurrency;
   bottleSize?: string;
   purchasedAt?: string;
 }
@@ -74,7 +76,7 @@ export interface AddUnitsFormProps {
  * drawer, "Vous avez déjà ce vin" in the add form, the scan.
  */
 export function AddUnitsForm({ product, onDone, onCancel = onDone, onAdded, start: typed = {}, cancelLabel, remembersCellar = false }: AddUnitsFormProps) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { data: cellars } = useCellars();
   const addUnits = useAddUnits();
   const [start] = useState(() => latestLine(product.items));
@@ -88,6 +90,7 @@ export function AddUnitsForm({ product, onDone, onCancel = onDone, onAdded, star
   const cellarId = pickedCellarId !== undefined ? pickedCellarId
     : remembersCellar ? rememberedCellar(memoryKind, cellars) ?? null : null;
   const [price, setPrice] = useState<number | undefined>(typed.purchasePrice ?? start?.purchasePrice ?? undefined);
+  const [currency, setCurrency] = useState<PurchaseCurrency | undefined>(typed.purchaseCurrency);
   const [bottleSize, setBottleSize] = useState(typed.bottleSize || start?.bottleSize || '');
   // D6: a day, the YYYY-MM-DD text of the field — never a local Date. #834:
   // today where the instance is, as the API dates a purchase sent without one.
@@ -126,6 +129,7 @@ export function AddUnitsForm({ product, onDone, onCancel = onDone, onAdded, star
           ...what,
           cellarId,
           purchasePrice: price ?? null,
+          ...(currency && price != null ? { purchaseCurrency: currency } : {}),
           purchasedAt: purchasedAt || null,
         },
       },
@@ -189,7 +193,7 @@ export function AddUnitsForm({ product, onDone, onCancel = onDone, onAdded, star
             size="sm"
             value={price}
             onValueChange={(value) => { setPrice(value); priceTyped.current = true; }}
-            endContent={<span className="text-xs text-foreground-500">{currencySymbol(i18n.language)}</span>}
+            endContent={<CurrencySelect value={currency} onChange={setCurrency} />}
           />
           {!isCigar && (
           <BottleSizeSelect

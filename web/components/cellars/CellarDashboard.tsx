@@ -51,9 +51,11 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { DiscardChangesDialog } from '@/components/ui/DiscardChangesDialog';
 import { isFormDirty } from '@/lib/forms/dirtyState';
 import { SingleSelect } from '@/components/ui/SingleSelect';
+import { RackShapeFields, EMPTY_RACK, labelList, type RackShape } from './RackShapeFields';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { ImportFileDialog } from '@/components/import/ImportFileDialog';
 import { EmptyStateImportActions } from '@/components/import/ImportFileEntries';
+import { useReadOnly } from '@/hooks/useReadOnly';
 
 interface GridFormData {
   columns: string;
@@ -73,6 +75,9 @@ interface FormData {
   type: CellarType;
   grid: GridFormData;
   humidor: HumidorFormData;
+  rack: RackShape;
+  /** #1008: '' = inside nothing. */
+  parentId: string;
 }
 
 const EMPTY_CELLAR_FORM: FormData = {
@@ -81,6 +86,8 @@ const EMPTY_CELLAR_FORM: FormData = {
   type: 'VINTAGE',
   grid: { columns: '', rows: '', hotZoneRows: '', coldZoneRows: '' },
   humidor: { targetHumidityMin: '', targetHumidityMax: '' },
+  rack: EMPTY_RACK,
+  parentId: '',
 };
 
 function parseOptionalInt(value: string): number | null {
@@ -93,6 +100,7 @@ type CellarTypeFilter = 'all' | CellarType;
 
 
 export const CellarDashboard: React.FC = () => {
+  const readOnly = useReadOnly();
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -216,6 +224,13 @@ export const CellarDashboard: React.FC = () => {
           targetHumidityMin: cellar.targetHumidityMin?.toString() ?? '',
           targetHumidityMax: cellar.targetHumidityMax?.toString() ?? '',
         },
+        rack: {
+          columnLabels: (cellar.columnLabels ?? []).join(', '),
+          rowLabels: (cellar.rowLabels ?? []).join(', '),
+          disabledSlots: cellar.disabledSlots ?? [],
+          depth: cellar.depth ?? 1,
+        },
+        parentId: cellar.parentId ?? '',
       };
       setFormData(nextForm);
       setFormBaseline(nextForm);
@@ -258,6 +273,11 @@ export const CellarDashboard: React.FC = () => {
       rows: showGridConfig ? parseOptionalInt(formData.grid.rows) : null,
       hotZoneRows: showGridConfig ? parseOptionalInt(formData.grid.hotZoneRows) : null,
       coldZoneRows: showGridConfig ? parseOptionalInt(formData.grid.coldZoneRows) : null,
+      columnLabels: showGridConfig ? labelList(formData.rack.columnLabels) : [],
+      rowLabels: showGridConfig ? labelList(formData.rack.rowLabels) : [],
+      disabledSlots: showGridConfig ? formData.rack.disabledSlots : [],
+      depth: showGridConfig ? formData.rack.depth : 1,
+      parentId: formData.parentId || null,
       // Task 4 (data-model audit) — humidor monitoring target range, expert mode only.
       targetHumidityMin: isHumidorType ? parseOptionalFloat(formData.humidor.targetHumidityMin) : null,
       targetHumidityMax: isHumidorType ? parseOptionalFloat(formData.humidor.targetHumidityMax) : null,
@@ -317,7 +337,7 @@ export const CellarDashboard: React.FC = () => {
         actions={
           <>
             <ViewToggle value={viewMode} onChange={setViewMode} />
-            <Button
+            {!readOnly && <Button
               as={Link}
               href="/inventory-count"
               variant="bordered"
@@ -326,7 +346,7 @@ export const CellarDashboard: React.FC = () => {
               className="hidden sm:flex"
             >
               {t('inventoryCount.accessButton')}
-            </Button>
+            </Button>}
           </>
         }
         create={cellars?.length ? { label: t('cellars.addCellar'), onPress: () => handleOpenForm() } : undefined}
@@ -431,7 +451,10 @@ export const CellarDashboard: React.FC = () => {
                   )}
                 </div>
 
-                <span className="text-sm text-foreground-500">{t(`cellars.types.${cellar.type}`)}</span>
+                <span className="text-sm text-foreground-500">
+                  {t(`cellars.types.${cellar.type}`)}
+                  {cellar.parentId && ` · ${t('cellars.rack.in', { name: cellars?.find((c) => c.id === cellar.parentId)?.name ?? '' })}`}
+                </span>
 
                 {cellar.description && (
                   <p className="text-sm">{cellar.description}</p>
@@ -456,7 +479,7 @@ export const CellarDashboard: React.FC = () => {
                 )}
 
                 {/* Actions */}
-                <div className="relative z-10 flex gap-1 mt-2 pt-2 border-t border-default-100">
+                {!readOnly && <div className="relative z-10 flex gap-1 mt-2 pt-2 border-t border-default-100">
                   <Tooltip {...ACCESSIBLE_POPOVER} delay={500} content={t('actions.edit')}>
                     <Button
                       isIconOnly
@@ -482,7 +505,7 @@ export const CellarDashboard: React.FC = () => {
                       <Trash2 size={14} />
                     </Button>
                   </Tooltip>
-                </div>
+                </div>}
               </CardBody>
             </Card>
           ))}
@@ -557,7 +580,7 @@ export const CellarDashboard: React.FC = () => {
                   className="text-right"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <div className="flex gap-1 justify-end">
+                  {!readOnly && <div className="flex gap-1 justify-end">
                     <Tooltip {...ACCESSIBLE_POPOVER} delay={500} content={t('actions.edit')}>
                       <Button
                         isIconOnly
@@ -583,7 +606,7 @@ export const CellarDashboard: React.FC = () => {
                         <Trash2 size={14} />
                       </Button>
                     </Tooltip>
-                  </div>
+                  </div>}
                 </TableCell>
               </TableRow>
             ))}
@@ -634,6 +657,21 @@ export const CellarDashboard: React.FC = () => {
                 value={formData.description}
                 onValueChange={(v) => setFormData({ ...formData, description: v })}
               />
+
+              {(cellars?.length ?? 0) > (editingCellar ? 1 : 0) && (
+                <SingleSelect
+                  label={t('cellars.rack.inside')}
+                  selectedKeys={[formData.parentId || 'none']}
+                  onSelectionChange={(keys) => {
+                    const [key] = Array.from(keys);
+                    if (key != null) setFormData({ ...formData, parentId: key === 'none' ? '' : String(key) });
+                  }}
+                >
+                  {[{ id: 'none', name: t('cellars.rack.insideNothing') }, ...(cellars ?? []).filter((c) => c.id !== editingCellar?.id)].map((c) => (
+                    <SelectItem key={c.id}>{c.name}</SelectItem>
+                  ))}
+                </SingleSelect>
+              )}
 
               {/* Humidor target hygrometry (Task 4, expert mode only) */}
               {isExpert && isHumidorType && (
@@ -728,6 +766,12 @@ export const CellarDashboard: React.FC = () => {
                       description={t('cellars.grid.coldZoneRowsHint')}
                     />
                   </div>
+                  <RackShapeFields
+                    value={formData.rack}
+                    columns={parseOptionalInt(formData.grid.columns)}
+                    rows={totalRows}
+                    onChange={(rack) => setFormData({ ...formData, rack })}
+                  />
                   {zonesExceedRows && (
                     <div role="alert" className="rounded-lg bg-danger-50 border border-danger-200 px-3 py-2 text-danger-700 text-sm">
                       {t('cellars.grid.zonesExceedError')}

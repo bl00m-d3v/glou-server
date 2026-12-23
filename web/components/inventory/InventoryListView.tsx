@@ -1,11 +1,19 @@
 'use client';
 import React, { useMemo } from 'react';
-import { Table, TableHeader, TableColumn, TableBody } from '@heroui/react';
+import { Table, TableHeader, TableColumn, TableBody, Button, Dropdown, DropdownTrigger, DropdownMenu, DropdownItem } from '@heroui/react';
+import { Columns3 } from 'lucide-react';
+import { ACCESSIBLE_POPOVER } from '@/components/ui/accessiblePopover';
+import { PHONE_TARGET } from '@/components/ui/touchTarget';
+import { usePersistedState } from '@/hooks/usePersistedState';
 import type { Product } from '@/lib/products/types';
 import { InventoryListRow, REGION_CELL, CELLAR_CELL } from './InventoryListRow';
 import type { InventoryGridViewProps } from './InventoryGridView';
 import { PaginationBar } from '@/components/ui/PaginationBar';
 import { mergePageSelection } from '@/lib/inventory/pageSelection';
+
+/** #1010: the columns that can be switched off; the wine, its stock and the actions stay. */
+const OPTIONAL_COLUMNS = ['producer', 'vintage', 'region', 'cellar', 'peak', 'status'] as const;
+const parseHidden = (raw: string): string => raw;
 
 interface ColDef {
   key: string;
@@ -43,7 +51,9 @@ export function InventoryListView({
   // Recette n°5 ter of #847: a cigar has neither vintage nor drinking window,
   // so a page of cigars only leaves those two always-empty columns out.
   const cigarsOnly = items.length > 0 && items.every((item) => item.category === 'cigar');
-  const tableColumns = useMemo<ColDef[]>(() => [
+  const [storedHidden, setStoredHidden] = usePersistedState<string>('list-hidden-columns', '', { parse: parseHidden });
+  const hidden = useMemo(() => new Set(storedHidden.split(',').filter(Boolean)), [storedHidden]);
+  const allColumns = useMemo<ColDef[]>(() => [
     { key: 'icon', label: t('inventory.fields.category'), width: 40, srOnly: true },
     { key: 'name', label: t('inventory.fields.name') },
     { key: 'producer', label: t('inventory.fields.producer'), className: 'hidden sm:table-cell' },
@@ -55,6 +65,8 @@ export function InventoryListView({
     { key: 'status', label: t('view.columns.status'), className: 'hidden sm:table-cell' },
     { key: 'actions', label: t('admin.maturityRefs.columns.actions'), className: 'text-right' },
   ], [t, cigarsOnly]);
+  const tableColumns = useMemo(() => allColumns.filter((column) => !hidden.has(column.key)), [allColumns, hidden]);
+  const choices = allColumns.filter((column) => (OPTIONAL_COLUMNS as readonly string[]).includes(column.key));
 
   return (
     <>
@@ -64,7 +76,34 @@ export function InventoryListView({
           bottle, its columns or the selection mode change. No row action while
           selecting: with one, a click opens the row instead of ticking it as
           long as nothing is selected. */}
+      <div className="flex justify-end mb-2">
+        <Dropdown {...ACCESSIBLE_POPOVER} placement="bottom-end">
+          <DropdownTrigger>
+            <Button size="sm" variant="light" className={PHONE_TARGET} startContent={<Columns3 size={14} />}>
+              {t('view.columns.choose')}
+            </Button>
+          </DropdownTrigger>
+          <DropdownMenu
+            aria-label={t('view.columns.choose')}
+            selectionMode="multiple"
+            closeOnSelect={false}
+            selectedKeys={new Set(choices.filter((column) => !hidden.has(column.key)).map((column) => column.key))}
+            onSelectionChange={(keys) => {
+              // A column not offered here (a page of cigars) keeps its setting.
+              const offered = new Set(choices.map((column) => column.key));
+              const next = OPTIONAL_COLUMNS.filter((key) => (offered.has(key) ? keys !== 'all' && !keys.has(key) : hidden.has(key)));
+              setStoredHidden(next.join(','));
+            }}
+          >
+            {choices.map((column) => (
+              <DropdownItem key={column.key}>{column.label}</DropdownItem>
+            ))}
+          </DropdownMenu>
+        </Dropdown>
+      </div>
+      {/* Remounted when the columns change: the table keeps its rows' cells otherwise. */}
       <Table
+        key={tableColumns.map((column) => column.key).join()}
         isCompact
         isStriped={false}
         shadow="none"
@@ -108,6 +147,7 @@ export function InventoryListView({
               t,
               hasPendingSync: pendingSyncIds.has(item.id),
               cigarsOnly,
+              hiddenColumns: hidden,
             }),
             { key: item.id }
           ))}

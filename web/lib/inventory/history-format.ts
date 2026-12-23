@@ -49,13 +49,15 @@ function formatListEntry(entry: unknown): string {
   return String(entry);
 }
 
-const isCell = (value: unknown): value is { column: number; row: number } =>
+const isCell = (value: unknown): value is { column: number; row: number; depth?: number } =>
   typeof value === 'object' && value !== null
   && typeof (value as { column?: unknown }).column === 'number' && typeof (value as { row?: unknown }).row === 'number';
 
 /** FEAT-93: a cell of the plan as the history records it — "C2·R3", or "aucune". */
 const cellText = (value: unknown, t: Translate) =>
-  (isCell(value) ? t('cellars.grid.cellShort', { col: value.column, row: value.row }) : t('history.slotNone'));
+  (isCell(value)
+    ? `${t('cellars.grid.cellShort', { col: value.column, row: value.row })}${(value.depth ?? 1) > 1 ? ` ${t('cellars.grid.behind')}` : ''}`
+    : t('history.slotNone'));
 
 /**
  * FEAT-93: a cell placed, freed or moved — "Case C2·R2 occupée", "Case

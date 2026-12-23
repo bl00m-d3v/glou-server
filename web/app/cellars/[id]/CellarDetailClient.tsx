@@ -2,14 +2,16 @@
 
 import { cellarContentsLabel } from '@/lib/cellars/contents';
 import React, { useRef, useState } from 'react';
+import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { Button, Chip, CircularProgress, Tooltip, ButtonGroup, Table, TableHeader, TableColumn, TableBody, TableRow, TableCell, Card, CardBody } from '@heroui/react';
 import { ACCESSIBLE_POPOVER } from '@/components/ui/accessiblePopover';
-import { LayoutGrid, List, Map, Plus, Warehouse } from 'lucide-react';
+import { LayoutGrid, List, Map, Plus, QrCode, Warehouse } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { formatCurrency } from '@/lib/format';
 import { MainLayout } from '@/components/ui/MainLayout';
 import { PageHeader } from '@/components/ui/PageHeader';
+import { PHONE_TARGET } from '@/components/ui/touchTarget';
 import { useCellar, useCellarGrid } from '@/hooks/useCellars';
 import { useCreateFromForm } from '@/hooks/useCreateFromForm';
 import { InventoryForm, type InventoryEntry } from '@/components/inventory/InventoryForm';
@@ -27,6 +29,7 @@ import { useCellarProducts, useProducts, useProductsTruncated } from '@/hooks/us
 import { segmentClass } from '@/components/ui/segmentClass';
 import { useExpertMode } from '@/hooks/useExpertMode';
 import { loadErrorMessage } from '@/lib/auth/error-message';
+import { useReadOnly } from '@/hooks/useReadOnly';
 
 type DetailView = 'grid' | 'list' | 'map';
 
@@ -86,6 +89,7 @@ function WineCard({ product, cellarId, onPress }: { product: Product; cellarId: 
 }
 
 export function CellarDetailClient() {
+  const readOnly = useReadOnly();
   const { t, i18n } = useTranslation();
   const params = useParams();
   const cellarId = params.id as string;
@@ -187,6 +191,17 @@ export function CellarDetailClient() {
             <div className="flex flex-wrap items-center gap-2 mt-1">
               <Chip size="sm" variant="bordered" radius="sm">{t(`cellars.types.${cellar.type}`)}</Chip>
               {cellar.description && <p>{cellar.description}</p>}
+              {(cellar.children?.length ?? 0) > 0 && (
+                <p data-testid="cellar-children">
+                  {t('cellars.rack.contains')}{' '}
+                  {cellar.children!.map((child, index) => (
+                    <React.Fragment key={child.id}>
+                      {index > 0 && ', '}
+                      <Link href={`/cellars/${child.id}`} className="text-primary underline underline-offset-2">{child.name}</Link>
+                    </React.Fragment>
+                  ))}
+                </p>
+              )}
             </div>
           }
         />
@@ -239,9 +254,19 @@ export function CellarDetailClient() {
               </Tooltip>
             )}
           </ButtonGroup>
-          <Button size="sm" color="primary" variant="flat" startContent={<Plus size={16} />} onPress={() => setAdding(true)}>
-            {t('cellars.addHere', cigarCtx)}
-          </Button>
+          <div className="flex gap-2">
+            {/* #1029: cigars have no bottle record, so no label. */}
+            {cellarProducts.some((product) => product.category !== 'cigar') && (
+              <Button as={Link} href={`/bottle-labels?cellar=${cellarId}`} size="sm" variant="light" className={PHONE_TARGET} startContent={<QrCode size={16} />}>
+                {t('bottleLabels.cellarAction')}
+              </Button>
+            )}
+            {!readOnly && (
+              <Button size="sm" color="primary" variant="flat" startContent={<Plus size={16} />} onPress={() => setAdding(true)}>
+                {t('cellars.addHere', cigarCtx)}
+              </Button>
+            )}
+          </div>
         </div>
 
         {/* Grid cards */}

@@ -43,6 +43,8 @@ function createPrismaClient() {
     result: {
       inventoryItem: {
         purchasePrice: { needs: { purchasePrice: true }, compute: (item) => toNum(item.purchasePrice) },
+        paidPrice: { needs: { paidPrice: true }, compute: (item) => toNum(item.paidPrice) },
+        observedPrice: { needs: { observedPrice: true }, compute: (item) => toNum(item.observedPrice) },
         estimatedValue: { needs: { estimatedValue: true }, compute: (item) => toNum(item.estimatedValue) },
       },
       wishlistItem: {

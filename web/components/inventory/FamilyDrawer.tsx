@@ -56,6 +56,7 @@ import { CategoryIcon } from '@/components/ui/CategoryIcon';
 import { computedMaturityStep, TASTING_MATURITY_STEP } from '@shared/maturity';
 import { MaturityStepChip } from './MaturityStep';
 import { useExpertMode } from '@/hooks/useExpertMode';
+import { useReadOnly } from '@/hooks/useReadOnly';
 
 
 function InfoCard({ icon, label, value, valueClassName }: {
@@ -169,6 +170,7 @@ function enrichmentCurrent(p: ProductDetailView, expert: boolean): ReviewCurrent
 }
 
 export function FamilyDrawer({ productId, onClose, onEdit, lineActions, primaryAction, viewedCellarIds, slotContext }: FamilyDrawerProps) {
+  const readOnly = useReadOnly();
   const { t, i18n } = useTranslation();
   const isExpert = useExpertMode();
   const lang = i18n.language;
@@ -360,6 +362,7 @@ export function FamilyDrawer({ productId, onClose, onEdit, lineActions, primaryA
         {/* 2-3. Bottles in the cellar, then those already drunk or gone */}
         <FamilyStockLines
           lines={lines}
+          category={product?.category}
           ctx={ctx}
           onLevelCommit={handleLevel}
           lineActions={(item) => (lineActions
@@ -457,7 +460,7 @@ export function FamilyDrawer({ productId, onClose, onEdit, lineActions, primaryA
           )}
 
           {/* #506: the pause can be undone here, as the bell hides paused alerts. */}
-          {drinkingWindow && unitInStock && (
+          {!readOnly && drinkingWindow && unitInStock && (
             <div className="flex items-center justify-between gap-2 mt-3">
               <span className="text-xs text-foreground-500">{p.alertsPaused ? t('alerts.paused') : t('alerts.title')}</span>
               <Button
@@ -489,7 +492,7 @@ export function FamilyDrawer({ productId, onClose, onEdit, lineActions, primaryA
           {/* FEAT-121: « Sur Vivino » and « Goût selon Vivino », read only, then the buttons that complete the sheet (members only). */}
           <div className={`flex flex-col gap-3 ${hasDescription ? 'mt-3' : ''}`}>
             <SourceReadingsBlocks readings={p} />
-            {onEdit && (
+            {!readOnly && onEdit && (
               <EnrichmentSection
                 mode="drawer"
                 category={p.category}
@@ -504,10 +507,12 @@ export function FamilyDrawer({ productId, onClose, onEdit, lineActions, primaryA
             )}
           </div>
 
-          <div className={hasDescription ? 'mt-3' : undefined}>
-            <SectionTitle icon={<BookMarked size={13} className="text-foreground-500" />}>{t('collections.title')}</SectionTitle>
-            <CollectionPickerInline productId={p.id} currentCollections={p.collections} />
-          </div>
+          {!readOnly && (
+            <div className={hasDescription ? 'mt-3' : undefined}>
+              <SectionTitle icon={<BookMarked size={13} className="text-foreground-500" />}>{t('collections.title')}</SectionTitle>
+              <CollectionPickerInline productId={p.id} currentCollections={p.collections} />
+            </div>
+          )}
         </section>
 
         {/* 5. Every tasting of the wine, with the bottle when known */}
@@ -629,7 +634,7 @@ export function FamilyDrawer({ productId, onClose, onEdit, lineActions, primaryA
                     <LayoutGrid size={14} aria-hidden />
                     {cell.label}
                   </span>
-                  <OfflineBlockedButton
+                  {!readOnly && <OfflineBlockedButton
                     blocked={offline}
                     size="sm"
                     variant="flat"
@@ -639,7 +644,7 @@ export function FamilyDrawer({ productId, onClose, onEdit, lineActions, primaryA
                     className={PHONE_TARGET}
                   >
                     {t('cellars.grid.removeFromSlot')}
-                  </OfflineBlockedButton>
+                  </OfflineBlockedButton>}
                 </div>
               )}
             </div>
@@ -668,8 +673,8 @@ export function FamilyDrawer({ productId, onClose, onEdit, lineActions, primaryA
                   cell={cell && slotLine ? { line: slotLine, slotId: cell.slotId } : null}
                   onDone={setLastMove}
                 />
-                {primaryAction?.(product)}
-                <Button
+                {!readOnly && primaryAction?.(product)}
+                {!readOnly && <Button
                   variant="bordered"
                   color="secondary"
                   startContent={<Wine size={15} />}
@@ -683,9 +688,9 @@ export function FamilyDrawer({ productId, onClose, onEdit, lineActions, primaryA
                   className={PHONE_TARGET}
                 >
                   {t('tastings.logTasting')}
-                </Button>
+                </Button>}
                 <div className="flex-1" />
-                {onEdit && (
+                {!readOnly && onEdit && (
                   <Button color="primary" variant="bordered" startContent={<Pencil size={15} />} onPress={() => onEdit(product)} size="sm" className={PHONE_TARGET}>
                     {t('actions.edit')}
                   </Button>

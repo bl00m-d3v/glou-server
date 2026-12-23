@@ -45,6 +45,10 @@ export function toProductItem(item: GuestItem): ProductItem {
     location: item.location ?? null,
     purchasePrice: item.purchasePrice ?? null,
     estimatedValue: item.estimatedValue ?? null,
+    paidPrice: null,
+    paidCurrency: null,
+    observedPrice: null,
+    preservation: null,
     purchasePlace: null,
     // A `YYYY-MM-DD` day (D6), never a local Date.
     purchasedAt: item.purchasedAt ? item.purchasedAt.slice(0, 10) : null,

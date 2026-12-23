@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { configClient, type NotificationPrefs, type NotificationPrefsPatch } from '@/lib/config/client';
 import {
-  DAILY_ALERTS_HOUR, isMandatoryNotificationCategory, isNotificationCategoryEnabled,
+  DAILY_ALERTS_HOUR, OPT_IN_NOTIFICATION_CATEGORIES, isMandatoryNotificationCategory, isNotificationCategoryEnabled,
   type ChannelOffReason, type NotificationCategory,
 } from '@shared/notifications';
 import { AUTH_RATE_LIMIT_WINDOW_MINUTES, TOO_MANY_REQUESTS_ERROR } from '@shared/auth';
@@ -18,6 +18,7 @@ import { isNetworkFailure } from '@/lib/auth/error-message';
 import { notifyError, notifySuccess } from '@/lib/toast';
 import { qk } from '@/lib/queryKeys';
 import { PHONE_TARGET } from '@/components/ui/touchTarget';
+import { PushDevice } from './PushDevice';
 
 const HOURS = Array.from({ length: 24 }, (_, i) => i);
 
@@ -37,7 +38,9 @@ const TEST_ERRORS = new Set(['DELIVERY_FAILED', 'GOTIFY_NOT_CONFIGURED', 'INVALI
 function toggledCategories(stored: string[], offered: NotificationCategory[], cat: NotificationCategory): string[] {
   const enabled = offered.filter((c) => isNotificationCategoryEnabled(stored, c));
   const next = enabled.includes(cat) ? enabled.filter((c) => c !== cat) : [...enabled, cat];
-  return next.length === offered.length ? [] : next;
+  const isDefault = offered.every((c) => next.includes(c) === !OPT_IN_NOTIFICATION_CATEGORIES.includes(c));
+  // An empty choice must not read as "the default": the mandatory ones stay listed.
+  return isDefault ? [] : next;
 }
 
 /**
@@ -210,6 +213,8 @@ export function NotificationPreferences() {
           </div>
         </div>
       </div>
+
+      <PushDevice available={policy.pushEnabled ?? false} />
 
       {/* Categories */}
       <div className="flex flex-col gap-3 mb-5 pt-4 border-t border-divider">

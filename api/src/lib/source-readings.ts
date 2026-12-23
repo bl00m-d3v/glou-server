@@ -45,6 +45,7 @@ export function readingsOf(row: Pick<Product, SourceReadingColumn>): ProductSour
     seenPrice: toNumber(row.seenPrice),
     seenPriceCurrency: row.seenPriceCurrency ?? null,
     seenPriceReadAt: row.seenPriceReadAt ?? null,
+    seenPriceEur: toNumber(row.seenPriceEur),
     vivinoTaste: taste,
     vivinoTasteReadAt: taste ? row.vivinoTasteReadAt ?? null : null,
   };

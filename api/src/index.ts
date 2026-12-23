@@ -5,7 +5,9 @@ import { inventoryService } from './services/inventory.service';
 import { scanService } from './services/scan.service';
 import { MaintenanceService } from './services/maintenance.service';
 import { recomputeAlertStatuses } from './services/alert.service';
+import { remindersService } from './services/reminders.service';
 import { checkHumidorDrift } from './services/humidor.service';
+import { fxService } from './services/fx.service';
 import { backupService, BACKUPS_DIR } from './services/backup.service';
 import { BACKUPS_DIR_FIX_HINT } from './lib/pg-dump';
 import { findSecretProblems, describeSecretProblem } from './lib/startup-secrets';
@@ -142,7 +144,13 @@ async function bootstrap(): Promise<void> {
   // #575: the jobs that notify members run in the daytime — at 3 AM, any
   // night-time quiet hours dropped their alerts for good.
   cron.schedule(DAILY_ALERTS_CRON, () => {
-    void runAlertStatusRecompute('cron');
+    // #1006: the drinking window opening first, then the other notices.
+    void runAlertStatusRecompute('cron').then(async () => {
+      await remindersService.drinkNow();
+      await remindersService.openBottles();
+      // Mondays, instance time: the week that ended.
+      if (new Date().getDay() === 1) await remindersService.weeklyDigest();
+    }).catch((err) => console.error('[cron] Reminders failed:', err));
 
     // #99: a humidor reading only ever gets recorded by a human typing
     // a value in, so a drift that happens while nobody opens the app (e.g. a
@@ -156,6 +164,12 @@ async function bootstrap(): Promise<void> {
       })
       .catch((err) => console.error('[cron] Humidor drift check failed:', err));
   });
+
+  // #1004: prices seen in another currency get their euro value (retried daily).
+  const convertSeenPrices = () => void fxService.convertSeenPrices()
+    .catch((err) => console.error('[fx] Price conversion failed:', err));
+  convertSeenPrices();
+  cron.schedule(DAILY_ALERTS_CRON, convertSeenPrices);
 
   // #537: say it loudly at startup rather than at the first nightly run.
   if (!backupService.isBackupsDirWritable()) {

@@ -8,6 +8,7 @@ import { useOfflineBlocked } from '@/components/offline/OfflineBlockedButton';
 import { PHONE_TARGET } from '@/components/ui/touchTarget';
 import { formatCurrency, formatDate } from '@/lib/format';
 import { BOTTLE_LEFT_REASONS, BOTTLE_RECORD_LIMITS, type BottleRecordView } from '@shared/bottle-record';
+import { useReadOnly } from '@/hooks/useReadOnly';
 
 interface Draft { id?: string; acquiredAt: string; source: string; price: string; note: string }
 
@@ -25,12 +26,13 @@ const draftOf = (record: BottleRecordView): Draft => ({
  * the reference: when fewer are left than have a record, the member says which.
  */
 export function BottleRecords({ productId }: { productId: string }) {
+  const readOnly = useReadOnly();
   const { t, i18n } = useTranslation();
   const offline = useOfflineBlocked();
   const { list, save } = useBottleRecords(productId);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [showGone, setShowGone] = useState(false);
-  if (!list) return null;
+  if (!list || (readOnly && list.records.length === 0)) return null;
 
   const present = list.records.filter((record) => record.leftAt === null);
   const gone = list.records.filter((record) => record.leftAt !== null);
@@ -71,7 +73,7 @@ export function BottleRecords({ productId }: { productId: string }) {
         )}
         {record.note && <p className="text-xs text-foreground-500 break-words">{record.note}</p>}
       </div>
-      <div className="flex flex-wrap gap-1">
+      {!readOnly && <div className="flex flex-wrap gap-1">
         {record.leftAt === null ? (
           <Dropdown>
             <DropdownTrigger>
@@ -91,7 +93,7 @@ export function BottleRecords({ productId }: { productId: string }) {
         )}
         <Button size="sm" variant="light" className={PHONE_TARGET} isDisabled={offline} onPress={() => setDraft(draftOf(record))}>{t('bottleRecords.edit')}</Button>
         <Button size="sm" variant="light" color="danger" className={PHONE_TARGET} isDisabled={offline} onPress={() => save.mutate({ recordId: record.id })}>{t('bottleRecords.delete')}</Button>
-      </div>
+      </div>}
     </li>
   );
 
@@ -131,7 +133,7 @@ export function BottleRecords({ productId }: { productId: string }) {
         </div>
       ) : (
         <div className="flex flex-wrap items-center gap-2">
-          <Button size="sm" variant="light" className={PHONE_TARGET} isDisabled={offline || full} onPress={() => setDraft(EMPTY)}>{t('bottleRecords.add')}</Button>
+          {!readOnly && <Button size="sm" variant="light" className={PHONE_TARGET} isDisabled={offline || full} onPress={() => setDraft(EMPTY)}>{t('bottleRecords.add')}</Button>}
           {full && list.inStock > 0 && <span className="text-xs text-foreground-500">{t('bottleRecords.full')}</span>}
           {present.length > 0 && (
             <Button as={Link} href={`/bottle-labels?product=${productId}`} size="sm" variant="light" className={PHONE_TARGET}>

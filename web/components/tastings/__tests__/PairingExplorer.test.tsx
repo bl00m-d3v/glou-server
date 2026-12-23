@@ -30,6 +30,7 @@ const inventory = [
 // The real bundles: the engine scores the labels the member reads (#653).
 let i18n: I18n;
 let lang = 'fr';
+vi.mock('@/hooks/useReadOnly', () => ({ useReadOnly: () => false }));
 vi.mock('@/hooks/useAi', () => ({
   useAiStatus: () => ({ data: undefined }),
   useAskSommelier: () => ({ mutate: vi.fn(), isPending: false }),

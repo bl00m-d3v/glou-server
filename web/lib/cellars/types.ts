@@ -20,6 +20,13 @@ export interface Cellar {
   rows?: number | null;
   hotZoneRows?: number | null;
   coldZoneRows?: number | null;
+  // #1008: the shape of the rack, and the storage it is inside.
+  columnLabels?: string[];
+  rowLabels?: string[];
+  disabledSlots?: string[];
+  depth?: number;
+  parentId?: string | null;
+  children?: Array<{ id: string; name: string }>;
   // Humidor monitoring (data-model audit, Task 4, expert mode only)
   targetHumidityMin?: number | null;
   targetHumidityMax?: number | null;
@@ -50,6 +57,11 @@ export interface CreateCellarInput {
   rows?: number | null;
   hotZoneRows?: number | null;
   coldZoneRows?: number | null;
+  columnLabels?: string[];
+  rowLabels?: string[];
+  disabledSlots?: string[];
+  depth?: number;
+  parentId?: string | null;
   targetHumidityMin?: number | null;
   targetHumidityMax?: number | null;
 }

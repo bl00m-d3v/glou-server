@@ -12,6 +12,7 @@ import { InventoryDashboard } from './InventoryDashboard';
 import { InventoryTrash } from './InventoryTrash';
 import { ImportFileDialog } from '@/components/import/ImportFileDialog';
 import { ImportFileHeaderButton, PageMoreActionsMenu } from '@/components/import/ImportFileEntries';
+import { useReadOnly } from '@/hooks/useReadOnly';
 
 type TabKey = 'items' | 'trash';
 
@@ -31,6 +32,7 @@ export function InventoryPage({ lockedCategories }: { lockedCategories: string[]
 }
 
 function InventoryPageContent({ lockedCategories }: { lockedCategories: string[] }) {
+  const readOnly = useReadOnly();
   const { t } = useTranslation();
   const [tab, setTab] = useState<TabKey>('items');
   const isCigarPage = lockedCategories.includes('cigar');
@@ -60,7 +62,7 @@ function InventoryPageContent({ lockedCategories }: { lockedCategories: string[]
           icon={isCigarPage ? Leaf : Wine}
           title={isCigarPage ? t('nav.cigars') : bottlesTitle}
           className="mb-0"
-          actions={pageEmpty !== true ? (
+          actions={pageEmpty !== true && !readOnly ? (
             <>
               <Button
                 as={Link}

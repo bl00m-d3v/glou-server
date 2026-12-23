@@ -1,7 +1,7 @@
 'use client';
 import React from 'react';
 import { Button, Dropdown, DropdownItem, DropdownMenu, DropdownTrigger } from '@heroui/react';
-import { ArrowRightLeft, GlassWater, List, Pencil, Trash2, X } from 'lucide-react';
+import { ArrowRightLeft, GlassWater, List, Pencil, QrCode, Trash2, X } from 'lucide-react';
 import { InventoryItem } from '@/lib/inventory/types';
 import type { BulkWinesActionName } from './BulkWinesDialog';
 import dynamic from 'next/dynamic';
@@ -70,9 +70,15 @@ export interface InventoryBulkBarProps {
   /** FEAT-117: the bulk edit's progress, when sent in batches. */
   editProgress?: BatchProgressState | null;
   onResumeEdit?: () => void;
+  /** #1029: the labels of the bottles of the wines selected (never cigars). */
+  onPrintLabels?: () => void;
 }
 
-const WINES_ACTIONS: ReadonlyArray<{ key: BulkWinesActionName | 'edit'; icon: React.ReactElement }> = [
+interface Action { key: BulkWinesActionName | 'edit' | 'labels'; icon: React.ReactElement }
+
+const LABELS_ACTION: Action = { key: 'labels', icon: <QrCode size={15} /> };
+
+const WINES_ACTIONS: ReadonlyArray<Action> = [
   { key: 'move', icon: <ArrowRightLeft size={15} /> },
   { key: 'drink', icon: <GlassWater size={15} /> },
   { key: 'trash', icon: <Trash2 size={15} /> },
@@ -108,10 +114,12 @@ export function InventoryBulkBar({
   onExit,
   editProgress = null,
   onResumeEdit = () => {},
+  onPrintLabels,
 }: InventoryBulkBarProps) {
   const context = cigars ? 'cigar' : undefined;
   // FEAT-108 (§10.8): the bulk actions are written at once, never queued: offline they are listed but disabled, with the reason.
   const offline = useOfflineBlocked();
+  const actions = onPrintLabels ? [...WINES_ACTIONS.slice(0, 2), LABELS_ACTION, ...WINES_ACTIONS.slice(2)] : WINES_ACTIONS;
   return (
     <>
       {/* Bulk floating bar: for as long as the selection mode is on (FEAT-117: 0 selected included). */}
@@ -137,10 +145,14 @@ export function InventoryBulkBar({
               </DropdownTrigger>
               <DropdownMenu
                 aria-label={t('bulk.title')}
-                disabledKeys={offline ? WINES_ACTIONS.map(({ key }) => key) : []}
-                onAction={(key) => (key === 'edit' ? onOpenDialog() : onWinesAction(key as BulkWinesActionName))}
+                disabledKeys={offline ? actions.map(({ key }) => key) : []}
+                onAction={(key) => {
+                  if (key === 'edit') onOpenDialog();
+                  else if (key === 'labels') onPrintLabels?.();
+                  else onWinesAction(key as BulkWinesActionName);
+                }}
               >
-                {WINES_ACTIONS.map(({ key, icon }) => (
+                {actions.map(({ key, icon }) => (
                   <DropdownItem
                     key={key}
                     startContent={icon}
@@ -148,7 +160,7 @@ export function InventoryBulkBar({
                     className={key === 'trash' ? 'text-danger' : undefined}
                     description={offline ? t('offline.blocked') : undefined}
                   >
-                    {t(`bulkWines.${key}.action`, { context })}
+                    {key === 'labels' ? t('bottleLabels.bulkAction') : t(`bulkWines.${key}.action`, { context })}
                   </DropdownItem>
                 ))}
               </DropdownMenu>

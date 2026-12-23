@@ -2,7 +2,7 @@
 import { useTranslation } from 'react-i18next';
 import { useAdminStepUp, isStepUpRefusal } from '@/components/admin/AdminStepUpDialog';
 import {
-  useUpdateUserRole, useUpdateUserStatus, useDeleteMember, useScheduleMemberDeletion, useExportMemberData,
+  useUpdateUserRole, useUpdateUserStatus, useUpdateUserViewer, useDeleteMember, useScheduleMemberDeletion, useExportMemberData,
   type AdminUser,
 } from '@/hooks/useAdmin';
 import { notifyError, notifySuccess } from '@/lib/toast';
@@ -22,6 +22,7 @@ export function useMemberChanges() {
   const { t } = useTranslation();
   const { mutateAsync: updateRole } = useUpdateUserRole();
   const { mutateAsync: updateStatus } = useUpdateUserStatus();
+  const { mutateAsync: updateViewer } = useUpdateUserViewer();
   const { mutateAsync: deleteForGood } = useDeleteMember();
   const { mutateAsync: scheduleDeletion } = useScheduleMemberDeletion();
   const { mutateAsync: exportMemberData } = useExportMemberData();
@@ -56,6 +57,12 @@ export function useMemberChanges() {
       run(() => updateStatus({ userId: target.id, isActive, ...reauth }), 'toast.admin.statusError'));
   };
 
+  const toggleViewer = (target: AdminUser) => {
+    const isViewer = !target.isViewer;
+    stepUp.ask(t(isViewer ? 'admin.users.viewerConfirm' : 'admin.users.editorConfirm', { username: target.username }), (reauth) =>
+      run(() => updateViewer({ userId: target.id, isViewer, ...reauth }), 'toast.admin.viewerError'));
+  };
+
   const deleteMember = (target: AdminUser) => {
     stepUp.ask(t('admin.users.deleteConfirm', { username: target.username }), (reauth) =>
       run(() => deleteForGood({ userId: target.id, ...reauth }), 'toast.admin.deleteError', 'toast.admin.deleteSuccess'));
@@ -73,5 +80,5 @@ export function useMemberChanges() {
       run(() => exportMemberData({ userId: target.id, username: target.username, ...reauth }), 'toast.admin.exportError'));
   };
 
-  return { removeAdmin, toggleStatus, deleteMember, toggleDeletion, exportData, dialog: stepUp.dialog };
+  return { removeAdmin, toggleStatus, toggleViewer, deleteMember, toggleDeletion, exportData, dialog: stepUp.dialog };
 }

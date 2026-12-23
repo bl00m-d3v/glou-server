@@ -1,3 +1,4 @@
+import { fxService } from './fx.service';
 import { Prisma, type BottleCategory } from '@prisma/client';
 import fs from 'fs/promises';
 import path from 'path';
@@ -140,7 +141,7 @@ export interface InventoryWithTraceability {
  */
 type PatchInstruction =
   | 'expectedUpdatedAt' | 'smokeOne' | 'keepTastings' | 'tastingId' | 'isOwned'
-  | 'fromSlotId' | 'fromUnplaced' | 'placeAt';
+  | 'fromSlotId' | 'fromUnplaced' | 'placeAt' | 'purchaseCurrency';
 type KeysOf<T> = T extends unknown ? keyof T : never;
 type WithoutColumn = Exclude<
   KeysOf<InventoryPatch | InventoryDraft>,
@@ -182,8 +183,8 @@ const INVENTORY_ITEM_INCLUDE = {
 // alias above.
 type InventoryItemRow = Omit<
   Prisma.InventoryItemGetPayload<{ include: typeof INVENTORY_ITEM_INCLUDE }>,
-  'purchasePrice' | 'estimatedValue'
-> & Pick<InventoryItem, 'purchasePrice' | 'estimatedValue'>;
+  'purchasePrice' | 'estimatedValue' | 'paidPrice' | 'observedPrice'
+> & Pick<InventoryItem, 'purchasePrice' | 'estimatedValue' | 'paidPrice' | 'observedPrice'>;
 
 /** #471: the flat record served by /api/inventory* — a unit with its family's description and collections. */
 export type InventoryItemView = FlatItemView<InventoryItemRow>;
@@ -425,7 +426,7 @@ export class InventoryService {
     // `placeAt` (the cell given back by "Annuler") are instructions too.
     const {
       expectedUpdatedAt, alertStatus: _derived, smokeOne, keepTastings, tastingId, isOwned: _legacy,
-      fromSlotId, fromUnplaced, placeAt, ...patch
+      fromSlotId, fromUnplaced, placeAt, ...typed
     } = rawPatch;
     const slotChoice: SlotChoice = fromSlotId !== undefined ? { fromSlotId }
       : fromUnplaced ? { fromUnplaced: true }
@@ -438,6 +439,15 @@ export class InventoryService {
     // #471: what the caller sees and patches is the flat record — the unit
     // with its family's description (see `toItemView`).
     const existing = toItemView(row);
+    // #1004: a price typed in another currency is converted here, before the
+    // transaction; a price changed without one drops the amount paid it came from.
+    const day = typed.purchasedAt === undefined ? existing.purchasedAt : typed.purchasedAt;
+    const patch: Omit<typeof typed, 'purchaseCurrency'> & { paidPrice?: number | null; paidCurrency?: string | null } =
+      await fxService.convertPurchase(typed, day ? new Date(day).toISOString().slice(0, 10) : null);
+    if (typed.purchaseCurrency === undefined && patch.purchasePrice !== undefined && patch.purchasePrice !== existing.purchasePrice) {
+      patch.paidPrice = null;
+      patch.paidCurrency = null;
+    }
 
     // ─── Optimistic concurrency check (FEAT-16/23) ───────────────────────────
     // Opt-in: the offline sync queue and the bottle edit form (#572) send
@@ -667,9 +677,12 @@ export class InventoryService {
       .sort((a, b) => compareFamilyIds(a.row.productId, b.row.productId) || compareFamilyIds(a.row.id, b.row.id));
     // #471 (D18): no state reaches here — the bulk schema refuses one ("Marquer
     // comme bus" is POST /api/products/bulk-drink). The sync version is not a column.
-    const { expectedUpdatedAt: _sync, ...columns } = patch;
+    // #1004: a bulk price is in euros: the amounts paid it replaces are dropped.
+    const { expectedUpdatedAt: _sync, purchaseCurrency: _currency, ...columns } = patch;
     const familyPatch = pickProductFields(this.mapInputToDb(columns));
     const unitPatch = Object.fromEntries(Object.entries(this.mapInputToDb(columns)).filter(([key]) => !isProductField(key)));
+
+    if (unitPatch.purchasePrice !== undefined) Object.assign(unitPatch, { paidPrice: null, paidCurrency: null });
 
     let updatedCount = 0;
     await prisma.$transaction(async (tx) => {

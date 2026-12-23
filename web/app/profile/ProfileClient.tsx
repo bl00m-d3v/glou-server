@@ -21,6 +21,7 @@ import { AppVersion } from '@/components/profile/AppVersion';
 import { SingleSelect } from '@/components/ui/SingleSelect';
 import { ACCENT_PRESETS, DEFAULT_ACCENT, resolveAccentPreset } from '@/lib/theme-colors';
 import { PHONE_TARGET } from '@/components/ui/touchTarget';
+import { AssistantAccessSettings } from '@/components/profile/AssistantAccessSettings';
 
 // #648: the presets and their contrast checks live in lib/theme-colors.ts.
 const ACCENT_COLORS = ACCENT_PRESETS.map((p) => ({ name: p.name, val: p.light.DEFAULT }));
@@ -447,13 +448,16 @@ export function ProfileClient() {
           <div id="security" className="flex flex-col gap-6 mt-6 scroll-mt-24">
             <AccountSecurity user={user} />
             <SessionsPanel />
+            <AssistantAccessSettings isTwoFactorEnabled={!!user.isTwoFactorEnabled} readOnly={!!user.isViewer} />
           </div>
         )}
 
         {/* Guest shares */}
-        <div id="shares" className="mt-6 scroll-mt-24">
-          <SharesDashboard />
-        </div>
+        {!user?.isViewer && (
+          <div id="shares" className="mt-6 scroll-mt-24">
+            <SharesDashboard />
+          </div>
+        )}
 
         {/* Notifications */}
         <div id="notifications" className="mt-6 scroll-mt-24">

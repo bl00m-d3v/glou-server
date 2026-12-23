@@ -203,6 +203,11 @@ export const configClient = {
     return data;
   },
 
+  async updateAssistant(payload: { assistantEnabled: boolean }, reauth?: AdminReauth): Promise<SystemConfigPublic> {
+    const { data } = await client.put<SystemConfigPublic>('/admin/config/assistant', { ...payload, ...reauth });
+    return data;
+  },
+
   async updateEnrichment(payload: EnrichmentConfig, reauth: AdminReauth): Promise<SystemConfigPublic> {
     const { data } = await client.put<SystemConfigPublic>('/admin/config/enrichment', { ...payload, ...reauth });
     return data;
@@ -288,6 +293,11 @@ export const configClient = {
 
   async getRegistrationStatus(): Promise<{ registrationOpen: boolean }> {
     const { data } = await client.get<{ registrationOpen: boolean }>('/auth/registration-status');
+    return data;
+  },
+
+  async getOidcStatus(): Promise<{ enabled: boolean; name: string }> {
+    const { data } = await client.get<{ enabled: boolean; name: string }>('/auth/oidc/status');
     return data;
   },
 

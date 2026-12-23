@@ -7,6 +7,7 @@ import {
   Button, Chip, Divider, Input, SelectItem,
 } from '@heroui/react';
 import i18n from '@/lib/i18n';
+import { CurrencySelect } from '@/components/ui/CurrencySelect';
 import { currencySymbol, todayLocalIso } from '@/lib/format';
 import { CATEGORY_CHIP_COLOR } from '@/lib/analytics/categoryColors';
 import { FilterChip } from '@/components/ui/FilterControls';
@@ -446,6 +447,7 @@ export function InventoryForm({
               quantity: category === 'cigar' ? undefined : values.quantity ?? undefined,
               cellarId: values.cellarId,
               purchasePrice: values.purchasePrice ?? undefined,
+              purchaseCurrency: values.purchaseCurrency,
               bottleSize: values.bottleSize ?? undefined,
               purchasedAt: values.purchasedAt ?? undefined,
             }}
@@ -697,7 +699,7 @@ export function InventoryForm({
                           value={values.purchasePrice}
                           onValueChange={(v) => setField('purchasePrice', v)}
                           min={0}
-                          endContent={<span className="text-xs text-foreground-500">{currencySymbol(i18n.language)}</span>}
+                          endContent={<CurrencySelect value={values.purchaseCurrency} onChange={(v) => setField('purchaseCurrency', v)} />}
                         />
                         {/* D6: a day, kept as the YYYY-MM-DD text of the field, never a local Date. */}
                         <Input
@@ -737,7 +739,7 @@ export function InventoryForm({
                           value={values.purchasePrice}
                           onValueChange={(v) => setField('purchasePrice', v)}
                           min={0}
-                          endContent={<span className="text-xs text-foreground-500">{currencySymbol(i18n.language)}</span>}
+                          endContent={<CurrencySelect value={values.purchaseCurrency} onChange={(v) => setField('purchaseCurrency', v)} />}
                         />
                         <Input
                           data-testid="inventory-purchased-at-input"

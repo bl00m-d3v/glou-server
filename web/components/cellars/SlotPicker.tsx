@@ -42,8 +42,11 @@ export function SlotPicker({ cellarId, slots, needed, selected, onChange, title,
   const cellar = grid?.cellar ?? cellars?.find((candidate) => candidate.id === cellarId);
   const columns = Math.max(cellar?.columns ?? 0, ...slots.map((slot) => slot.column));
   const rows = Math.max(cellar?.rows ?? 0, ...slots.map((slot) => slot.row));
-  const mine = useMemo(() => new Map(slots.map((slot) => [`${slot.column}:${slot.row}`, slot])), [slots]);
-  const taken = useMemo(() => new Set((grid?.items ?? []).flatMap((line) => line.slots.map((slot) => `${slot.column}:${slot.row}`))), [grid]);
+  // #1008: one plan per depth, front first.
+  const depths = Math.max(cellar?.depth ?? 1, ...slots.map((slot) => slot.depth ?? 1));
+  const keyOf = (slot: { column: number; row: number; depth?: number }) => `${slot.column}:${slot.row}:${slot.depth ?? 1}`;
+  const mine = useMemo(() => new Map(slots.map((slot) => [keyOf(slot), slot])), [slots]);
+  const taken = useMemo(() => new Set((grid?.items ?? []).flatMap((line) => line.slots.map(keyOf))), [grid]);
   const full = selected.length >= needed;
 
   const toggle = (id: string) => {
@@ -56,6 +59,9 @@ export function SlotPicker({ cellarId, slots, needed, selected, onChange, title,
       <legend id={titleId} className="text-sm font-semibold">{title}</legend>
       <p className="text-xs text-foreground-500">{hint}</p>
       <div className="overflow-auto max-h-64 rounded-lg border border-divider p-2">
+        {Array.from({ length: depths }, (_, depthIndex) => (
+        <div key={depthIndex} className="mb-2 last:mb-0">
+        {depths > 1 && <p className="text-xs text-foreground-500 mb-1">{t(depthIndex === 0 ? 'cellars.grid.front' : 'cellars.grid.back')}</p>}
         <div className="inline-grid gap-1" style={{ gridTemplateColumns: `auto repeat(${columns}, auto)` }}>
           {/* Column numbers above, row numbers on the left: a cell is found by sight, on a phone too. */}
           <span aria-hidden />
@@ -71,7 +77,7 @@ export function SlotPicker({ cellarId, slots, needed, selected, onChange, title,
             ...Array.from({ length: columns }, (_, columnIndex) => {
               const column = columnIndex + 1;
               const row = rowIndex + 1;
-              const key = `${column}:${row}`;
+              const key = `${column}:${row}:${depthIndex + 1}`;
               const slot = mine.get(key);
               if (!slot) {
                 return (
@@ -93,7 +99,7 @@ export function SlotPicker({ cellarId, slots, needed, selected, onChange, title,
                   aria-disabled={unavailable || undefined}
                   aria-label={cellTitle(slot, t)}
                   title={cellTitle(slot, t)}
-                  data-testid={`slot-pick-${column}-${row}`}
+                  data-testid={`slot-pick-${column}-${row}${depthIndex > 0 ? '-back' : ''}`}
                   data-tone={tone}
                   onClick={() => toggle(slot.id)}
                   className={`w-7 h-7 rounded border-2 flex items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-focus ring-offset-1 transition-colors ${
@@ -107,6 +113,8 @@ export function SlotPicker({ cellarId, slots, needed, selected, onChange, title,
             }),
           ])}
         </div>
+        </div>
+        ))}
       </div>
       <p className="text-xs text-foreground-500" aria-live="polite" data-testid="slot-pick-count">
         {t('stockLine.slots.pickCount', { chosen: selected.length, count: needed })}

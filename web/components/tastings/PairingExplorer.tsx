@@ -13,6 +13,7 @@ import { matchDishToPairings, pickBestPairingLabel } from '@/lib/tastings/pairin
 import { getRecommendations, type PairingKey } from '@/lib/tastings/recommendations';
 import { SommelierPanel } from './SommelierPanel';
 import { useAiStatus } from '@/hooks/useAi';
+import { useReadOnly } from '@/hooks/useReadOnly';
 import { TastingForm } from './TastingForm';
 import { ErrorState } from '@/components/ui/ErrorState';
 
@@ -51,7 +52,8 @@ interface PairingSuggestion {
 
 export function PairingExplorer() {
   // With the sommelier offered above, "no bottle matches" from the rules alone would contradict it.
-  const sommelier = useAiStatus().data?.sommelier === true;
+  const readOnly = useReadOnly();
+  const sommelier = useAiStatus().data?.sommelier === true && !readOnly;
   const { t, i18n } = useTranslation();
   const { data: inventory, isLoading, isError, error: loadError, refetch, isRefetching } = useInventory();
   const [query, setQuery] = useState('');

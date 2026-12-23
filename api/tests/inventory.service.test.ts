@@ -141,7 +141,7 @@ describe('InventoryService', () => {
       include: {
         product: { include: { collections: { select: { id: true, name: true, color: true, icon: true } } } },
         // FEAT-93: the cells of the plan, live ones by row then column.
-        slots: { where: { deletedAt: null }, select: { id: true, column: true, row: true }, orderBy: [{ row: 'asc' }, { column: 'asc' }] },
+        slots: { where: { deletedAt: null }, select: { id: true, column: true, row: true, depth: true }, orderBy: [{ row: 'asc' }, { column: 'asc' }, { depth: 'asc' }] },
       },
       take: 5000,
     });
@@ -1278,7 +1278,7 @@ describe('InventoryService', () => {
         const result = await service.updateItem('u1', 'b1', { isOpened: false, fillLevel: null, openedAt: null, placeAt: { column: 2, row: 3 } });
 
         const insert = vi.mocked(prisma.$executeRaw).mock.calls.find((call) => (call[0] as unknown as string[]).join('?').includes('INSERT INTO "item_slots"'));
-        expect(insert?.slice(2)).toEqual(['b1', 'c1', 2, 3]);
+        expect(insert?.slice(2)).toEqual(['b1', 'c1', 2, 3, 1]);
         expect((insert?.[0] as unknown as string[]).join('?')).toContain('ON CONFLICT');
         const changes = result && 'changes' in result ? result.changes : [];
         expect(changes).toContainEqual({ field: 'slot', from: null, to: { column: 2, row: 3 } });

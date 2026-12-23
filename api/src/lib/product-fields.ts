@@ -82,7 +82,7 @@ export type ProductWrite = Pick<
  */
 export const SOURCE_READING_COLUMNS = [
   'vivinoRating', 'vivinoRatingCount', 'vivinoRatingReadAt',
-  'seenPrice', 'seenPriceCurrency', 'seenPriceReadAt',
+  'seenPrice', 'seenPriceCurrency', 'seenPriceReadAt', 'seenPriceEur',
   'vivinoTaste', 'vivinoTasteReadAt',
 ] as const satisfies readonly Prisma.ProductScalarFieldEnum[];
 export type SourceReadingColumn = (typeof SOURCE_READING_COLUMNS)[number];
@@ -195,6 +195,7 @@ export function toItemView<I extends ItemWithProduct>(item: I): FlatItemView<I> 
   const fieldSources = { ...Object.fromEntries(unitSources), ...fieldSourcesOf(product.fieldSources) };
   return {
     ...unit,
+    ...('slots' in unit ? { slots: servedSlots(unit.slots as Array<{ depth?: number }>) } : {}),
     ...description,
     ...('purchasedAt' in unit ? { purchasedAt: purchaseDayOf(unit.purchasedAt as Date | null) } : {}),
     fieldSources: Object.keys(fieldSources).length > 0 ? fieldSources : null,
@@ -234,13 +235,19 @@ export function nextSources(
  */
 export const UNIT_SLOTS_INCLUDE = {
   where: { deletedAt: null },
-  select: { id: true, column: true, row: true },
-  orderBy: [{ row: 'asc' }, { column: 'asc' }],
+  select: { id: true, column: true, row: true, depth: true },
+  orderBy: [{ row: 'asc' }, { column: 'asc' }, { depth: 'asc' }],
 } as const satisfies Prisma.InventoryItem$slotsArgs;
 export const UNIT_SLOTS = { slots: UNIT_SLOTS_INCLUDE } as const;
 
+/** #1008: the depth of a cell is served only when the bottle is behind. */
+export const servedSlots = <S extends { depth?: number }>(slots: ReadonlyArray<S>) =>
+  (slots ?? []).map(({ depth, ...slot }) => (depth !== undefined && depth > 1 ? { ...slot, depth } : slot));
+
 /** What {@link toUnitView} reads: a unit row, money columns as numbers or Decimals. */
-export type UnitRow = Omit<ItemView, 'purchasedAt' | 'fieldSources' | 'purchasePrice' | 'estimatedValue'> & {
+export type UnitRow = Omit<ItemView, 'purchasedAt' | 'fieldSources' | 'purchasePrice' | 'estimatedValue' | 'paidPrice' | 'observedPrice'> & {
+  paidPrice: number | Prisma.Decimal | null;
+  observedPrice: number | Prisma.Decimal | null;
   purchasedAt: Date | null;
   fieldSources: Prisma.JsonValue;
   purchasePrice: number | Prisma.Decimal | null;
@@ -251,13 +258,13 @@ export type UnitRow = Omit<ItemView, 'purchasedAt' | 'fieldSources' | 'purchaseP
 const ITEM_VIEW_FIELDS = [
   'id', 'productId', 'userId', 'updatedBy', 'cellarId', 'slots', 'location',
   'purchasePlace', 'bottleSize', 'quantity', 'cigarsPerBox', 'cigarsLeft', 'isOpened', 'fillLevel',
-  'openedAt', 'parentItemId', 'writtenOffAt', 'needsReview', 'deletedAt', 'createdAt', 'updatedAt',
+  'openedAt', 'preservation', 'paidCurrency', 'parentItemId', 'writtenOffAt', 'needsReview', 'deletedAt', 'createdAt', 'updatedAt',
 ] as const satisfies readonly (keyof ItemView)[];
 
 // The money extension (lib/prisma.ts) only reaches a unit read at the top
 // level; a unit included under its family arrives as a Decimal.
 const money = (value: number | Prisma.Decimal | null): number | null =>
-  value === null ? null : typeof value === 'number' ? value : value.toNumber();
+  value == null ? null : typeof value === 'number' ? value : value.toNumber();
 
 /**
  * #471 (D9): a unit as /api/products serves it — its own columns only. The
@@ -269,8 +276,11 @@ export function toUnitView(row: UnitRow): ItemView {
   const sources = Object.entries(fieldSourcesOf(row.fieldSources)).filter(([field]) => !isProductField(field));
   return {
     ...unit,
+    slots: servedSlots(unit.slots),
     purchasePrice: money(row.purchasePrice),
     estimatedValue: money(row.estimatedValue),
+    paidPrice: money(row.paidPrice),
+    observedPrice: money(row.observedPrice),
     purchasedAt: purchaseDayOf(row.purchasedAt),
     fieldSources: sources.length > 0 ? Object.fromEntries(sources) : null,
   };

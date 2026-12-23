@@ -30,6 +30,7 @@ export async function deletePersonalData(
   await client.session.deleteMany({ where });
   await client.trustedDevice.deleteMany({ where });
   await client.guestShare.deleteMany({ where });
+  await client.assistantToken.deleteMany({ where });
   return { scanImagePaths: scans.map((scan) => scan.imagePath) };
 }
 

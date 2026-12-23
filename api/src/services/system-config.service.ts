@@ -187,6 +187,16 @@ async function saveAndLog(userId: string, section: string, data: Record<string, 
 }
 
 export const systemConfigService = {
+  /** #997: whether members may connect an outside AI assistant. */
+  async isAssistantEnabled(): Promise<boolean> {
+    return (await getOrCreate()).assistantEnabled;
+  },
+
+  async updateAssistant(assistantEnabled: boolean, userId: string): Promise<PublicSystemConfig> {
+    await saveAndLog(userId, 'assistant', { assistantEnabled });
+    return this.getPublic();
+  },
+
   async getPublic(): Promise<PublicSystemConfig> {
     const cfg = await getOrCreate();
     return {
@@ -206,6 +216,7 @@ export const systemConfigService = {
       publicUrl: cfg.publicUrl,
       effectivePublicUrl: resolveEffectivePublicUrl(cfg.publicUrl),
       registrationOpen: cfg.registrationOpen,
+      assistantEnabled: cfg.assistantEnabled,
       enrichmentVivinoEnabled: cfg.enrichmentVivinoEnabled,
       enrichmentLinkEnabled: cfg.enrichmentLinkEnabled,
       aiMode: cfg.aiMode,

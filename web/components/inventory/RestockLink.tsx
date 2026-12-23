@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { useSetRestockLink } from '@/hooks/useProducts';
 import { useOfflineBlocked } from '@/components/offline/OfflineBlockedButton';
 import { PHONE_TARGET } from '@/components/ui/touchTarget';
+import { useReadOnly } from '@/hooks/useReadOnly';
 
 /** Only an http(s) address is stored, and only such a one is offered as a link. */
 const isWebAddress = (url: string) => /^https?:\/\/[^\s/]+/i.test(url) && URL.canParse(url);
@@ -15,6 +16,7 @@ const isWebAddress = (url: string) => /^https?:\/\/[^\s/]+/i.test(url) && URL.ca
  * tab; Glou itself never loads it.
  */
 export function RestockLink({ productId, url }: { productId: string; url: string | null }) {
+  const readOnly = useReadOnly();
   const { t } = useTranslation();
   const offline = useOfflineBlocked();
   const save = useSetRestockLink();
@@ -33,6 +35,9 @@ export function RestockLink({ productId, url }: { productId: string; url: string
     }
   };
 
+  // A read-only member has nothing to add: no empty section for them.
+  if (readOnly && !url) return null;
+
   return (
     <section aria-label={t('familyDrawer.restock.title')} className="flex flex-col gap-2" data-testid="restock-link">
       <h3 className="text-xs font-bold uppercase tracking-widest text-foreground-500">{t('familyDrawer.restock.title')}</h3>
@@ -48,9 +53,11 @@ export function RestockLink({ productId, url }: { productId: string; url: string
               {t('familyDrawer.restock.open')}
             </a>
           )}
-          <Button size="sm" variant="light" className={PHONE_TARGET} isDisabled={offline} onPress={() => setDraft(url ?? '')}>
-            {t(url ? 'familyDrawer.restock.edit' : 'familyDrawer.restock.add')}
-          </Button>
+          {!readOnly && (
+            <Button size="sm" variant="light" className={PHONE_TARGET} isDisabled={offline} onPress={() => setDraft(url ?? '')}>
+              {t(url ? 'familyDrawer.restock.edit' : 'familyDrawer.restock.add')}
+            </Button>
+          )}
         </div>
       ) : (
         <>

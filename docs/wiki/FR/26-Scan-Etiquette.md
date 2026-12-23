@@ -27,7 +27,7 @@ Le bouton « Scanner une étiquette » ouvre l'appareil photo, envoie la photo �
 
 ## Tickets et factures
 
-**Ticket ou facture (photo ou PDF)**, sur l'écran de scan, lit les lignes d'un achat (5 premières pages d'un PDF). Chaque ligne est à vérifier, avec sa quantité et son prix, puis **Confirmer et ajouter** ou **Passer cette ligne**. Un prix dans une autre devise que l'euro est affiché, pas recopié. Le modèle local par défaut, `moondream`, est trop petit pour lire des tickets de façon fiable : prenez un fournisseur public ou un `OLLAMA_MODEL` plus gros.
+**Ticket ou facture (photo ou PDF)**, sur l'écran de scan, lit les lignes d'un achat (5 premières pages d'un PDF). Chaque ligne est à vérifier, avec sa quantité et son prix, puis **Confirmer et ajouter** ou **Passer cette ligne**. Un prix dans une autre devise est converti en euros au cours du jour d'achat ; une devise que la Banque centrale européenne ne publie pas est affichée, pas recopiée. Le modèle local par défaut, `moondream`, est trop petit pour lire des tickets de façon fiable : prenez un fournisseur public ou un `OLLAMA_MODEL` plus gros.
 
 ## Sommelier IA
 

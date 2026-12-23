@@ -132,7 +132,7 @@ describe('productService.list (D9)', () => {
     expect(data[0].readiness).toEqual(expect.any(Number));
     expect(data[0].items).toEqual([{
       id: 'b1', productId: 'p1', userId: 'u1', updatedBy: null, cellarId: 'c1', slots: [{ id: 's1', column: 2, row: 1 }],
-      location: null, purchasePrice: 20, estimatedValue: null, purchasePlace: null,
+      location: null, purchasePrice: 20, estimatedValue: null, paidPrice: null, observedPrice: null, purchasePlace: null,
       // D6: a day, never a timestamp.
       purchasedAt: '2026-01-15', bottleSize: null, quantity: 6, cigarsPerBox: null, cigarsLeft: null,
       isOpened: false, fillLevel: null, openedAt: null, parentItemId: null, writtenOffAt: null, needsReview: false,

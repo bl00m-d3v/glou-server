@@ -6,6 +6,7 @@ import { Warehouse } from 'lucide-react';
 import { glouKey, readStorageMigrating, safeWriteStorage } from '@/lib/safe-storage';
 import type { Cellar } from '@/lib/cellars/types';
 import { ReviewBanner } from '@/components/review/ReviewBanner';
+import { useReadOnly } from '@/hooks/useReadOnly';
 
 const NO_CELLAR_BANNER_KEY = glouKey('no-cellar-banner-dismissed');
 
@@ -23,6 +24,7 @@ export interface InventoryBannersProps {
  * à jour" (ux-ui.md §10.7, #471).
  */
 export function InventoryBanners({ t, isTruncated, cellars }: InventoryBannersProps) {
+  const readOnly = useReadOnly();
   // Only rendered once `cellars` has loaded client-side, so reading storage lazily is hydration-safe.
   const [noCellarBannerDismissed, setNoCellarBannerDismissed] = useState(
     () => readStorageMigrating('local', NO_CELLAR_BANNER_KEY, 'glou.noCellarBannerDismissed') === '1',
@@ -35,7 +37,7 @@ export function InventoryBanners({ t, isTruncated, cellars }: InventoryBannersPr
 
   return (
     <>
-      <ReviewBanner t={t} />
+      {!readOnly && <ReviewBanner t={t} />}
 
       {/* #475: the list is capped server-side; never let the oldest wines
           vanish silently from the list, the search and duplicate checks. */}

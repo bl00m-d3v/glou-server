@@ -17,8 +17,10 @@ import { PaginationBar } from '@/components/ui/PaginationBar';
 import { PageSizeToggle } from '@/components/ui/PageSizeToggle';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { ErrorState } from '@/components/ui/ErrorState';
+import { useReadOnly } from '@/hooks/useReadOnly';
 
 export function CollectionsDashboard() {
+  const readOnly = useReadOnly();
   const { t } = useTranslation();
   const router = useRouter();
   const { data: collections, isLoading, isError, error: loadError, refetch, isRefetching } = useCollections();
@@ -111,7 +113,7 @@ export function CollectionsDashboard() {
           <BookMarked size={64} className="text-foreground-400 mb-4" />
           <p className="text-lg font-semibold text-foreground-500">{t('collections.empty')}</p>
           <p className="text-sm text-foreground-500 mb-6">{t('collections.emptyHint')}</p>
-          <Button
+          {!readOnly && <Button
             data-testid="collection-create-button"
             className={PHONE_TARGET}
             color="primary"
@@ -120,7 +122,7 @@ export function CollectionsDashboard() {
             onPress={() => setFormOpen(true)}
           >
             {t('collections.create')}
-          </Button>
+          </Button>}
         </div>
       ) : (
         /* Grid + pagination */

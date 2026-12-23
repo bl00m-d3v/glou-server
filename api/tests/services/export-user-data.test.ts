@@ -104,7 +104,7 @@ describe('authService.exportUserData (#224)', () => {
       where: { userId: 'u1', deletedAt: null },
       include: {
         product: true,
-        slots: { where: { deletedAt: null }, select: { id: true, column: true, row: true }, orderBy: [{ row: 'asc' }, { column: 'asc' }] },
+        slots: { where: { deletedAt: null }, select: { id: true, column: true, row: true, depth: true }, orderBy: [{ row: 'asc' }, { column: 'asc' }, { depth: 'asc' }] },
       },
     });
   });

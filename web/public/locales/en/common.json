@@ -304,7 +304,11 @@
       "writtenOffAt": "Broken, given away or lost on",
       "writtenOffAt_cigar": "Broken, given away or lost on",
       "needsReview": "Number to check",
-      "isOwned": "In my cellar"
+      "isOwned": "In my cellar",
+      "currency": "Currency",
+      "paidPrice": "Amount paid",
+      "paidCurrency": "Currency paid in",
+      "preservation": "Preservation"
     },
     "expertSection": {
       "title": "Advanced fields (collector)"
@@ -528,7 +532,9 @@
       "deletionScheduled": "Account deletion scheduled",
       "deletionCancelled": "Scheduled deletion cancelled",
       "deletionError": "Could not change the account's scheduled deletion",
-      "exportError": "Could not export the member's data"
+      "exportError": "Could not export the member's data",
+      "viewerSuccess": "Access updated",
+      "viewerError": "The access could not be changed"
     },
     "onboarding": {
       "completeError": "Could not complete the setup",
@@ -550,7 +556,8 @@
       "deleteError": "Could not delete permanently",
       "emptySuccess": "Trash emptied",
       "emptyError": "Could not empty the trash"
-    }
+    },
+    "exchangeRate": "Exchange rate unavailable: type the price in euros, or try again later."
   },
   "auth": {
     "register": "Create an account",
@@ -589,7 +596,8 @@
       "2FA_TEMPORARILY_LOCKED": "Too many incorrect codes. Verification is locked for 15 minutes.",
       "TOKEN_INVALID_OR_EXPIRED": "Your sign-in request has expired. Please sign in again.",
       "TOO_MANY_REQUESTS_one": "Too many attempts. Wait {{count}} minute before trying again.",
-      "TOO_MANY_REQUESTS_other": "Too many attempts. Wait {{count}} minutes before trying again."
+      "TOO_MANY_REQUESTS_other": "Too many attempts. Wait {{count}} minutes before trying again.",
+      "READ_ONLY_ACCOUNT": "Your account is read-only."
     },
     "passwordStrength": {
       "weak": "Weak",
@@ -612,6 +620,14 @@
       "useAuthenticatorCode": "Use the code from my authenticator app",
       "verify": "Verify",
       "back": "Back"
+    },
+    "sso": {
+      "button": "Sign in with {{provider}}",
+      "errors": {
+        "failed": "Sign-in with the external account failed. Try again.",
+        "no-account": "No account here matches this external account. Ask your administrator for an invitation.",
+        "unverified": "Your external account has no verified e-mail address."
+      }
     }
   },
   "lock": {
@@ -758,7 +774,10 @@
       "offline": "Offline, the plan can only be viewed. Placing, moving or taking out a bottle: available when the connection is back.",
       "notInStock_cigar": "This line is no longer in the cellar: it was smoked or taken out meanwhile.",
       "offline_cigar": "Offline, the plan can only be viewed. Placing, moving or taking out a box or cigars: available when the connection is back.",
-      "offline_mixed": "Offline, the plan can only be viewed. Placing, moving or taking out a bottle, a box or cigars: available when the connection is back."
+      "offline_mixed": "Offline, the plan can only be viewed. Placing, moving or taking out a bottle, a box or cigars: available when the connection is back.",
+      "behind": "(behind)",
+      "front": "Front",
+      "back": "Back"
     },
     "filterByType": "Filter by type",
     "filterByStatus": "Filter by status",
@@ -776,6 +795,20 @@
       "withAlerts": "With alerts",
       "noAlerts": "No alerts",
       "empty": "Empty cellar"
+    },
+    "rack": {
+      "columnLabels": "Column names (comma separated)",
+      "rowLabels": "Row names (comma separated)",
+      "columnPlaceholder": "A, B, C",
+      "rowPlaceholder": "Top, Middle, Bottom",
+      "depth": "Depth",
+      "single": "One bottle per cell",
+      "double": "Two bottles, one behind the other",
+      "disabledHint": "Touch the cells your rack does not have.",
+      "inside": "Stored inside",
+      "insideNothing": "Nothing",
+      "in": "in {{name}}",
+      "contains": "Contains"
     }
   },
   "view": {
@@ -783,6 +816,7 @@
     "list": "List view",
     "map": "Grid plan",
     "columns": {
+      "choose": "Columns",
       "cellar": "Cellar",
       "peak": "Drinking window",
       "status": "Status"
@@ -1031,7 +1065,32 @@
     "usernameInvalid": "3 to 30 characters: letters, digits, - and _.",
     "saveModeHint": "Settings are saved as soon as you change them, except text fields: their button says what it saves.",
     "displayNameSave": "Save display name",
-    "leaveConfirm": "A name or slogan is not saved. Leave the page and lose it?"
+    "leaveConfirm": "A name or slogan is not saved. Leave the page and lose it?",
+    "assistant": {
+      "title": "Connect your AI assistant",
+      "description": "Give your AI assistant this address and a token: it can then search your cellar, suggest what to open, and record what you drink or buy. It cannot delete anything.",
+      "descriptionReadOnly": "Give your AI assistant this address and a token: it can then search the cellar and suggest what to open. It cannot change anything and does not see prices.",
+      "mcpUrl": "MCP address",
+      "openApiUrl": "API description (OpenAPI)",
+      "disabled": "Your administrator has not turned on access for AI assistants.",
+      "tokenOnce": "Copy this token now. It will not be shown again.",
+      "token": "Token",
+      "copy": "Copy",
+      "copied": "Copied",
+      "copyFailed": "Copy failed: select the text and copy it by hand.",
+      "createdOn": "Token created on {{date}}",
+      "lastUsed": "Last used on {{date}}",
+      "neverUsed": "Never used",
+      "revoke": "Revoke the token",
+      "create": "Create a token",
+      "replace": "Replace the token",
+      "errors": {
+        "INVALID_CREDENTIALS": "Wrong password",
+        "INVALID_CODE": "Wrong code",
+        "ASSISTANT_ACCESS_DISABLED": "Access for AI assistants is turned off",
+        "UNEXPECTED_ERROR": "Something went wrong. Try again."
+      }
+    }
   },
   "admin": {
     "title": "Administration",
@@ -1085,7 +1144,12 @@
       "deletionScheduledOn": "Deletion on {{date}}",
       "exportData": "Export their data",
       "exportConfirm": "Download {{username}}'s data as a JSON file, the one they get from their profile? It holds personal data: keep it safe and hand it to them only.",
-      "removeLastAdmin": "This is the last administrator: make another member an administrator first."
+      "removeLastAdmin": "This is the last administrator: make another member an administrator first.",
+      "viewerConfirm": "{{name}} will only be able to look: no adding, editing or deleting, and no prices.",
+      "editorConfirm": "{{name}} will be able to add, edit and delete again, and will see prices.",
+      "makeViewer": "Make read-only",
+      "makeEditor": "Allow changes",
+      "readOnly": "Read-only"
     },
     "auditLog": {
       "filters": {
@@ -1175,7 +1239,11 @@
         "TASTING_BULK_DELETE": "Tastings deleted at once",
         "ADMIN_MEMBER_DELETE": "Member deleted by an admin",
         "ADMIN_DELETION_SCHEDULE": "Account deletion scheduled or cancelled by an admin",
-        "ADMIN_MEMBER_EXPORT": "Member data exported by an admin"
+        "ADMIN_MEMBER_EXPORT": "Member data exported by an admin",
+        "ADMIN_VIEWER_CHANGE": "Read-only access changed",
+        "ASSISTANT_TOKEN_CREATE": "AI assistant token created",
+        "ASSISTANT_TOKEN_REVOKE": "AI assistant token revoked",
+        "ASSISTANT_CALL": "AI assistant call"
       },
       "statuses": {
         "success": "Succeeded",
@@ -2172,7 +2240,10 @@
       "security": "Account security",
       "backup": "Backup failures",
       "members": "Member accounts (deletion requests and deletions)",
-      "backupAutomaticOff": "Automatic backups are off: only a manual backup, or the copy taken before a restore, can still fail and alert you."
+      "backupAutomaticOff": "Automatic backups are off: only a manual backup, or the copy taken before a restore, can still fail and alert you.",
+      "drink_now": "Wine to drink this year",
+      "opened": "Open bottle to finish",
+      "digest": "Summary every Monday"
     },
     "quietHours": {
       "title": "Quiet hours",
@@ -2194,7 +2265,14 @@
     },
     "saved": "Preferences saved.",
     "saveError": "This setting could not be saved. Try again.",
-    "loadError": "Your notification preferences could not be loaded."
+    "loadError": "Your notification preferences could not be loaded.",
+    "push": {
+      "title": "Notifications on this device",
+      "description": "This browser or app receives the notices ticked below.",
+      "unsupported": "This browser cannot. On iPhone, add Glou to the home screen first.",
+      "denied": "Notifications are blocked in the browser settings.",
+      "failed": "The notification could not be turned on or sent."
+    }
   },
   "adminConfig": {
     "title": "System Configuration",
@@ -2239,6 +2317,7 @@
         "vivino": "This source sends a wine's producer, name and vintage to Vivino: changing it is confirmed.",
         "link": "This source opens the pages whose address members paste: changing it is confirmed."
       },
+      "assistant": "Confirm to open access to AI assistants",
       "ai": "This choice decides where members' photos and cellar data are sent."
     },
     "tabs": {
@@ -2334,7 +2413,8 @@
         "backup": "Backups",
         "network": "Public URL and network",
         "registration": "Sign-up",
-        "enrichment": "Complete records from websites"
+        "enrichment": "Complete records from websites",
+        "assistant": "AI assistants"
       },
       "fields": {
         "smtpEnabled": "Email sending",
@@ -2360,7 +2440,8 @@
         "accessMode": "Access mode",
         "registrationOpen": "New account sign-up",
         "enrichmentVivinoEnabled": "Vivino source",
-        "enrichmentLinkEnabled": "“Paste a link” source"
+        "enrichmentLinkEnabled": "“Paste a link” source",
+        "assistantEnabled": "AI assistants allowed"
       },
       "values": {
         "accessMode": {
@@ -2538,6 +2619,12 @@
       "off": "Off",
       "switchLabel": "{{source}}, {{state}}",
       "saved": "Sources saved."
+    },
+    "assistant": {
+      "title": "External AI assistants",
+      "description": "Lets each member connect their own AI assistant to the cellar. It can read and change the cellar (never delete). Every call is written to the audit log.",
+      "enabled": "Allow AI assistants",
+      "saved": "Setting saved"
     },
     "ai": {
       "title": "Artificial intelligence",
@@ -3023,7 +3110,8 @@
       "line": "Line {{number}} of {{total}}",
       "skip": "Skip this line",
       "otherCurrency": "On the receipt: {{price}} {{currency}} each. Enter the price in euros.",
-      "boughtAt": "Bought: {{details}}"
+      "boughtAt": "Bought: {{details}}",
+      "price": "Price of one"
     }
   },
   "unsavedChanges": {
@@ -3328,7 +3416,8 @@
       "showMore_other": "See the {{count}} others",
       "showLess": "See less",
       "needsReview": "To check after the update",
-      "level": "Level of this bottle"
+      "level": "Level of this bottle",
+      "paid": "paid {{price}}"
     },
     "gone": {
       "title": "Already drunk or gone",
@@ -3991,6 +4080,9 @@
     "missing_other": "{{count}} bottles in the cellar have no record yet, so no label.",
     "create": "Create the missing records",
     "empty": "No bottle with a record for this wine.",
+    "bulkAction": "Print labels",
+    "emptyMany": "No bottle with a record to label.",
+    "cellarAction": "Labels",
     "loadError": "The labels could not be loaded.",
     "localhost": "No public address is configured: these codes will only open on this device."
   },
@@ -4004,6 +4096,25 @@
     "inStock_other": "{{count}} bottles in the cellar",
     "unknown": "This label matches no bottle.",
     "error": "The bottle could not be taken out."
+  },
+  "pours": {
+    "title": "Serve a glass",
+    "serve": "{{volume}} ml",
+    "served": "{{volume}} ml served",
+    "failed": "The glass could not be recorded.",
+    "preservation": "Preservation",
+    "finishBy": "Finish by {{date}}",
+    "methods": {
+      "none": "Not said",
+      "recork": "Re-corked",
+      "vacuum": "Vacuum pump",
+      "stopper": "Sparkling stopper",
+      "inertGas": "Inert gas",
+      "coravin": "Coravin"
+    }
+  },
+  "readOnly": {
+    "notice": "Read-only account: you can look, but not change anything."
   },
   "ai": {
     "notice": {

@@ -93,7 +93,7 @@ export function productMatchesMapFilters(
   const max = filters.priceMax !== '' ? parseFloat(filters.priceMax) : NaN;
   if (!isNaN(min) || !isNaN(max)) {
     const priced = units.some((item) => {
-      const value = item.estimatedValue ?? item.purchasePrice ?? null;
+      const value = item.estimatedValue ?? item.purchasePrice ?? item.observedPrice ?? null;
       return value !== null && (isNaN(min) || value >= min) && (isNaN(max) || value <= max);
     });
     if (!priced) return false;

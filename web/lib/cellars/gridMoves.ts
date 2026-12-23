@@ -12,10 +12,10 @@ export function dropAction(dragged: GridCell, target: GridCell | null): 'move' |
 }
 
 /** The slot `slotId` moved to (`column`, `row`), as PATCH /api/slots/:id does. */
-export function moveSlot(lines: GridItem[], slotId: string, column: number, row: number): GridItem[] {
+export function moveSlot(lines: GridItem[], slotId: string, column: number, row: number, depth = 1): GridItem[] {
   return lines.map((line) => ({
     ...line,
-    slots: line.slots.map((slot) => (slot.id === slotId ? { ...slot, column, row } : slot)),
+    slots: line.slots.map((slot) => (slot.id === slotId ? { id: slot.id, column, row, ...(depth > 1 ? { depth } : {}) } : slot)),
   }));
 }
 

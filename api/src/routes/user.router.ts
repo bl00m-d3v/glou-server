@@ -12,8 +12,14 @@ import { prisma } from '../lib/prisma';
 import { channelPolicy, notificationService } from '../services/notification.service';
 import { systemConfigService } from '../services/system-config.service';
 import { auditLog } from '../services/audit.service';
+import { withoutMoney } from '../lib/viewer';
+import { trustDeviceSchema } from '../schemas/auth.schema';
+import { assistantTokenService } from '../services/assistant-token.service';
+import type { AssistantAccess } from '../../../shared/assistant';
 import { onboardingService } from '../services/onboarding.service';
 
+import { pushService } from '../services/push.service';
+import { pushSubscribeSchema, pushUnsubscribeSchema } from '../schemas/push.schema';
 const router = Router();
 
 /**
@@ -32,6 +38,56 @@ router.get('/me', authMiddleware, async (req: Request, res: Response) => {
  */
 router.get('/backup-codes', authMiddleware, async (req: Request, res: Response) => {
   res.json({ data: { remaining: await authService.countBackupCodes(req.userId) } });
+});
+
+// ─── Outside AI assistant (#997) ──────────────────────────────────────────────
+
+router.get('/assistant', authMiddleware, async (req: Request, res: Response) => {
+  const base = (await systemConfigService.getEffectivePublicUrl()).replace(/\/$/, '');
+  const data: AssistantAccess = {
+    enabled: await systemConfigService.isAssistantEnabled(),
+    ...await assistantTokenService.access(req.userId),
+    mcpUrl: `${base}/api/mcp`,
+    openApiUrl: `${base}/api/assistant/v1/openapi.json`,
+  };
+  res.json({ data });
+});
+
+router.post('/assistant/token', authMiddleware, passwordCheckLimiter, async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { password, code } = trustDeviceSchema.parse(req.body);
+    if (!(await systemConfigService.isAssistantEnabled())) {
+      res.status(403).json({ error: 'ASSISTANT_ACCESS_DISABLED' });
+      return;
+    }
+    const token = await authService.createAssistantToken(
+      req.userId, { userAgent: req.headers['user-agent'], ip: getClientIp(req) }, password, code,
+    );
+    void auditLog({ userId: req.userId, action: 'ASSISTANT_TOKEN_CREATE', status: 'success', ip: getClientIp(req) });
+    res.status(201).json({ data: { token } });
+  } catch (err: unknown) {
+    if (err instanceof ZodError) {
+      res.status(400).json({ error: 'VALIDATION_ERROR' });
+      return;
+    }
+    const msg = err instanceof Error ? err.message : '';
+    if (msg === 'INVALID_CREDENTIALS' || msg === 'INVALID_CODE') {
+      res.status(400).json({ error: msg });
+      return;
+    }
+    if (msg === '2FA_TEMPORARILY_LOCKED') {
+      res.status(429).json({ error: msg });
+      return;
+    }
+    next(err);
+  }
+});
+
+router.delete('/assistant/token', authMiddleware, async (req: Request, res: Response) => {
+  if (await assistantTokenService.revoke(req.userId)) {
+    void auditLog({ userId: req.userId, action: 'ASSISTANT_TOKEN_REVOKE', status: 'success', ip: getClientIp(req) });
+  }
+  res.json({ data: { ok: true } });
 });
 
 /**
@@ -194,7 +250,7 @@ router.get('/export', authMiddleware, async (req: Request, res: Response) => {
   const data = await authService.exportUserData(req.userId, categories);
   res.setHeader('Content-Disposition', 'attachment; filename="glou-export.json"');
   res.setHeader('Content-Type', 'application/json');
-  res.send(JSON.stringify(data, null, 2));
+  res.send(JSON.stringify(req.isViewer ? withoutMoney(data) : data, null, 2));
 });
 
 /**
@@ -331,6 +387,21 @@ router.get('/notifications', authMiddleware, async (req: Request, res: Response)
   });
 });
 
+// #1006: Web Push of one device.
+router.get('/push/key', authMiddleware, async (_req: Request, res: Response) => {
+  res.json({ data: { publicKey: await pushService.publicKey() } });
+});
+
+router.post('/push/subscriptions', authMiddleware, async (req: Request, res: Response) => {
+  await pushService.subscribe(req.userId, req.sessionId, pushSubscribeSchema.parse(req.body));
+  res.status(201).json({ data: { subscribed: true } });
+});
+
+router.post('/push/unsubscribe', authMiddleware, async (req: Request, res: Response) => {
+  await pushService.unsubscribe(req.userId, pushUnsubscribeSchema.parse(req.body).endpoint);
+  res.json({ data: { subscribed: false } });
+});
+
 /**
  * PATCH /api/user/notifications
  * Update notification preferences
@@ -389,7 +460,7 @@ const notificationTestLimiter = accountRequestLimit(NOTIFICATION_TESTS_PER_WINDO
  */
 router.post('/notifications/test/:channel', authMiddleware, notificationTestLimiter, async (req: Request, res: Response, next: NextFunction) => {
   const channel = routeParam(req.params.channel);
-  if (channel !== 'email' && channel !== 'webhook') {
+  if (channel !== 'email' && channel !== 'webhook' && channel !== 'push') {
     res.status(400).json({ error: 'UNKNOWN_CHANNEL' });
     return;
   }

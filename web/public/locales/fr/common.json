@@ -304,7 +304,11 @@
       "writtenOffAt": "Cassée, offerte ou perdue le",
       "writtenOffAt_cigar": "Cassé, offert ou perdu le",
       "needsReview": "Nombre à vérifier",
-      "isOwned": "Dans ma cave"
+      "isOwned": "Dans ma cave",
+      "currency": "Devise",
+      "paidPrice": "Montant payé",
+      "paidCurrency": "Devise du paiement",
+      "preservation": "Conservation"
     },
     "expertSection": {
       "title": "Champs avancés (collectionneur)"
@@ -528,7 +532,9 @@
       "deletionScheduled": "Suppression du compte programmée",
       "deletionCancelled": "Suppression programmée annulée",
       "deletionError": "Impossible de modifier la suppression programmée du compte",
-      "exportError": "Impossible d'exporter les données du membre"
+      "exportError": "Impossible d'exporter les données du membre",
+      "viewerSuccess": "Accès mis à jour",
+      "viewerError": "L'accès n'a pas pu être modifié"
     },
     "onboarding": {
       "completeError": "Impossible de terminer la configuration",
@@ -550,7 +556,8 @@
       "deleteError": "Impossible de supprimer définitivement",
       "emptySuccess": "Corbeille vidée",
       "emptyError": "Impossible de vider la corbeille"
-    }
+    },
+    "exchangeRate": "Taux de change indisponible : saisis le prix en euros, ou réessaie plus tard."
   },
   "auth": {
     "register": "Créer un compte",
@@ -589,7 +596,8 @@
       "2FA_TEMPORARILY_LOCKED": "Trop de codes incorrects. La vérification est bloquée pendant 15 minutes.",
       "TOKEN_INVALID_OR_EXPIRED": "Votre demande de connexion a expiré. Merci de vous identifier à nouveau.",
       "TOO_MANY_REQUESTS_one": "Trop de tentatives. Patientez {{count}} minute avant de réessayer.",
-      "TOO_MANY_REQUESTS_other": "Trop de tentatives. Patientez {{count}} minutes avant de réessayer."
+      "TOO_MANY_REQUESTS_other": "Trop de tentatives. Patientez {{count}} minutes avant de réessayer.",
+      "READ_ONLY_ACCOUNT": "Votre compte est en lecture seule."
     },
     "passwordStrength": {
       "weak": "Faible",
@@ -612,6 +620,14 @@
       "useAuthenticatorCode": "Utiliser le code de mon application d'authentification",
       "verify": "Vérifier",
       "back": "Retour"
+    },
+    "sso": {
+      "button": "Se connecter avec {{provider}}",
+      "errors": {
+        "failed": "La connexion avec le compte externe a échoué. Réessayez.",
+        "no-account": "Aucun compte ici ne correspond à ce compte externe. Demandez une invitation à votre administrateur.",
+        "unverified": "Votre compte externe n'a pas d'adresse e-mail vérifiée."
+      }
     }
   },
   "lock": {
@@ -760,7 +776,10 @@
       "offline": "Hors connexion, le plan se consulte seulement. Ranger, déplacer ou retirer une bouteille : disponible au retour de la connexion.",
       "notInStock_cigar": "Cette ligne n'est plus en cave : elle a été fumée ou sortie entre-temps.",
       "offline_cigar": "Hors connexion, le plan se consulte seulement. Ranger, déplacer ou retirer une boîte ou des cigares : disponible au retour de la connexion.",
-      "offline_mixed": "Hors connexion, le plan se consulte seulement. Ranger, déplacer ou retirer une bouteille, une boîte ou des cigares : disponible au retour de la connexion."
+      "offline_mixed": "Hors connexion, le plan se consulte seulement. Ranger, déplacer ou retirer une bouteille, une boîte ou des cigares : disponible au retour de la connexion.",
+      "behind": "(derrière)",
+      "front": "Devant",
+      "back": "Derrière"
     },
     "filterByType": "Filtrer par type",
     "filterByStatus": "Filtrer par état",
@@ -778,6 +797,20 @@
       "withAlerts": "Avec alertes",
       "noAlerts": "Sans alertes",
       "empty": "Cave vide"
+    },
+    "rack": {
+      "columnLabels": "Noms des colonnes (séparés par des virgules)",
+      "rowLabels": "Noms des rangées (séparés par des virgules)",
+      "columnPlaceholder": "A, B, C",
+      "rowPlaceholder": "Haut, Milieu, Bas",
+      "depth": "Profondeur",
+      "single": "Une bouteille par case",
+      "double": "Deux bouteilles, l’une derrière l’autre",
+      "disabledHint": "Touche les cases qui n’existent pas dans ton casier.",
+      "inside": "Rangé dans",
+      "insideNothing": "Rien",
+      "in": "dans {{name}}",
+      "contains": "Contient"
     }
   },
   "view": {
@@ -785,6 +818,7 @@
     "list": "Vue en liste",
     "map": "Plan de cave",
     "columns": {
+      "choose": "Colonnes",
       "cellar": "Cave",
       "peak": "Fenêtre de dégustation",
       "status": "Statut"
@@ -1033,7 +1067,32 @@
     "usernameInvalid": "De 3 à 30 caractères : lettres, chiffres, - et _.",
     "saveModeHint": "Les réglages s'enregistrent dès que vous les changez, sauf les champs texte : leur bouton dit ce qu'il enregistre.",
     "displayNameSave": "Enregistrer le nom affiché",
-    "leaveConfirm": "Un nom ou un slogan n'est pas enregistré. Quitter la page et le perdre ?"
+    "leaveConfirm": "Un nom ou un slogan n'est pas enregistré. Quitter la page et le perdre ?",
+    "assistant": {
+      "title": "Connecter votre assistant IA",
+      "description": "Donnez à votre assistant IA cette adresse et un jeton : il pourra chercher dans votre cave, proposer quoi ouvrir et noter ce que vous buvez ou achetez. Il ne peut rien supprimer.",
+      "descriptionReadOnly": "Donnez à votre assistant IA cette adresse et un jeton : il pourra chercher dans la cave et proposer quoi ouvrir. Il ne peut rien modifier et ne voit pas les prix.",
+      "mcpUrl": "Adresse MCP",
+      "openApiUrl": "Description de l'API (OpenAPI)",
+      "disabled": "Votre administrateur n'a pas activé l'accès des assistants IA.",
+      "tokenOnce": "Copiez ce jeton maintenant. Il ne sera plus affiché.",
+      "token": "Jeton",
+      "copy": "Copier",
+      "copied": "Copié",
+      "copyFailed": "La copie a échoué : sélectionnez le texte et copiez-le à la main.",
+      "createdOn": "Jeton créé le {{date}}",
+      "lastUsed": "Dernière utilisation le {{date}}",
+      "neverUsed": "Jamais utilisé",
+      "revoke": "Révoquer le jeton",
+      "create": "Créer un jeton",
+      "replace": "Remplacer le jeton",
+      "errors": {
+        "INVALID_CREDENTIALS": "Mot de passe incorrect",
+        "INVALID_CODE": "Code incorrect",
+        "ASSISTANT_ACCESS_DISABLED": "L'accès des assistants IA est désactivé",
+        "UNEXPECTED_ERROR": "Une erreur est survenue. Réessayez."
+      }
+    }
   },
   "admin": {
     "title": "Administration",
@@ -1087,7 +1146,12 @@
       "deletionScheduledOn": "Suppression le {{date}}",
       "exportData": "Exporter ses données",
       "exportConfirm": "Télécharger les données de {{username}} en fichier JSON, celui qu'il obtient depuis son profil ? Il contient des données personnelles : conservez-le en lieu sûr et ne le remettez qu'à lui.",
-      "removeLastAdmin": "C'est le dernier administrateur : donnez d'abord les droits d'administrateur à un autre membre."
+      "removeLastAdmin": "C'est le dernier administrateur : donnez d'abord les droits d'administrateur à un autre membre.",
+      "viewerConfirm": "{{name}} pourra seulement regarder : ni ajout, ni modification, ni suppression, et aucun prix.",
+      "editorConfirm": "{{name}} pourra de nouveau ajouter, modifier et supprimer, et verra les prix.",
+      "makeViewer": "Passer en lecture seule",
+      "makeEditor": "Autoriser les modifications",
+      "readOnly": "Lecture seule"
     },
     "auditLog": {
       "filters": {
@@ -1177,7 +1241,11 @@
         "TASTING_BULK_DELETE": "Dégustations supprimées en une fois",
         "ADMIN_MEMBER_DELETE": "Membre supprimé par un administrateur",
         "ADMIN_DELETION_SCHEDULE": "Suppression de compte programmée ou annulée par un administrateur",
-        "ADMIN_MEMBER_EXPORT": "Données d'un membre exportées par un administrateur"
+        "ADMIN_MEMBER_EXPORT": "Données d'un membre exportées par un administrateur",
+        "ADMIN_VIEWER_CHANGE": "Accès en lecture seule modifié",
+        "ASSISTANT_TOKEN_CREATE": "Jeton d'assistant IA créé",
+        "ASSISTANT_TOKEN_REVOKE": "Jeton d'assistant IA révoqué",
+        "ASSISTANT_CALL": "Appel d'un assistant IA"
       },
       "statuses": {
         "success": "Réussi",
@@ -2174,7 +2242,10 @@
       "security": "Sécurité du compte",
       "backup": "Échec des sauvegardes",
       "members": "Comptes des membres (demandes de suppression et suppressions)",
-      "backupAutomaticOff": "Les sauvegardes automatiques sont désactivées : seule une sauvegarde manuelle, ou la copie prise avant une restauration, peut encore échouer et vous alerter."
+      "backupAutomaticOff": "Les sauvegardes automatiques sont désactivées : seule une sauvegarde manuelle, ou la copie prise avant une restauration, peut encore échouer et vous alerter.",
+      "drink_now": "Vin à boire cette année",
+      "opened": "Bouteille ouverte à finir",
+      "digest": "Résumé chaque lundi"
     },
     "quietHours": {
       "title": "Plage silencieuse",
@@ -2196,7 +2267,14 @@
     },
     "saved": "Préférences enregistrées.",
     "saveError": "Ce réglage n'a pas pu être enregistré. Réessayez.",
-    "loadError": "Vos préférences de notification n'ont pas pu être chargées."
+    "loadError": "Vos préférences de notification n'ont pas pu être chargées.",
+    "push": {
+      "title": "Notifications sur cet appareil",
+      "description": "Ce navigateur ou cette application reçoit les notifications cochées ci-dessous.",
+      "unsupported": "Ce navigateur ne le permet pas. Sur iPhone, installe d’abord Glou sur l’écran d’accueil.",
+      "denied": "Les notifications sont bloquées dans les réglages du navigateur.",
+      "failed": "La notification n’a pas pu être activée ou envoyée."
+    }
   },
   "adminConfig": {
     "title": "Configuration système",
@@ -2241,6 +2319,7 @@
         "vivino": "Cette source envoie le producteur, le nom et le millésime d'un vin à Vivino : sa modification est confirmée.",
         "link": "Cette source ouvre les pages dont les membres collent l'adresse : sa modification est confirmée."
       },
+      "assistant": "Confirmez pour ouvrir l'accès aux assistants IA",
       "ai": "Ce choix décide où partent les photos et les données de cave des membres."
     },
     "tabs": {
@@ -2336,7 +2415,8 @@
         "backup": "Sauvegardes",
         "network": "URL publique et réseau",
         "registration": "Inscription",
-        "enrichment": "Compléter les fiches depuis des sites"
+        "enrichment": "Compléter les fiches depuis des sites",
+        "assistant": "Assistants IA"
       },
       "fields": {
         "smtpEnabled": "Envoi d'e-mails",
@@ -2362,7 +2442,8 @@
         "accessMode": "Mode d'accès",
         "registrationOpen": "Inscription de nouveaux comptes",
         "enrichmentVivinoEnabled": "Source Vivino",
-        "enrichmentLinkEnabled": "Source « Coller un lien »"
+        "enrichmentLinkEnabled": "Source « Coller un lien »",
+        "assistantEnabled": "Assistants IA autorisés"
       },
       "values": {
         "accessMode": {
@@ -2540,6 +2621,12 @@
       "off": "Désactivé",
       "switchLabel": "{{source}}, {{state}}",
       "saved": "Sources enregistrées."
+    },
+    "assistant": {
+      "title": "Assistants IA externes",
+      "description": "Permet à chaque membre de connecter son propre assistant IA à la cave. Il peut lire et modifier la cave (jamais supprimer). Chaque appel est inscrit au journal d'audit.",
+      "enabled": "Autoriser les assistants IA",
+      "saved": "Réglage enregistré"
     },
     "ai": {
       "title": "Intelligence artificielle",
@@ -3025,7 +3112,8 @@
       "line": "Ligne {{number}} sur {{total}}",
       "skip": "Passer cette ligne",
       "otherCurrency": "Sur le ticket : {{price}} {{currency}} l'unité. Saisissez le prix en euros.",
-      "boughtAt": "Acheté : {{details}}"
+      "boughtAt": "Acheté : {{details}}",
+      "price": "Prix à l'unité"
     }
   },
   "unsavedChanges": {
@@ -3330,7 +3418,8 @@
       "showMore_other": "Voir les {{count}} autres",
       "showLess": "Voir moins",
       "needsReview": "À vérifier après la mise à jour",
-      "level": "Niveau de cette bouteille"
+      "level": "Niveau de cette bouteille",
+      "paid": "payé {{price}}"
     },
     "gone": {
       "title": "Déjà bues ou parties",
@@ -3993,6 +4082,9 @@
     "missing_other": "{{count}} bouteilles en cave n’ont pas encore de fiche, donc pas d’étiquette.",
     "create": "Créer les fiches manquantes",
     "empty": "Aucune bouteille avec fiche pour ce vin.",
+    "bulkAction": "Imprimer les étiquettes",
+    "emptyMany": "Aucune bouteille avec fiche à étiqueter.",
+    "cellarAction": "Étiquettes",
     "loadError": "Les étiquettes n’ont pas pu être chargées.",
     "localhost": "Aucune adresse publique n’est configurée : ces codes ne s’ouvriront que sur cet appareil."
   },
@@ -4006,6 +4098,25 @@
     "inStock_other": "{{count}} bouteilles en cave",
     "unknown": "Cette étiquette ne correspond à aucune bouteille.",
     "error": "La bouteille n’a pas pu être sortie."
+  },
+  "pours": {
+    "title": "Servir un verre",
+    "serve": "{{volume}} ml",
+    "served": "{{volume}} ml servis",
+    "failed": "Le verre n’a pas pu être enregistré.",
+    "preservation": "Conservation",
+    "finishBy": "À finir avant le {{date}}",
+    "methods": {
+      "none": "Non précisée",
+      "recork": "Rebouchée",
+      "vacuum": "Pompe à vide",
+      "stopper": "Bouchon à effervescent",
+      "inertGas": "Gaz inerte",
+      "coravin": "Coravin"
+    }
+  },
+  "readOnly": {
+    "notice": "Compte en lecture seule : vous pouvez consulter, mais rien modifier."
   },
   "ai": {
     "notice": {
