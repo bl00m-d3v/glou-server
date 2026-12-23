@@ -37,7 +37,7 @@ export function GuestPageContent({ token }: { token: string }) {
 
   const inventoryQuery = useQuery<GuestItem[], Error>({
     queryKey: qk.guest.inventory(token),
-    queryFn: () => guestClient.getInventory(token) as Promise<GuestItem[]>,
+    queryFn: () => guestClient.getInventory(token),
     retry: false,
   });
 

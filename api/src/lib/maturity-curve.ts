@@ -8,7 +8,7 @@
  *
  * The index is fully deterministic — it is derived from the window bounds and
  * the constants below, with no third-party input. It is a decision aid, NOT
- * an oenological fact (see .vibe/features/.../FEAT-86/feature.md).
+ * an oenological fact (FEAT-86).
  *
  * Single source of truth. Consumers:
  *  - alert.service.ts            — readiness shown alongside the coarse AlertStatus

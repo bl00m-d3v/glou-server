@@ -3,7 +3,7 @@ import { BudgetEnvelopeCreateInput, BudgetEnvelopePatchInput } from '../schemas/
 import { itemSpend } from '../lib/finished-item';
 
 /**
- * ISSUE_142: budget envelopes are household-wide, not personal. `userId` on
+ * #215: budget envelopes are household-wide, not personal. `userId` on
  * BudgetEnvelope is an audit-only field (who created the envelope), exactly
  * like `userId` on InventoryItem — it is never used to scope what a caller
  * can list, read, edit, delete, or count against. Every member of the

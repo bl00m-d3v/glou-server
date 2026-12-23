@@ -99,7 +99,7 @@ function toSuggestion(item: SourceItem, reason: SuggestionReason): ConsumptionSu
     cellarId: item.cellarId,
     // Computed on read, never read back from the denormalised column: that
     // column is only refreshed on edit and on the daily maintenance pass, so
-    // it can lag behind the current year (ISSUE_033).
+    // it can lag behind the current year (#106).
     alertStatus: familyAlertStatus(product),
     isOpened: item.isOpened,
     fillLevel: item.fillLevel,

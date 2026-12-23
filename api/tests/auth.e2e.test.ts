@@ -67,7 +67,7 @@ function baseUserRecord(overrides: Record<string, unknown> = {}) {
     isTwoFactorEnabled: false,
     twoFactorSecret: null as string | null,
     backupCodes: [] as string[],
-    // ISSUE_043: per-account 2FA brute-force counters.
+    // #116: per-account 2FA brute-force counters.
     twoFactorFailedAttempts: 0,
     twoFactorLockedUntil: null as Date | null,
     deletionRequestedAt: null,
@@ -115,7 +115,7 @@ describe('Auth e2e smoke test (register -> login -> 2FA)', () => {
       if (!store) throw new Error('NOT_FOUND');
       // Resolve Prisma's atomic-number operators the same way the real client
       // would, so `{ increment: 1 }` lands as a number and not as the operator
-      // object itself (ISSUE_043 counts 2FA failures that way).
+      // object itself (#116 counts 2FA failures that way).
       const resolved: Record<string, unknown> = {};
       for (const [key, value] of Object.entries(data as Record<string, unknown>)) {
         if (value && typeof value === 'object' && 'increment' in (value as object)) {

@@ -36,7 +36,7 @@ export const gotifyService = {
    * saved in Administration): member notifications, the member's test and the
    * admin's test. Off or not configured: nothing is sent.
    *
-   * ISSUE_048: the URL is checked with `lib/ssrf.ts` (HTTPS, public
+   * #121: the URL is checked with `lib/ssrf.ts` (HTTPS, public
    * addresses only) before each call, not only when the admin saves it (a
    * URL saved before that guard existed, or a DNS answer that changed).
    * #599: that check covers this one address only, so redirects are not

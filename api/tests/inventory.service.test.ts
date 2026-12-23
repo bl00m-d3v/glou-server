@@ -153,7 +153,7 @@ describe('InventoryService', () => {
     expect(result.truncated).toBe(false);
   });
 
-  // ISSUE_083: a ceiling with a `truncated` flag, not a silent cutoff.
+  // #156: a ceiling with a `truncated` flag, not a silent cutoff.
   it('listInventory - flags truncated past its ceiling (FEAT-123: read by batches)', async () => {
     const mockItems = Array.from({ length: INVENTORY_LIST_LIMIT + 1 }, (_, i) => unitRow({ id: `b${i}` }));
     vi.mocked(prisma.inventoryItem.findMany).mockImplementation((async ({ take, cursor, skip }: { take: number; cursor?: { id: string }; skip?: number }) => {
@@ -851,7 +851,7 @@ describe('InventoryService', () => {
     });
   });
 
-  // ─── ISSUE_034: a bulk action is a user action ───────────────────────────
+  // ─── #107: a bulk action is a user action ───────────────────────────
 
   /**
    * Wires the mocked `$transaction` to run its callback against a fake
@@ -1576,7 +1576,7 @@ describe('InventoryService', () => {
     });
   });
 
-  // ISSUE_096: a purged item's local photo must be deleted from disk too —
+  // #169: a purged item's local photo must be deleted from disk too —
   // only when it's actually local (uploads/products/*), never an external URL.
   describe('purgeTrashed', () => {
     // #471 (lot Z): a photo belongs to a family; a purged unit carries none.

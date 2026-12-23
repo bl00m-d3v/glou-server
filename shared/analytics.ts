@@ -39,7 +39,7 @@ export interface MaturityPlanning {
   ready: { count: number; percent: number };
   atPeak: { count: number; percent: number };
   pastPeak: { count: number; percent: number };
-  /** ISSUE_100: items with no peak-maturity window, not tracked for readiness at all. */
+  /** #173: items with no peak-maturity window, not tracked for readiness at all. */
   noWindow: { count: number; percent: number };
 }
 
@@ -74,7 +74,7 @@ export interface MovementStats {
 }
 
 /**
- * ISSUE_035/ISSUE_104: the from/to range narrows the movement counters only;
+ * #108/#177: the from/to range narrows the movement counters only;
  * every other aggregate describes the cellar as it stands today. The scope is
  * part of the contract so the web can say so.
  */

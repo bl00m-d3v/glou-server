@@ -187,7 +187,7 @@ export const CellarDashboard: React.FC = () => {
     return result;
   }, [cellars, typeFilter, statusFilter]);
   const [formData, setFormData] = useState<FormData>(EMPTY_CELLAR_FORM);
-  // ISSUE_119: values the form opened with, to detect unsaved input on close.
+  // #192: values the form opened with, to detect unsaved input on close.
   const [formBaseline, setFormBaseline] = useState<FormData>(EMPTY_CELLAR_FORM);
   // #657: Save stays clickable; a click with the name empty shows the field in red.
   const [formTried, setFormTried] = useState(false);
@@ -233,7 +233,7 @@ export const CellarDashboard: React.FC = () => {
     setOpenForm(false);
   };
 
-  // ISSUE_119: a backdrop click or Escape must not silently drop a started entry.
+  // #192: a backdrop click or Escape must not silently drop a started entry.
   const formGuard = useUnsavedChangesGuard({
     isOpen: openForm,
     isDirty: isFormDirty(formBaseline, formData),

@@ -26,7 +26,7 @@ interface ThemeModeContextValue {
 const ThemeModeContext = createContext<ThemeModeContextValue | null>(null);
 
 /**
- * Single source of truth for light/dark mode (ISSUE_112). Mounted once by
+ * Single source of truth for light/dark mode (#185). Mounted once by
  * ThemeWrapper so the sidebar toggle, the profile page and the pre-paint
  * inline script all agree on one state.
  */

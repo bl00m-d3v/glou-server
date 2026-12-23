@@ -248,7 +248,7 @@ export interface ProductView extends ProductDescription, ProductSourceReadings {
   items: ItemView[];
 }
 
-/** Response of GET /api/products, capped like the flat list (ISSUE_083). */
+/** Response of GET /api/products, capped like the flat list (#156). */
 export interface ProductList {
   data: ProductView[];
   /** More families exist than the cap: the list is not the whole inventory. */
@@ -294,7 +294,7 @@ export interface ProductHistoryEntry {
   /** #695: null once the member was deleted for good (actorName keeps their name). */
   actorId: string | null;
   actorName: string;
-  /** ISSUE_483: the change came through a guest share link. */
+  /** #483: the change came through a guest share link. */
   viaGuest?: boolean;
   /** The unit changed; null for a change of the description itself. */
   itemId: string | null;

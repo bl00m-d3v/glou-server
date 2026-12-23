@@ -1,3 +1,4 @@
+import { bottleSizeText } from './bottle-size.schema';
 import { z } from 'zod';
 import { distinctFromSchema } from './product.schema';
 import { unitPrice } from './stock.schema';
@@ -51,7 +52,7 @@ export const convertToInventorySchema = z.object({
   purchasePrice: unitPrice.optional().nullable(),
   purchasePlace: z.string().max(200).optional().nullable(),
   cellarId: z.string().optional().nullable(),
-  bottleSize: z.string().max(50).optional().nullable(),
+  bottleSize: bottleSizeText.optional().nullable(),
   // #471 (FEAT-92): the number bought, one group; the wish's `targetQuantity` when absent.
   quantity: z.number().int().min(1).max(1000).optional().nullable(),
   // #471 (FEAT-97): "Vous avez déjà ce vin" — the known wine the bottles join

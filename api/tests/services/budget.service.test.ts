@@ -22,7 +22,7 @@ import {
 
 beforeEach(() => vi.clearAllMocks());
 
-describe('budget envelope lookups (household-wide, ISSUE_142)', () => {
+describe('budget envelope lookups (household-wide, #215)', () => {
   it('updateBudgetEnvelope returns null when the envelope does not exist', async () => {
     vi.mocked(prisma.budgetEnvelope.findFirst).mockResolvedValue(null);
     expect(await updateBudgetEnvelope('e1', { amount: 10 })).toBeNull();

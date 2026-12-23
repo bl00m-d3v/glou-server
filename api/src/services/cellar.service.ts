@@ -15,7 +15,7 @@ export interface CellarGrid {
 }
 
 /**
- * ISSUE_239 + #573 + #471 (FEAT-96): a cellar card counts and values what the
+ * #433 + #573 + #471 (FEAT-96): a cellar card counts and values what the
  * cellar still holds, in bottles and cigars (`itemUnits`) and with the value
  * rule of the analytics (`itemValue`, #594) — the same figures as the sidebar
  * and the analytics. A finished or written-off unit stays in the inventory for

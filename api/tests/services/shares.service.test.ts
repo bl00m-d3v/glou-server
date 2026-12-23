@@ -63,7 +63,7 @@ function shareRow(overrides: Record<string, unknown> = {}) {
   };
 }
 
-describe('sharesService.create — scope id existence (ISSUE_046)', () => {
+describe('sharesService.create — scope id existence (#119)', () => {
   it('rejects when a cellarId does not exist', async () => {
     vi.mocked(prisma.cellar.count).mockResolvedValue(1); // only 1 of the 2 requested ids is real
 
@@ -386,7 +386,7 @@ describe('sharesService.getInventoryForShare — price/notes masking (security)'
     });
   });
 
-  // ISSUE_172: defense in depth. The money-fields-as-number Prisma result
+  // #330: defense in depth. The money-fields-as-number Prisma result
   // extension (lib/prisma.ts) computes purchasePrice/estimatedValue from
   // the raw column regardless of what the caller's `select` asked for —
   // this simulates that worst case (the field comes back anyway) and
@@ -420,7 +420,7 @@ describe('sharesService.getInventoryForShare — price/notes masking (security)'
 describe('sharesService.getItemForShare', () => {
   it('returns null when the item is outside the share scope (security)', async () => {
     // A real DB would simply not match the row — mirrored here as findFirst
-    // resolving to null instead of filtering a loaded array in JS (ISSUE_082).
+    // resolving to null instead of filtering a loaded array in JS (#155).
     vi.mocked(prisma.inventoryItem.findFirst).mockResolvedValue(null as never);
 
     const result = await sharesService.getItemForShare(

@@ -1,4 +1,5 @@
 'use client';
+import { BottleSizeSelect } from '@/components/inventory/BottleSizeSelect';
 import React, { useState, useEffect, useRef } from 'react';
 import { flushSync } from 'react-dom';
 import {
@@ -180,7 +181,7 @@ export function InventoryForm({
   // FEAT-95: closed boxes or single cigars — kept apart from the values, an
   // empty box size being typed in is not "single cigars".
   const [cigarStorage, setCigarStorage] = useState<CigarStorage>(() => storageOf(initialValues));
-  // ISSUE_119: snapshot of the values the form opened with, used to tell
+  // #192: snapshot of the values the form opened with, used to tell
   // whether closing now would throw away something the user typed.
   const [baseline, setBaseline] = useState<Partial<InventoryItem>>(startValues);
   const [submitAttempted, setSubmitAttempted] = useState(false);
@@ -352,7 +353,7 @@ export function InventoryForm({
   // #657: the message goes once the fields are right or the form is closed.
   const notifyInvalid = useValidationNotice(canSave || !open);
 
-  // ISSUE_119: closing a half-filled form must never discard the entry silently.
+  // #192: closing a half-filled form must never discard the entry silently.
   const baselineCollectionIds = initialValues?.collections?.map(c => c.id) ?? [];
   const isDirty = isFormDirty(baseline, values)
     || !haveSameIds(baselineCollectionIds, selectedCollections.map(c => c.id));
@@ -682,12 +683,11 @@ export function InventoryForm({
                           }))}
                           min={1} max={MAX_COPIES}
                         />
-                        <Input
+                        <BottleSizeSelect
                           label={t('inventory.fields.bottleSize')}
-                          variant="bordered"
-                          size="sm"
+                          category={values.category ?? ''}
                           value={values.bottleSize ?? ''}
-                          onValueChange={(v) => setField('bottleSize', v)}
+                          onChange={(v) => setField('bottleSize', v)}
                         />
                         <ParsedNumberInput decimal
                           data-testid="inventory-unit-price-input"

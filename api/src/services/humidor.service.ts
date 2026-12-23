@@ -10,7 +10,7 @@ import { RecordHumidorReadingInput } from '../schemas/humidor.schema';
 // the pre-existing `temperature` notification category ("Variations
 // température/hygrométrie" in the FEAT-32 preferences UI).
 //
-// ISSUE_027: a reading only gets recorded by a human typing a value in, and
+// #99: a reading only gets recorded by a human typing a value in, and
 // the resulting alert used to go only to that same person — i.e. the app
 // told someone a number they had just taught it, and nobody else ever heard
 // about it. Two fixes, matching the audit's suggested direction:
@@ -95,7 +95,7 @@ export const humidorService = {
  * Fans a single event out to every active member, each in their own
  * notification-preference language — same pattern as
  * `backup.service.ts#notifyAdminsOfBackupFailure`, minus the `isAdmin`
- * filter (ISSUE_027: a humidor is shared household equipment, every member
+ * filter (#99: a humidor is shared household equipment, every member
  * who might walk down and check on it should hear about a drift).
  */
 async function notifyAllMembers(
@@ -145,7 +145,7 @@ export interface HumidorDriftCheckResult {
 }
 
 /**
- * Daily sweep (ISSUE_027) over every cellar with a configured target range:
+ * Daily sweep (#99) over every cellar with a configured target range:
  * catches the case no entry-time check can, because no entry ever happened
  * — nobody opened the app during the whole holiday, so the drift that
  * occurred along the way produced no reading and therefore no alert at all.

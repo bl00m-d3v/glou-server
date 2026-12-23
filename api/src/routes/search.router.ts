@@ -92,7 +92,7 @@ router.get('/products', authMiddleware, async (req, res) => {
     res.json({ data: results });
   } catch (error) {
     // Best-effort enrichment: an empty list is a valid answer, but the upstream
-    // failure still has to be visible in the logs (ISSUE_063).
+    // failure still has to be visible in the logs (#136).
     console.warn('[search] product suggestions unavailable:', error);
     res.json({ data: [] });
   }
@@ -141,7 +141,7 @@ if (!fs.existsSync(PRODUCTS_UPLOAD_DIR)) {
 const productImageUpload = multer({
   storage: multer.diskStorage({
     destination: (_req, _file, cb) => cb(null, PRODUCTS_UPLOAD_DIR),
-    // ISSUE_049: the extension must come from the validated mimetype, never
+    // #122: the extension must come from the validated mimetype, never
     // from the client-supplied filename — a file declared `image/png` but
     // named `x.html` would otherwise be stored (and served as-is by
     // express.static) with the client's own extension.
@@ -166,7 +166,7 @@ const REMOTE_IMAGE_STATUS: Record<RemoteImageFailure, number> = {
 };
 
 // GET /api/search/images?q=...&category=...
-// ISSUE_228: scrapes DuckDuckGo's image search HTML/JSON endpoints — there is
+// #401: scrapes DuckDuckGo's image search HTML/JSON endpoints — there is
 // no official image-search API this project uses instead. That's a known,
 // accepted risk: it can break without notice on a DuckDuckGo-side change
 // (the `unavailable: true` flag and the console.warn calls below exist so a

@@ -35,7 +35,7 @@ own platform (`linuxmusl-x64` or `linuxmusl-arm64` on Alpine).
 
 ## API image (`api/`)
 
-300 packages.
+301 packages.
 
 | Package | Version | Licence | Source |
 |---|---|---|---|
@@ -324,6 +324,7 @@ own platform (`linuxmusl-x64` or `linuxmusl-arm64` on Alpine).
 | type-is | 2.1.0 | MIT | jshttp/type-is |
 | typescript | 5.9.3 | Apache-2.0 | https://github.com/microsoft/TypeScript |
 | ua-parser-js | 1.0.41 | MIT | https://github.com/faisalman/ua-parser-js |
+| undici | 7.30.5 | MIT | https://github.com/nodejs/undici |
 | undici-types | 7.24.6 | MIT | https://github.com/nodejs/undici |
 | unpipe | 1.0.0 | MIT | stream-utils/unpipe |
 | uuid | 11.1.1 | MIT | https://github.com/uuidjs/uuid |

@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 
-// ISSUE_044 non-regression: a password reset by email is the path taken by
+// #117 non-regression: a password reset by email is the path taken by
 // someone who believes their account is compromised. It must cut every other
 // way in — sessions AND trusted devices (which skip the 2FA challenge for 30
 // days) — and warn the owner, exactly like the in-profile password change.
@@ -67,7 +67,7 @@ beforeEach(() => {
   }) as never);
 });
 
-describe('passwordResetService.resetPassword (ISSUE_044)', () => {
+describe('passwordResetService.resetPassword (#117)', () => {
   const validRecord = {
     userId: 'u1',
     tokenHash: 'hash',

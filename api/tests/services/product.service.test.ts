@@ -167,7 +167,7 @@ describe('productService.list (D9)', () => {
     });
   });
 
-  // ISSUE_083: a ceiling with a `truncated` flag, not a silent cutoff.
+  // #156: a ceiling with a `truncated` flag, not a silent cutoff.
   it('caps the list at its ceiling and says so (FEAT-123: read by batches)', async () => {
     const rows = Array.from({ length: PRODUCT_LIST_LIMIT + 1 }, (_, i) => ({ ...family({ id: `p${i}` }), items: [] }));
     vi.mocked(prisma.product.findMany).mockImplementation((async ({ take, cursor, skip }: { take: number; cursor?: { id: string }; skip?: number }) => {

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { LANGUAGES } from '../../../shared/auth';
 import { PASSWORD_MIN_LENGTH } from '../../../shared/auth';
 
 // A 2FA code is either a 6-digit TOTP or a 20-hex-char backup code
@@ -22,7 +23,7 @@ export const registerSchema = z.object({
   displayName: z.string().max(60).optional().or(z.literal('')),
   // #529: the language the sign-up page was shown in, so the account does
   // not switch to the French default right after registration.
-  language: z.enum(['FR', 'EN']).optional(),
+  language: z.enum(LANGUAGES).optional(),
 });
 
 export type RegisterInput = z.infer<typeof registerSchema>;
@@ -58,7 +59,7 @@ export const verify2faSchema = z.object({
   trustDevice: z.boolean().optional().default(false),
 });
 
-// ISSUE_045: a trusted device is a lasting (30-day, self-renewing) 2FA
+// #118: a trusted device is a lasting (30-day, self-renewing) 2FA
 // bypass — the one mechanism in the app that durably weakens
 // authentication, and previously the only one that re-asked for nothing.
 // Same shape as turnOff2faSchema: password always required, the TOTP code

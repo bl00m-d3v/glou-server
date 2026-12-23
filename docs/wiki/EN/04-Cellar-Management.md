@@ -2,6 +2,11 @@
 
 **TL;DR**: Organize your bottles by storage zone (aging, service, display).
 
+* **Bookmark a filtered list**: the search, filters and sort are kept in the page address.
+* **Wine list for a dinner**: the **Wine list** button of the bottles page shows the bottles in stock (no cigars), grouped by type, country or region, and prints them. Prices are hidden unless you tick **Show prices**.
+* **A record per bottle** (optional, not for cigars): in the wine's page, **Bottle records** keeps the date, source, price and note of one bottle, and marks it drunk, given away or lost. It never changes the number of bottles; when fewer bottles are left than have a record, Glou asks which one left.
+* **QR labels**: **QR labels** under a wine's bottle records prints one label per recorded bottle (the browser can also save a PDF). Scanning it with a phone signed in to Glou opens that bottle; **Drink it** takes it out. A label alone gives no access.
+
 ## Prerequisites
 - An active user account.
 - Being logged into the application.

@@ -27,11 +27,11 @@ beforeEach(() => {
   vi.mocked(prisma.$transaction).mockImplementation(((callback: (tx: unknown) => unknown) => callback(prisma)) as never);
 });
 
-// ISSUE_239 + #573: a cellar counts and values what it still holds. A
+// #433 + #573: a cellar counts and values what it still holds. A
 // finished bottle (opened, nothing left) stays in the inventory for its
 // history, but is neither counted in `bottles`/`cigars`, nor valued,
 // nor drawn on the map.
-describe('CellarService — finished bottles are not in stock (ISSUE_239, #573)', () => {
+describe('CellarService — finished bottles are not in stock (#433, #573)', () => {
   /** The in-stock scope, spelled out to pin the SQL shape (lib/finished-item.ts). */
   const IN_STOCK_SCOPE = {
     deletedAt: null,

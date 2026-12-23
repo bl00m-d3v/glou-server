@@ -1,4 +1,5 @@
 'use client';
+import type { DateFormat, Language, TempUnit, Theme } from '@shared/auth';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { clearOfflineData } from '@/lib/offline/db';
@@ -92,7 +93,7 @@ export function useRegister() {
   return useMutation<
     PublicUser,
     Error,
-    { username: string; email: string; password: string; language?: 'FR' | 'EN' }
+    { username: string; email: string; password: string; language?: Language }
   >({
     // Said by the sign-up form.
     meta: { handlesError: true },
@@ -180,7 +181,7 @@ export function useUpdateProfile() {
       queryClient.setQueryData<PublicUser | null>(ME_KEY, updatedUser);
     },
     // Success is already acknowledged inline by the profile page; only the
-    // failure path was silent (ISSUE_120).
+    // failure path was silent (#193).
     onError: (error) => notifyError('profile.saveError', undefined, error),
   });
 }
@@ -229,7 +230,7 @@ export function useDeleteAvatar() {
 
 export function useUpdateEmail() {
   const queryClient = useQueryClient();
-  // The current password is required server-side (ISSUE_042): changing the
+  // The current password is required server-side (#115): changing the
   // account email reroutes the password-reset channel.
   return useMutation<PublicUser, Error, { email: string; currentPassword: string }>({
     // Said by the form (AccountSecurity).
@@ -283,11 +284,11 @@ export function useUpdatePreferences() {
     PublicUser,
     Error,
     {
-      theme?: 'LIGHT' | 'DARK' | 'SYSTEM';
-      language?: 'FR' | 'EN';
-      tempUnit?: 'CELSIUS' | 'FAHRENHEIT';
+      theme?: Theme;
+      language?: Language;
+      tempUnit?: TempUnit;
       accentColor?: string;
-      dateFormat?: 'SYSTEM' | 'H24' | 'H12';
+      dateFormat?: DateFormat;
       autoLockDelayMin?: 5 | 15 | 30 | null;
       expertMode?: boolean;
     }
@@ -425,7 +426,7 @@ export function useTrustedDevice(enabled: boolean) {
   });
 }
 
-// ISSUE_045: a trusted device is a lasting (30-day, self-renewing) 2FA
+// #118: a trusted device is a lasting (30-day, self-renewing) 2FA
 // bypass — minting one now re-confirms identity (password, plus a TOTP/
 // backup code when 2FA is enabled) the same way turning 2FA off does.
 export function useTrustDevice() {

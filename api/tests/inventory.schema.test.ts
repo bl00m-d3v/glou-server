@@ -69,7 +69,7 @@ describe('inventoryInputSchema', () => {
   });
 
   // #471 (FEAT-95): a cigar is stored as a group — N closed boxes or N
-  // single cigars, never none (ISSUE_101's emptied box is now a finished one).
+  // single cigars, never none (#101's emptied box is now a finished one).
   it('rejects a cigar with quantity 0', () => {
     const result = inventoryInputSchema.safeParse({
       category: 'cigar',

@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
 import { useUnsavedChangesGuard } from './useUnsavedChangesGuard';
 
-describe('useUnsavedChangesGuard (ISSUE_119)', () => {
+describe('useUnsavedChangesGuard (#192)', () => {
   it('keeps the modal dismissable while the form is untouched', () => {
     const onClose = vi.fn();
     const { result } = renderHook(() =>

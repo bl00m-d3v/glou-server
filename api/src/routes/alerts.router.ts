@@ -11,7 +11,7 @@ router.use(authMiddleware);
 
 // ─── GET /api/alerts ──────────────────────────────────────────────────────────
 
-// ISSUE_087: a plain read used to write an audit-log row on every request —
+// #160: a plain read used to write an audit-log row on every request —
 // no traceability value for "someone listed the alerts".
 router.get('/', async (_req: Request, res: Response): Promise<void> => {
   const alerts = await getAlerts();

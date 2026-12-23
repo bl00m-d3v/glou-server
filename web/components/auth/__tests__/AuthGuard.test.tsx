@@ -133,11 +133,11 @@ describe('AuthGuard keeps the app unreachable under an overlay (#200)', () => {
   });
 });
 
-// ISSUE_389: children used to wait for `/me` to resolve before mounting at
+// #389: children used to wait for `/me` to resolve before mounting at
 // all (a full-screen spinner in its place), so every page's own data
 // requests (inventory, cellars, ...) were serialized behind it even though
 // they don't need its response to fire.
-describe('AuthGuard mounts children while /me is still loading (ISSUE_389)', () => {
+describe('AuthGuard mounts children while /me is still loading (#389)', () => {
   it('renders children immediately instead of a blocking spinner', () => {
     state.isLoading = true;
     render(<AuthGuard><button data-testid="app">inventory</button></AuthGuard>);

@@ -3874,5 +3874,80 @@
     "message": "Glou déménage : les prochaines versions seront publiées uniquement sous {{api}} et {{web}}. Remplacez « jackthomasanderson » par « bl00m-d3v » dans votre docker-compose.yml pour continuer à recevoir les mises à jour.",
     "link": "Glou sur GitHub",
     "dismiss": "Masquer pour cette session"
+  },
+  "bottleSizes": {
+    "piccolo": "Piccolo",
+    "fillette": "Fillette",
+    "clavelin": "Clavelin",
+    "bottle": "Bouteille",
+    "magnum": "Magnum (2 bouteilles)",
+    "jeroboam": "Jéroboam (4 bouteilles)",
+    "rehoboam": "Réhoboam (6 bouteilles)",
+    "jeroboamBordeaux": "Jéroboam bordelais",
+    "mathusalem": "Mathusalem (8 bouteilles)",
+    "salmanazar": "Salmanazar (12 bouteilles)",
+    "balthazar": "Balthazar (16 bouteilles)",
+    "nebuchadnezzar": "Nabuchodonosor (20 bouteilles)"
+  },
+  "cellarMenu": {
+    "title": "Carte des vins",
+    "groupBy": "Classer par",
+    "by": {
+      "category": "Type",
+      "country": "Pays",
+      "region": "Région"
+    },
+    "showPrices": "Montrer les prix",
+    "print": "Imprimer",
+    "empty": "Aucune bouteille en cave.",
+    "loadError": "La liste n’a pas pu être chargée.",
+    "other": "Autres"
+  },
+  "bottleRecords": {
+    "title": "Fiches par bouteille",
+    "hint": "Facultatif : ce que vous savez d’une bouteille en particulier.",
+    "add": "Ajouter une fiche",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "acquiredAt": "Date d’achat ou de cadeau",
+    "source": "Provenance",
+    "price": "Prix",
+    "note": "Note",
+    "left": "Partie",
+    "back": "Remettre",
+    "unresolved_one": "{{count}} bouteille avec fiche n’est plus en cave. Laquelle est partie ?",
+    "unresolved_other": "{{count}} bouteilles avec fiche ne sont plus en cave. Lesquelles sont parties ?",
+    "reasons": {
+      "consumed": "Bue",
+      "given": "Offerte",
+      "lost": "Perdue ou cassée"
+    },
+    "unnamed": "Bouteille",
+    "full": "Chaque bouteille en cave a déjà sa fiche.",
+    "error": "La fiche n’a pas pu être enregistrée.",
+    "gone_one": "Bouteille partie ({{count}})",
+    "gone_other": "Bouteilles parties ({{count}})",
+    "labels": "Étiquettes QR"
+  },
+  "bottleLabels": {
+    "title": "Étiquettes",
+    "print": "Imprimer",
+    "missing_one": "{{count}} bouteille en cave n’a pas encore de fiche, donc pas d’étiquette.",
+    "missing_other": "{{count}} bouteilles en cave n’ont pas encore de fiche, donc pas d’étiquette.",
+    "create": "Créer les fiches manquantes",
+    "empty": "Aucune bouteille avec fiche pour ce vin.",
+    "loadError": "Les étiquettes n’ont pas pu être chargées.",
+    "localhost": "Aucune adresse publique n’est configurée : ces codes ne s’ouvriront que sur cet appareil."
+  },
+  "bottleScan": {
+    "title": "Bouteille",
+    "drink": "Je la bois",
+    "done": "Bue. Santé !",
+    "gone": "Cette bouteille n’est plus en cave.",
+    "open": "Voir le vin",
+    "inStock_one": "{{count}} bouteille en cave",
+    "inStock_other": "{{count}} bouteilles en cave",
+    "unknown": "Cette étiquette ne correspond à aucune bouteille.",
+    "error": "La bouteille n’a pas pu être sortie."
   }
 }

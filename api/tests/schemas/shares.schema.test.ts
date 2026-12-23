@@ -13,7 +13,7 @@ describe('shareCreateSchema', () => {
         collectionIds: [],
         writeCellarIds: [],
       });
-      // ISSUE_046: an omitted expiresAt must no longer mean "forever".
+      // #119: an omitted expiresAt must no longer mean "forever".
       expect(res.data.expiresAt).not.toBeNull();
       expect(new Date(res.data.expiresAt!).getTime()).toBeGreaterThan(Date.now());
     }
@@ -31,7 +31,7 @@ describe('shareCreateSchema', () => {
     expect(shown.hideNotes).toBe(false);
   });
 
-  // ISSUE_046: cellarIds and collectionIds empty together used to mean "the
+  // #119: cellarIds and collectionIds empty together used to mean "the
   // whole inventory" — the opposite of the intended default.
   it('rejects an empty object: no cellar or collection scope at all', () => {
     const res = shareCreateSchema.safeParse({});

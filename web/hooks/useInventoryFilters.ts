@@ -9,6 +9,11 @@ import {
 } from '@/lib/products/filters';
 import { CATEGORY_TITLES } from '@/lib/inventory/category-titles';
 import { todayLocalIso } from '@/lib/format';
+import { readFilterParams, writeFilterParams } from '@/lib/inventory/filter-params';
+
+/** Keeps the list already held when the URL says the same: the page resets on a new one. */
+const keepSame = (next: string[]) => (previous: string[]) =>
+  (previous.length === next.length && previous.every((value, i) => value === next[i]) ? previous : next);
 
 export interface UseInventoryFiltersOptions {
   /** #471: the wines (families) of the list. */
@@ -76,8 +81,8 @@ export interface UseInventoryFiltersResult {
  * Owns every piece of state behind the inventory filter panel (category,
  * cellar, collection, tags, wine color, value range, sort, opened/full/alerts
  * quick filter, free-text search) plus the `baseItems`/`filteredItems`
- * derivations and the one-way sync from URL query params (`?filter=`,
- * `?q=`, `?collection=`) into that state.
+ * derivations and the two-way sync with the URL query params (#1010,
+ * `lib/inventory/filter-params.ts`).
  *
  * Deliberately NOT included: the `?scan=` → auto-open-item behaviour. That
  * bit needs `setViewingItem`, which is dashboard-local UI state unrelated to
@@ -124,6 +129,8 @@ export function useInventoryFilters({
   // actually changes the query string. It starts at null so the first render
   // (arriving from another page with filters in the URL) is parsed too.
   const [prevSearchParams, setPrevSearchParams] = useState<typeof searchParams | null>(null);
+  // #1010: the query strings written below, not to be read back over newer input.
+  const [written] = useState(() => new Set<string>());
   if (searchParams !== prevSearchParams) {
     setPrevSearchParams(searchParams);
     if (pickedCategories !== null) {
@@ -131,33 +138,50 @@ export function useInventoryFilters({
       // the picked chips apply, the other filters stay as the member left them.
       setSelectedCategoriesState(pickedCategories);
       setPickedCategories(null);
-    } else {
-      const filterParam = searchParams.get('filter');
-      const qParam = searchParams.get('q');
-      const collectionParam = searchParams.get('collection');
-      const categoryParam = searchParams.get('category');
-      if (qParam) setSearchQuery(qParam);
-      setSelectedCollectionId(collectionParam ?? null);
-      // ISSUE_434: a category nav shortcut (Wine/Sparkling/Spirit) pre-selects
+    } else if (!written.has(searchParams.toString())) {
+      const url = readFilterParams(searchParams);
+      setSearchQuery(url.searchQuery);
+      setSelectedCollectionId(url.collectionId);
+      // #434: a category nav shortcut (Wine/Sparkling/Spirit) pre-selects
       // the category chip instead of hard-locking it (unlike `lockedCategories`,
       // which cigars uses) — the user can still broaden or clear it from the
       // same /bottles page that search results, alerts, collections and QR
       // codes all deep-link into unfiltered.
-      setSelectedCategoriesState(categoryParam ? [categoryParam] : []);
+      setSelectedCategoriesState(keepSame(url.categories));
+      setSelectedCellars(keepSame(url.cellars));
+      setSelectedTags(keepSame(url.tags));
+      setSelectedWineColors(keepSame(url.wineColors));
+      setMinValue(url.minValue);
+      setMaxValue(url.maxValue);
+      setSortBy(url.sortBy);
+      setOpenedFilter(url.openedFilter);
+      setShowGone(url.showGone);
       // #961: the "not on the map" line of Analytics links here.
-      setNotLocated(filterParam === 'notLocated');
-      if (filterParam === 'notLocated') setIsFiltersOpen(true);
-      if (filterParam === 'opened') {
-        setOpenedFilter('opened'); setIsFiltersOpen(true);
-      } else if (filterParam === 'full') {
-        setOpenedFilter('full'); setIsFiltersOpen(true);
-      } else if (filterParam === 'alerts') {
-        setOpenedFilter('alerts'); setIsFiltersOpen(true);
-      } else {
-        setOpenedFilter('all');
-      }
+      setNotLocated(url.notLocated);
+      if (url.openedFilter !== 'all' || url.notLocated) setIsFiltersOpen(true);
     }
   }
+
+  // #1010: the filters chosen on the page are written back into the address.
+  React.useEffect(() => {
+    const current = searchParams.toString();
+    written.delete(current);
+    if (pickedCategories !== null) return;
+    const next = writeFilterParams(searchParams, {
+      searchQuery, categories: selectedCategories, cellars: selectedCellars, collectionId: selectedCollectionId,
+      tags: selectedTags, wineColors: selectedWineColors, minValue, maxValue, sortBy, openedFilter, showGone, notLocated,
+    });
+    if (next === current) return;
+    written.add(next);
+    try {
+      window.history.replaceState(null, '', next ? `${pathname}?${next}` : pathname);
+    } catch {
+      // Safari refuses a very fast series of changes; the next one is written.
+    }
+    // Only a change of a filter writes: a new URL is read above first.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchQuery, selectedCategories, selectedCellars, selectedCollectionId, selectedTags, selectedWineColors,
+    minValue, maxValue, sortBy, openedFilter, showGone, notLocated, pickedCategories]);
 
   // Only a category of the navigation is the page's scope; a hand-typed
   // `?category=foo` stays an ordinary filter.

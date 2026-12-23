@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { areValuesEquivalent, isFormDirty, haveSameIds } from './dirtyState';
 
-describe('isFormDirty (ISSUE_119 — unsaved form detection)', () => {
+describe('isFormDirty (#192 — unsaved form detection)', () => {
   it('reports an untouched form as clean', () => {
     const baseline = { category: 'wine', name: '', producer: '', tags: [] };
     expect(isFormDirty(baseline, { ...baseline })).toBe(false);

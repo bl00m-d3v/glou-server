@@ -35,7 +35,7 @@ const { assign } = vi.hoisted(() => ({ assign: vi.fn() }));
 vi.mock('@/hooks/useCellars', () => ({
   useAssignSlot: () => ({ mutateAsync: assign, isPending: false }),
 }));
-// ResponsiveModal (ISSUE_328) calls useIsMobile(), which reads
+// ResponsiveModal (#328) calls useIsMobile(), which reads
 // window.matchMedia — not implemented in this file's jsdom env.
 vi.mock('@/hooks/useIsMobile', () => ({ useIsMobile: () => false }));
 vi.mock('@/lib/api', () => ({ client: { patch: vi.fn(), post: vi.fn() } }));

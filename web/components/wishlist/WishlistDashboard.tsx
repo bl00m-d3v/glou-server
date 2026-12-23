@@ -1,4 +1,5 @@
 'use client';
+import { BottleSizeSelect } from '@/components/inventory/BottleSizeSelect';
 import { PHONE_TARGET } from '@/components/ui/touchTarget';
 import React, { useState } from 'react';
 import {
@@ -75,7 +76,7 @@ export function WishlistDashboard() {
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<WishlistItem | null>(null);
   const [form, setForm] = useState<WishlistForm>(EMPTY_FORM);
-  // ISSUE_119: values the form opened with, to detect unsaved input on close.
+  // #192: values the form opened with, to detect unsaved input on close.
   const [formBaseline, setFormBaseline] = useState<WishlistForm>(EMPTY_FORM);
   // #657: Save stays clickable; a click with the name empty shows the field in red.
   const [formTried, setFormTried] = useState(false);
@@ -154,7 +155,7 @@ export function WishlistDashboard() {
   };
   const closeForm = () => { setFormOpen(false); setEditing(null); };
 
-  // ISSUE_119: a backdrop click or Escape must not silently drop a started entry.
+  // #192: a backdrop click or Escape must not silently drop a started entry.
   const formGuard = useUnsavedChangesGuard({
     isOpen: formOpen,
     isDirty: isFormDirty(formBaseline, form),
@@ -564,11 +565,12 @@ export function WishlistDashboard() {
                   </div>
                 ) : (
                 <div className="grid grid-cols-2 gap-4">
-                  <Input
+                  <BottleSizeSelect
                     label={t('wishlist.convert.bottleSize')}
+                    category={convertTarget?.category ?? 'wine'}
                     value={convertForm.bottleSize}
-                    onValueChange={(v) => setConvertForm((f) => ({ ...f, bottleSize: v }))}
-                    variant="bordered" size="md" radius="md" labelPlacement="outside"
+                    onChange={(v) => setConvertForm((f) => ({ ...f, bottleSize: v }))}
+                    size="md" labelPlacement="outside"
                   />
                   {/* #471 (FEAT-92, point 15): the number bought, one group — the number wished for by default. */}
                   <ParsedNumberInput

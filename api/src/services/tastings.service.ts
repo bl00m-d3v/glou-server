@@ -82,7 +82,7 @@ const DEFAULT_PAGE_SIZE = 20;
 // Analytics top/flop item rankings.
 const TOP_ITEMS_SIZE = 5;
 // Minimum number of distinct rated items before a "lowest-rated" list is
-// worth showing at all (ISSUE_038).
+// worth showing at all (#111).
 const MIN_ITEMS_FOR_FLOP = 10;
 
 /**

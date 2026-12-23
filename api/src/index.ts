@@ -98,7 +98,7 @@ async function bootstrap(): Promise<void> {
   await backupService.convertLegacyUtcBackupHour()
     .catch((err) => console.error('[startup] Backup hour conversion failed:', err));
 
-  // ISSUE_084: a ScanJob left in 'pending'/'processing' by a crash or deploy
+  // #157: a ScanJob left in 'pending'/'processing' by a crash or deploy
   // mid-flight would otherwise poll forever from the client's point of view.
   // Must run before anything new can be enqueued.
   await scanService.recoverStuckJobs().then((count) => {
@@ -120,7 +120,7 @@ async function bootstrap(): Promise<void> {
     else console.error('[startup] Retention cleanup failed:', run.error);
   }).catch((err) => console.error('[startup] Retention cleanup crashed:', err));
 
-  // ISSUE_033: the denormalised `alertStatus` column depends on the current
+  // #106: the denormalised `alertStatus` column depends on the current
   // year, so it goes stale on its own every 1st of January. Realign it on
   // startup and once a day, otherwise the consumers reading it straight from
   // SQL (analytics, guest shares) keep reporting a frozen picture.
@@ -144,7 +144,7 @@ async function bootstrap(): Promise<void> {
   cron.schedule(DAILY_ALERTS_CRON, () => {
     void runAlertStatusRecompute('cron');
 
-    // ISSUE_027: a humidor reading only ever gets recorded by a human typing
+    // #99: a humidor reading only ever gets recorded by a human typing
     // a value in, so a drift that happens while nobody opens the app (e.g. a
     // multi-week holiday) produced no reading and therefore no alert at all.
     // This daily sweep catches that case — stale or still-out-of-range
@@ -196,7 +196,7 @@ async function bootstrap(): Promise<void> {
     console.info(`[api] Server listening on port ${PORT} (${process.env.NODE_ENV})`);
   });
 
-  // ISSUE_091 / #673: finish in-flight requests, then close the database
+  // #164 / #673: finish in-flight requests, then close the database
   // connections, within Docker's grace period (see lib/graceful-shutdown).
   installGracefulShutdown(server, () => prisma.$disconnect());
 }

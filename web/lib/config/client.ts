@@ -1,6 +1,7 @@
 import { client } from '@/lib/api';
 import type { BackupHealth } from '@shared/maintenance';
-import type { SmtpSecurity } from '@shared/admin-config';
+import type { PublicSystemConfig, SmtpSecurity } from '@shared/admin-config';
+import type { Wire } from '@shared/wire';
 import type { NotificationCategory, NotificationChannelPolicy } from '@shared/notifications';
 
 /**
@@ -26,35 +27,7 @@ export interface AdminReauth {
   code?: string;
 }
 
-export interface SystemConfigPublic {
-  smtpEnabled: boolean;
-  smtpHost: string | null;
-  smtpPort: number | null;
-  smtpUser: string | null;
-  smtpPassMasked: string | null;
-  smtpFrom: string | null;
-  smtpSecurity: SmtpSecurity;
-  gotifyEnabled: boolean;
-  gotifyUrl: string | null;
-  gotifyTokenMasked: string | null;
-  logRetentionDays: number;
-  sessionRetentionDays: number;
-  guestShareRetentionDays: number;
-  publicUrl: string | null;
-  effectivePublicUrl: string;
-  registrationOpen: boolean;
-  /** FEAT-121: the enrichment sources' switches (off on a new instance). */
-  enrichmentVivinoEnabled: boolean;
-  enrichmentLinkEnabled: boolean;
-  backupEnabled: boolean;
-  backupRetentionDays: number;
-  /** #761: an hour of `timeZone`. */
-  backupHour: number;
-  /** #761: the server's time zone (`TZ`), in which every scheduled job runs. */
-  timeZone: string;
-  updatedAt: string | null;
-  updatedBy: string | null;
-}
+export type SystemConfigPublic = Wire<PublicSystemConfig>;
 
 export interface RetentionConfig {
   logRetentionDays: number;
@@ -163,7 +136,7 @@ export const configClient = {
     return data;
   },
 
-  // ISSUE_169: what Admin → System Configuration → System reads to show a
+  // #327: what Admin → System Configuration → System reads to show a
   // version a bug reporter can copy, instead of the moving `latest`/`beta`
   // image tags the old bug report template used to ask for.
   // #625: it also gives the public URL bottle QR codes encode (null: none set).

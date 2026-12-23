@@ -166,7 +166,7 @@ export async function adminMiddleware(req: Request, res: Response, next: NextFun
 
 /** Helper to extract client IP (supports reverse proxies) */
 /**
- * ISSUE_041: this used to read the FIRST value of `X-Forwarded-For`, a plain
+ * #114: this used to read the FIRST value of `X-Forwarded-For`, a plain
  * header any client can set on their own request. A proxy appends its value
  * at the end; it does not erase what the client put at the start, so that
  * first value was whatever address the caller chose to claim — forgeable

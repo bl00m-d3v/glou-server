@@ -40,9 +40,11 @@ const PAGE_TITLES: Record<string, string> = {
   '/inventory-count': 'inventoryCount.title',
   '/wishlist-budget': 'wishlist.title',
   '/review': 'review.title',
+  '/cellar-menu': 'cellarMenu.title',
+  '/bottle-labels': 'bottleLabels.title',
 };
 
-// ISSUE_434: /bottles is the one path shared by the 3 category nav
+// #434: /bottles is the one path shared by the 3 category nav
 // shortcuts (?category=wine/sparkling/spirit) AND every unfiltered deep
 // link into it (search results, alerts, collections, printed QR codes —
 // see Sidebar.tsx). The breadcrumb/tab title follows the category when
@@ -65,7 +67,7 @@ function usePageTitle() {
 
 /**
  * `usePageTitle` calls `useSearchParams()` (for the `?category=` param —
- * see ISSUE_434 above), which opts a component out of static rendering
+ * see #434 above), which opts a component out of static rendering
  * unless an ancestor is wrapped in `<Suspense>`. Isolated here, with its
  * own boundary in MainLayout's render, rather than forcing every page that
  * renders `<MainLayout>` to add that boundary itself.

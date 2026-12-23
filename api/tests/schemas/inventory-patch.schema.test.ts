@@ -37,7 +37,7 @@ describe('inventoryPatchSchema', () => {
     expect(res.success).toBe(true);
   });
 
-  it('strips lockedFields, which an older client may still send (ISSUE_031, gone since #1081)', () => {
+  it('strips lockedFields, which an older client may still send (#103, gone since #1081)', () => {
     const res = inventoryPatchSchema.safeParse({ name: 'Pétrus', lockedFields: ['fillLevel', 'isOpened'] });
     expect(res.success).toBe(true);
     if (res.success) expect(res.data).not.toHaveProperty('lockedFields');
@@ -67,7 +67,7 @@ describe('inventoryPatchSchema', () => {
   });
 
   it('bounds cigar quantity', () => {
-    // ISSUE_101/ISSUE_029: 0 is a real, representable state (an emptied
+    // #101: 0 is a real, representable state (an emptied
     // cigar box) — only negative/out-of-range values are rejected.
     expect(inventoryPatchSchema.safeParse({ quantity: 0 }).success).toBe(true);
     expect(inventoryPatchSchema.safeParse({ quantity: -1 }).success).toBe(false);

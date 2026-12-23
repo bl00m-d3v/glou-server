@@ -1,5 +1,6 @@
 'use client';
 
+import type { DateFormat, Language, TempUnit, Theme } from '@shared/auth';
 import React, { useEffect, useRef, useState } from 'react';
 import { Button, Input, SelectItem, Switch, CircularProgress } from '@heroui/react';
 import { User, Settings, ShieldCheck, Compass, FlaskConical, LogOut } from 'lucide-react';
@@ -51,10 +52,10 @@ export function ProfileClient() {
 
   const [profileData, setProfileData] = useState({ displayName: '', appName: '', appSlogan: '' });
   const [prefsData, setPrefsData] = useState({
-    theme: 'SYSTEM' as 'LIGHT' | 'DARK' | 'SYSTEM',
-    language: 'FR' as 'FR' | 'EN',
-    tempUnit: 'CELSIUS' as 'CELSIUS' | 'FAHRENHEIT',
-    dateFormat: 'SYSTEM' as 'SYSTEM' | 'H24' | 'H12',
+    theme: 'SYSTEM' as Theme,
+    language: 'FR' as Language,
+    tempUnit: 'CELSIUS' as TempUnit,
+    dateFormat: 'SYSTEM' as DateFormat,
     accentColor: DEFAULT_ACCENT,
     expertMode: false,
   });

@@ -1,3 +1,4 @@
+import { bottleSizeText } from './bottle-size.schema';
 import { z } from 'zod';
 import { CORRECTION_REASONS, MAX_BULK_WINES, MAX_COPIES } from '../../../shared/product';
 
@@ -23,7 +24,7 @@ export const addUnitsSchema = z.object({
   quantity: z.number().int().min(1).max(MAX_COPIES),
   cellarId: z.preprocess((v) => (v === 'none' || v === '' ? null : v), z.string().max(100).nullable().optional()),
   purchasePrice: unitPrice.nullable().optional(),
-  bottleSize: z.string().max(50).nullable().optional(),
+  bottleSize: bottleSizeText.nullable().optional(),
   cigarsPerBox: z.number().int().min(1).max(MAX_COPIES).nullable().optional(),
   purchasedAt: z.iso.date().nullable().optional(),
 }).strict();

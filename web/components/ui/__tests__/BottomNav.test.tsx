@@ -42,7 +42,7 @@ describe('BottomNav accessibility (#204)', () => {
   });
 
   it('marks only the current tab with aria-current="page"', () => {
-    // ISSUE_434: caves moved into the "More" sheet (now a category-tabs
+    // #434: caves moved into the "More" sheet (now a category-tabs
     // row) — cigars stays a primary tab, unaffected by that move.
     pathname = '/cigars';
     render(<BottomNav />);
@@ -78,7 +78,7 @@ describe('BottomNav accessibility (#204)', () => {
     expect(more.querySelector('span[aria-hidden="true"].bg-primary')).toBeTruthy();
   });
 
-  // ISSUE_434: caves/collections/tastings/inventory-count/wishlist/analytics
+  // #434: caves/collections/tastings/inventory-count/wishlist/analytics
   // are transversal (span every category) and now live behind "More";
   // wine/sparkling/spirit/cigar are the 4 primary category tabs.
   it('flags "More" (not a primary tab) when the current page is a transversal view', () => {

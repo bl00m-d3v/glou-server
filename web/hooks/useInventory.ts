@@ -19,7 +19,7 @@ const PRODUCTS_KEY = qk.products.list;
 const TRASH_KEY = qk.inventory.trash;
 
 /**
- * ISSUE_381: React Query hands `useEffect` a new array reference on every
+ * #381: React Query hands `useEffect` a new array reference on every
  * render where the query re-runs, even when the server returned the exact
  * same rows (e.g. a background refetch after an unrelated mutation's
  * `invalidateQueries`). Without this, that new reference alone was enough
@@ -281,7 +281,7 @@ export function useUpdateInventoryItem() {
     onSuccess: (updatedItem) => {
       // FEAT-108: queued without network, already shown by the queue.
       if (queuedMutationOf(updatedItem)) return;
-      // ISSUE_381: the server/offline-queue result already has the item's
+      // #381: the server/offline-queue result already has the item's
       // final state — merge it into both caches in place instead of
       // invalidating the whole list, which would re-fetch the whole inventory
       // and re-trigger a full IndexedDB mirror rewrite for a one-field edit.
@@ -386,7 +386,7 @@ export function useDeleteInventoryItem() {
     meta: { handlesError: true },
     mutationFn: inventoryClient.delete,
     onSuccess: (_deletedItem, id) => {
-      // ISSUE_381: drop the one row instead of invalidating the whole list.
+      // #381: drop the one row instead of invalidating the whole list.
       queryClient.setQueryData<InventoryItem[]>(INVENTORY_KEY, (old) =>
         old?.filter((item) => item.id !== id)
       );

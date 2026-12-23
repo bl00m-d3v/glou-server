@@ -1,9 +1,12 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 vi.mock('../../../src/services/system-config.service', () => ({
   systemConfigService: { enabledEnrichmentSources: vi.fn(async () => []) },
 }));
 
+// The SSRF guard sends through `undici`'s fetch, with its own connections.
+const fetchSpy = vi.hoisted(() => vi.fn());
+vi.mock('undici', async (importOriginal) => ({ ...(await importOriginal<typeof import('undici')>()), fetch: fetchSpy }));
 import { createEnrichmentService } from '../../../src/services/enrichment/enrichment.service';
 import { ENRICHMENT_PAGE_MAX_BYTES } from '../../../../shared/enrichment';
 import { linkLookupSchema } from '../../../src/schemas/enrichment.schema';
@@ -205,12 +208,9 @@ describe('Pasted link (FEAT-121)', () => {
 
 describe('Pasted link: the SSRF guard (FEAT-121)', () => {
   // The real guard (resolveSafeUrl): an address literal is checked without DNS.
-  const fetchSpy = vi.fn();
   beforeEach(() => {
     fetchSpy.mockReset();
-    vi.stubGlobal('fetch', fetchSpy);
   });
-  afterEach(() => vi.unstubAllGlobals());
 
   const guarded = () => createEnrichmentService({ enabledSources: async () => ['link'] });
 

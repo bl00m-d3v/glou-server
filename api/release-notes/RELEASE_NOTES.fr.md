@@ -9,7 +9,17 @@ d'une version range les notes à venir sous le nouveau titre `## vYYYY.MM[.PATCH
 
 ## À venir
 
+### Sécurité
+- Une photo ou une page lue à partir d’une adresse web ne peut plus être détournée vers votre réseau.
+
+### Nouveautés
+- Imprimez des étiquettes QR pour vos bouteilles, scannez-les avec le téléphone et sortez la bouteille d'un geste.
+- Ajoutez une fiche à une bouteille en particulier : date, provenance, prix, note.
+- Imprimez la carte des vins de votre cave pour un dîner, avec ou sans les prix.
+
 ### Améliorations
+- Une liste filtrée ou triée peut être mise en favori : les filtres restent dans l'adresse.
+- La taille d'une bouteille se choisit dans une liste, et les tailles déjà saisies que Glou reconnaît sont rangées.
 - Le formulaire de souhait propose les noms de vins et de producteurs, et un souhait peut avoir une photo.
 - Un vin peut garder un lien vers la boutique où le racheter.
 - Les boutons sont assez grands pour les doigts sur tablette aussi, et dans les fenêtres sur téléphone.

@@ -3,7 +3,7 @@ import type { InventoryItem } from '@/lib/inventory/types';
 import type { UnitBefore } from './optimistic';
 
 // ─── FEAT-16/23 — offline cache + sync queue (IndexedDB via `idb`) ─────────
-// Scope reminder (see .vibe/features/wip/FEAT-16/feature.md and FEAT-23):
+// Scope reminder (FEAT-16, FEAT-23):
 // this store mirrors the already-loaded inventory list for offline READ
 // access, and queues the common inventory mutations made while offline
 // (edit a field, mark consumed/opened — the existing FEAT-77 flow). It does

@@ -105,7 +105,7 @@ const HAS_STOCK = { items: { some: IN_STOCK_ITEM_FILTER } } satisfies Prisma.Pro
  * The status is computed on read and never taken from the denormalised
  * `alertStatus` column: that column only changes when someone edits the wine,
  * so a bottle whose window opens next January would otherwise stay invisible
- * here until it happens to be edited (ISSUE_033). The column is still
+ * here until it happens to be edited (#106). The column is still
  * maintained — see `recomputeAlertStatuses` — for the consumers that aggregate
  * it in SQL, but this user-facing list is always exact.
  */
@@ -156,7 +156,7 @@ export interface AlertStatusRecomputeResult {
 
 /**
  * Realigns the denormalised `alertStatus` column with the current year
- * (ISSUE_033).
+ * (#106).
  *
  * `alertStatus` is a time-dependent value — it shifts on every 1st of January
  * — but it is only written when a wine is created or edited, so without this

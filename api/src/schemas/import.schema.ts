@@ -1,3 +1,5 @@
+import { bottleSizeText } from './bottle-size.schema';
+import { canonicalBottleSize } from '../../../shared/bottle-sizes';
 import { z } from 'zod';
 import { CATEGORY_VALUES, categorySchema, normalizeToken, toCategory } from '../lib/category';
 import { manufactureYearSchema, vintageSchema } from '../lib/years';
@@ -34,7 +36,7 @@ const PURCHASE_YEAR_MIN = 1900;
 const PURCHASE_YEAR_MAX = 2100;
 
 /** A purchase day: a real `YYYY-MM-DD` whose year is within the bounds (an ISO day is not otherwise checked). */
-const inPurchaseYears = (day: string) => Number(day.slice(0, 4)) >= PURCHASE_YEAR_MIN && Number(day.slice(0, 4)) <= PURCHASE_YEAR_MAX;
+export const inPurchaseYears = (day: string) => Number(day.slice(0, 4)) >= PURCHASE_YEAR_MIN && Number(day.slice(0, 4)) <= PURCHASE_YEAR_MAX;
 
 /**
  * #471 (FEAT-99): a purchase day as a spreadsheet writes it — `2024-03-15`,
@@ -274,7 +276,7 @@ export const csvRawRowSchema = z.object({
   // bottle size, a cigar's vitola and box — what tells a group apart (D5).
   cellar: z.preprocess(emptyToUndefined, z.string().trim().max(100, 'CELLAR_TOO_LONG').optional()),
   purchasedAt: z.preprocess(toPurchaseDay, z.iso.date({ error: 'INVALID_PURCHASE_DATE' }).refine(inPurchaseYears, 'INVALID_PURCHASE_DATE').optional()),
-  bottleSize: z.preprocess(emptyToUndefined, z.string().trim().max(50, 'BOTTLE_SIZE_TOO_LONG').optional()),
+  bottleSize: z.preprocess(emptyToUndefined, z.string().trim().max(50, 'BOTTLE_SIZE_TOO_LONG').transform(canonicalBottleSize).optional()),
   format: z.preprocess(emptyToUndefined, z.string().trim().max(100, 'FORMAT_TOO_LONG').optional()),
   cigarsPerBox: z.preprocess(
     toBoxSize,
@@ -319,7 +321,7 @@ export const csvImportRowSchema = z.object({
   alcoholDegree: z.number().min(0).max(100).optional(),
   cellar: z.string().trim().min(1).max(100).optional(),
   purchasedAt: purchaseDay.optional(),
-  bottleSize: z.string().trim().max(50).optional(),
+  bottleSize: bottleSizeText.optional(),
   format: z.string().trim().max(100).optional(),
   cigarsPerBox: boxSize.optional(),
   opened: z.boolean().optional(),

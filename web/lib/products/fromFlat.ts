@@ -63,7 +63,7 @@ const NOT_DESCRIPTION = new Set([
 ]);
 
 /**
- * ISSUE_381: a bottle saved (form, drawer, offline queue) updates its wine's
+ * #381: a bottle saved (form, drawer, offline queue) updates its wine's
  * card in place — its own line, and the description it carries — instead of
  * reloading every wine. A bottle no longer in stock leaves the card's units.
  */

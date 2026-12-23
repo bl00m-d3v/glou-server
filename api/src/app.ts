@@ -55,7 +55,7 @@ export function createApp(): express.Express {
   // never an address a client wrote itself.
   app.set('trust proxy', 1);
 
-  // ─── Access logging (ISSUE_102) ────────────────────────────────────────────
+  // ─── Access logging (#175) ────────────────────────────────────────────
   // Before this, "the tastings page shows an error" had no way to be
   // diagnosed from `docker compose logs api` — no record existed of which
   // request came in, what status it got, or how long it took. `combined` is
@@ -65,7 +65,7 @@ export function createApp(): express.Express {
   // test suite's own output stays readable.
   if (process.env.NODE_ENV !== 'test') {
     // `combined`, with the URL and referrer passed through `redactUrlSecrets`
-    // so guest and password-reset tokens never reach the logs (ISSUE_490).
+    // so guest and password-reset tokens never reach the logs (#490).
     morgan.token('safe-url', (req) => redactUrlSecrets((req as express.Request).originalUrl ?? req.url));
     morgan.token('safe-referrer', (req) => {
       const ref = req.headers.referer ?? req.headers['referrer'];
@@ -76,7 +76,7 @@ export function createApp(): express.Express {
 
   // ─── Security middleware ───────────────────────────────────────────────────
 
-  // ISSUE_055: "cross-origin" used to apply to every API response, not just
+  // #128: "cross-origin" used to apply to every API response, not just
   // the images it was relaxed for — any third-party site could embed JSON
   // responses too. Default helmet (same-origin CORP) applies everywhere;
   // the relaxation is re-applied narrowly, just before serving /uploads.
@@ -88,7 +88,7 @@ export function createApp(): express.Express {
   app.use(cookieParser());
   // A body over the limit, or one that is not valid JSON, is rejected by
   // body-parser with a tagged error; `errorMiddleware` turns those into 413 /
-  // 400 rather than the blanket 500 they used to produce (ISSUE_105).
+  // 400 rather than the blanket 500 they used to produce (#178).
   // #1086: an import confirms thousands of rows at once; that route parses its
   // own larger body, behind authentication (import.router.ts).
   const parseJson = express.json({ limit: '2mb' });
@@ -117,7 +117,7 @@ export function createApp(): express.Express {
 
   // ─── Health check ─────────────────────────────────────────────────────────
 
-  // ISSUE_019: this used to answer 'ok' unconditionally — it only ever
+  // #91: this used to answer 'ok' unconditionally — it only ever
   // proved the Node process itself was responding, never that it could
   // actually reach PostgreSQL. A monitor wired to it stayed green through a
   // full database outage.
@@ -132,7 +132,7 @@ export function createApp(): express.Express {
   });
 
   // ─── Version (no auth) ─────────────────────────────────────────────────────
-  // ISSUE_169: the bug report template and SECURITY.md ask reporters for a
+  // #327: the bug report template and SECURITY.md ask reporters for a
   // version/tag, but nothing ever surfaced one — `latest`/`beta` are moving
   // tags, not versions. This is what Admin → System Configuration → System
   // reads to show a copyable value. #625: it also gives the public URL the
@@ -149,7 +149,7 @@ export function createApp(): express.Express {
   });
 
   // ─── Connectivity check (no auth) ─────────────────────────────────────────
-  // ISSUE_009: this used to call out to https://dns.google on every poll
+  // #81: this used to call out to https://dns.google on every poll
   // (every 30s, per open tab) to answer "is the Internet reachable" — a
   // genuine data-sovereignty leak (the instance's public IP and activity
   // pattern, sent to Google) for a question the UI only ever asks as "can my
@@ -161,7 +161,7 @@ export function createApp(): express.Express {
   });
 
   // ─── Static Files ─────────────────────────────────────────────────────────
-  // ISSUE_017: avatars and product photos are legitimately public (referenced
+  // #89: avatars and product photos are legitimately public (referenced
   // from guest share pages, which have no session). Scan photos are raw label
   // pictures taken on a phone, likely to show far more than the label, and
   // their filename (userId + timestamp) is guessable within the 24h retention

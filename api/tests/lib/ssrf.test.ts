@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { isBlockedAddress, assertUrlAllowed } from '../../src/lib/ssrf';
+import { isBlockedAddress, assertUrlAllowed, guardedLookup } from '../../src/lib/ssrf';
 
 describe('isBlockedAddress', () => {
   it('blocks IPv4 private / loopback / link-local / CGNAT / reserved ranges', () => {
@@ -75,5 +75,21 @@ describe('assertUrlAllowed', () => {
 
   it('rejects a hostname that resolves to loopback', async () => {
     await expect(assertUrlAllowed('https://localhost/x')).rejects.toThrow('INVALID_URL');
+  });
+});
+
+describe('guardedLookup: the address the connection really uses (#1031, DNS rebinding)', () => {
+  const resolve = (hostname: string, all = true) => new Promise<unknown>((done, fail) => {
+    guardedLookup(hostname, { all }, (error, address) => (error ? fail(error) : done(address)));
+  });
+
+  it('refuses a name that resolves to an internal address, whatever was checked before', async () => {
+    await expect(resolve('localhost')).rejects.toThrow('INVALID_URL');
+    await expect(resolve('localhost', false)).rejects.toThrow('INVALID_URL');
+  });
+
+  it('hands over a public address as asked', async () => {
+    await expect(resolve('93.184.216.34')).resolves.toEqual([{ address: '93.184.216.34', family: 4 }]);
+    await expect(resolve('93.184.216.34', false)).resolves.toBe('93.184.216.34');
   });
 });

@@ -9,7 +9,7 @@ describe('paginationQuerySchema', () => {
   });
 
   it('treats a blank value as absent — a truncated bookmark shows page 1', () => {
-    // ISSUE_108: `?page=` used to become NaN and reach Prisma as `skip: NaN`.
+    // #181: `?page=` used to become NaN and reach Prisma as `skip: NaN`.
     expect(schema.parse({ page: '', limit: '  ' })).toEqual({ page: 1, limit: 20 });
   });
 

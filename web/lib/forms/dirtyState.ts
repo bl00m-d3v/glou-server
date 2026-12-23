@@ -1,5 +1,5 @@
 /**
- * Dirty-state detection for the modal forms (ISSUE_119).
+ * Dirty-state detection for the modal forms (#192).
  *
  * The inventory, cellar and wishlist forms keep their values in plain
  * `useState` objects rather than in react-hook-form, so they have no

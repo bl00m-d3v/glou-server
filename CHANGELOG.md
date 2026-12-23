@@ -10,7 +10,17 @@ Entries start with the pull request that introduced them where there is one.
 
 ## Unreleased
 
+### Added
+- QR labels for the bottles of a wine, printed by the browser (#1029, one wine at a time). Scanning a label with a signed-in phone opens that bottle, and one button drinks it (#1030).
+- An optional record per bottle (date, source, price, note, and whether it was drunk, given or lost). The number of bottles stays the reference; when fewer are left than have a record, the wine's page asks which one left (#1028).
+- A printable wine list of the cellar, grouped by type, country or region, with prices hidden unless asked for (#1007).
+
+### Security
+- A photo or page fetched from an address is now connected only to the addresses checked, so a name that changes its answer in between (DNS rebinding) cannot reach the internal network (#1031).
+
 ### Changed
+- The filters, search and sort of the bottle and cigar lists are kept in the address, so a filtered list can be bookmarked or shared (#1010, filters only).
+- A bottle size is picked from a fixed list; the sizes already typed that Glou recognises are converted ("750 ml" becomes "75cl", "Magnum" becomes "1.5L"), any other text is kept (#1003).
 - The wish form proposes wine and producer names as the bottle form does, and a wish can show a photo, which follows the wine into the cellar (#1117).
 - A wine's drawer keeps a restock link to where it is bought again; Glou stores it and never loads it (#1032).
 - Controls are at least 44 px on touch tablets as on phones, dialogs included (#1091).

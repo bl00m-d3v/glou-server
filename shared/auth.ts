@@ -23,10 +23,14 @@ export const ACCOUNT_DELETION_GRACE_DAYS = 30;
 
 // Same values as the Prisma enums of the same name (api/prisma/schema.prisma);
 // api/tests/contracts/shared-contracts.test.ts fails if they drift apart.
-export type Theme = 'LIGHT' | 'DARK' | 'SYSTEM';
-export type Language = 'FR' | 'EN';
-export type TempUnit = 'CELSIUS' | 'FAHRENHEIT';
-export type DateFormat = 'SYSTEM' | 'H24' | 'H12';
+export const THEMES = ['LIGHT', 'DARK', 'SYSTEM'] as const;
+export type Theme = (typeof THEMES)[number];
+export const LANGUAGES = ['FR', 'EN'] as const;
+export type Language = (typeof LANGUAGES)[number];
+export const TEMP_UNITS = ['CELSIUS', 'FAHRENHEIT'] as const;
+export type TempUnit = (typeof TEMP_UNITS)[number];
+export const DATE_FORMATS = ['SYSTEM', 'H24', 'H12'] as const;
+export type DateFormat = (typeof DATE_FORMATS)[number];
 
 /** FEAT-18/38: data a member can include in their GDPR export, in display order. */
 export const EXPORT_CATEGORIES = [

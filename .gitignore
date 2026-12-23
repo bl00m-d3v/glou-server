@@ -46,7 +46,7 @@ e2e/.backup-download/
 api/uploads/
 tmp/
 
-# --- Database dumps from the host bind mount (ISSUE_020) ---
+# --- Database dumps from the host bind mount (#92) ---
 /backups/
 
 # --- Claude Code local settings (may contain secrets) ---

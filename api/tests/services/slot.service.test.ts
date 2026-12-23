@@ -164,7 +164,7 @@ describe('slotService.move / remove (PATCH, DELETE /api/slots/:slotId)', () => {
   });
 });
 
-describe('slotService.swap (POST /api/cellars/:id/swap-slots, ISSUE_037)', () => {
+describe('slotService.swap (POST /api/cellars/:id/swap-slots, #110)', () => {
   it('two copies exchange their cells by exchanging their units: no cell is held twice', async () => {
     slots.rows.push(slot({ id: 'sa', itemId: 'a', column: 1, row: 1 }), slot({ id: 'sb', itemId: 'b', column: 2, row: 1 }));
 

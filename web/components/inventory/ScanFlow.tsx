@@ -1,4 +1,5 @@
 'use client';
+import { BottleSizeSelect } from '@/components/inventory/BottleSizeSelect';
 import React, { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import {
@@ -496,18 +497,23 @@ export function ScanFlow({ open, onClose, defaultCellarId = null, onItemCommitte
                       />
                     )}
 
-                    <Input
-                      label={reviewValues.category === 'cigar' ? t('inventory.fields.format') : t('inventory.fields.bottleSize')}
-                      variant="bordered"
-                      size="sm"
-                      isClearable
-                      value={(reviewValues.category === 'cigar' ? reviewValues.format : reviewValues.bottleSize) ?? ''}
-                      onValueChange={(v) =>
-                        setReviewValues((prev) =>
-                          prev ? (prev.category === 'cigar' ? { ...prev, format: v } : { ...prev, bottleSize: v }) : prev
-                        )
-                      }
-                    />
+                    {reviewValues.category === 'cigar' ? (
+                      <Input
+                        label={t('inventory.fields.format')}
+                        variant="bordered"
+                        size="sm"
+                        isClearable
+                        value={reviewValues.format ?? ''}
+                        onValueChange={(v) => setReviewValues((prev) => (prev ? { ...prev, format: v } : prev))}
+                      />
+                    ) : (
+                      <BottleSizeSelect
+                        label={t('inventory.fields.bottleSize')}
+                        category={reviewValues.category ?? ''}
+                        value={reviewValues.bottleSize ?? ''}
+                        onChange={(v) => setReviewValues((prev) => (prev ? { ...prev, bottleSize: v } : prev))}
+                      />
+                    )}
 
                     {/* FEAT-97 (ux-ui.md §10.4.1): "Vous avez déjà ce vin", under the name fields. */}
                     <KnownWineBanner
