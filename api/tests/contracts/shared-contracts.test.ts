@@ -83,7 +83,7 @@ describe('shared/product.ts matches the Prisma schema (#471)', () => {
     expectTypeOf<Omit<ItemView, Converted | 'slots'>>()
       .toEqualTypeOf<Omit<InventoryItem, ProductField | 'isOwned' | 'finishedAt' | 'finishedBy' | 'openReminderSentAt' | Converted>>();
     // FEAT-93: its live cells, as item_slots holds them.
-    expectTypeOf<ItemView['slots'][number]>().toEqualTypeOf<Pick<ItemSlot, 'id' | 'column' | 'row'>>();
+    expectTypeOf<Required<ItemView['slots'][number]>>().toEqualTypeOf<Pick<ItemSlot, 'id' | 'column' | 'row' | 'depth'>>();
     expectTypeOf<ItemView['purchasedAt']>().toEqualTypeOf<string | null>();
     expectTypeOf<ReturnType<typeof toUnitView>>().toEqualTypeOf<ItemView>();
   });

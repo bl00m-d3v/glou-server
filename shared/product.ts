@@ -114,12 +114,16 @@ export interface ItemSlotView {
   id: string;
   column: number;
   row: number;
+  /** #1008: 2 = behind, in a rack two bottles deep; absent = front. */
+  depth?: number;
 }
 
 /** FEAT-93: a cell of the cellar plan (1-based), without the slot holding it. */
 export interface SlotCell {
   column: number;
   row: number;
+  /** #1008: 2 = behind; absent = front. */
+  depth?: number;
 }
 
 /**

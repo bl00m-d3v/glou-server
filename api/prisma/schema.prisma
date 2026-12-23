@@ -151,6 +151,17 @@ model Cellar {
   hotZoneRows  Int? // Number of rows from top with higher temperature
   coldZoneRows Int? // Number of rows from bottom with lower temperature
 
+  // #1008: names of the columns and rows (by position, "" = unnamed), cells
+  // that do not exist ("column:row"), bottles deep per cell (1 or 2), and the
+  // storage this one is inside (a shelf in a fridge, a fridge in a room).
+  columnLabels  String[] @default([])
+  rowLabels     String[] @default([])
+  disabledSlots String[] @default([])
+  depth         Int      @default(1)
+  parentId      String?
+  parent        Cellar?  @relation("CellarNesting", fields: [parentId], references: [id], onDelete: SetNull)
+  children      Cellar[] @relation("CellarNesting")
+
   // Humidor monitoring (Task 4, expert mode only) — target hygrometry range
   // used to flag "drift" on the latest HumidorReading (see
   // humidor.service.ts#evaluateDrift). Both null = monitoring simply stays
@@ -451,6 +462,7 @@ model ItemSlot {
   cellar    Cellar        @relation(fields: [cellarId], references: [id], onDelete: Cascade)
   column    Int
   row       Int
+  depth     Int           @default(1) // 1 front, 2 behind (#1008)
   // The same timestamp as its unit's while the unit is in the trash.
   deletedAt DateTime?
   // When the copy was placed: the automatic rule frees the most recent first.

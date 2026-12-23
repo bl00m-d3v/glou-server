@@ -762,7 +762,10 @@
       "offline": "Hors connexion, le plan se consulte seulement. Ranger, déplacer ou retirer une bouteille : disponible au retour de la connexion.",
       "notInStock_cigar": "Cette ligne n'est plus en cave : elle a été fumée ou sortie entre-temps.",
       "offline_cigar": "Hors connexion, le plan se consulte seulement. Ranger, déplacer ou retirer une boîte ou des cigares : disponible au retour de la connexion.",
-      "offline_mixed": "Hors connexion, le plan se consulte seulement. Ranger, déplacer ou retirer une bouteille, une boîte ou des cigares : disponible au retour de la connexion."
+      "offline_mixed": "Hors connexion, le plan se consulte seulement. Ranger, déplacer ou retirer une bouteille, une boîte ou des cigares : disponible au retour de la connexion.",
+      "behind": "(derrière)",
+      "front": "Devant",
+      "back": "Derrière"
     },
     "filterByType": "Filtrer par type",
     "filterByStatus": "Filtrer par état",
@@ -780,6 +783,19 @@
       "withAlerts": "Avec alertes",
       "noAlerts": "Sans alertes",
       "empty": "Cave vide"
+    },
+    "rack": {
+      "columnLabels": "Noms des colonnes (séparés par des virgules)",
+      "rowLabels": "Noms des rangées (séparés par des virgules)",
+      "rowPlaceholder": "Haut, Milieu, Bas",
+      "depth": "Profondeur",
+      "single": "Une bouteille par case",
+      "double": "Deux bouteilles, l’une derrière l’autre",
+      "disabledHint": "Touche les cases qui n’existent pas dans ton casier.",
+      "inside": "Rangé dans",
+      "insideNothing": "Rien",
+      "in": "dans {{name}}",
+      "contains": "Contient"
     }
   },
   "view": {

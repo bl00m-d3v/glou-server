@@ -2,6 +2,7 @@
 
 import { cellarContentsLabel } from '@/lib/cellars/contents';
 import React, { useRef, useState } from 'react';
+import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { Button, Chip, CircularProgress, Tooltip, ButtonGroup, Table, TableHeader, TableColumn, TableBody, TableRow, TableCell, Card, CardBody } from '@heroui/react';
 import { ACCESSIBLE_POPOVER } from '@/components/ui/accessiblePopover';
@@ -187,6 +188,17 @@ export function CellarDetailClient() {
             <div className="flex flex-wrap items-center gap-2 mt-1">
               <Chip size="sm" variant="bordered" radius="sm">{t(`cellars.types.${cellar.type}`)}</Chip>
               {cellar.description && <p>{cellar.description}</p>}
+              {(cellar.children?.length ?? 0) > 0 && (
+                <p data-testid="cellar-children">
+                  {t('cellars.rack.contains')}{' '}
+                  {cellar.children!.map((child, index) => (
+                    <React.Fragment key={child.id}>
+                      {index > 0 && ', '}
+                      <Link href={`/cellars/${child.id}`} className="text-primary underline underline-offset-2">{child.name}</Link>
+                    </React.Fragment>
+                  ))}
+                </p>
+              )}
             </div>
           }
         />

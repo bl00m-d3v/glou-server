@@ -760,7 +760,10 @@
       "offline": "Offline, the plan can only be viewed. Placing, moving or taking out a bottle: available when the connection is back.",
       "notInStock_cigar": "This line is no longer in the cellar: it was smoked or taken out meanwhile.",
       "offline_cigar": "Offline, the plan can only be viewed. Placing, moving or taking out a box or cigars: available when the connection is back.",
-      "offline_mixed": "Offline, the plan can only be viewed. Placing, moving or taking out a bottle, a box or cigars: available when the connection is back."
+      "offline_mixed": "Offline, the plan can only be viewed. Placing, moving or taking out a bottle, a box or cigars: available when the connection is back.",
+      "behind": "(behind)",
+      "front": "Front",
+      "back": "Back"
     },
     "filterByType": "Filter by type",
     "filterByStatus": "Filter by status",
@@ -778,6 +781,19 @@
       "withAlerts": "With alerts",
       "noAlerts": "No alerts",
       "empty": "Empty cellar"
+    },
+    "rack": {
+      "columnLabels": "Column names (comma separated)",
+      "rowLabels": "Row names (comma separated)",
+      "rowPlaceholder": "Top, Middle, Bottom",
+      "depth": "Depth",
+      "single": "One bottle per cell",
+      "double": "Two bottles, one behind the other",
+      "disabledHint": "Touch the cells your rack does not have.",
+      "inside": "Stored inside",
+      "insideNothing": "Nothing",
+      "in": "in {{name}}",
+      "contains": "Contains"
     }
   },
   "view": {
