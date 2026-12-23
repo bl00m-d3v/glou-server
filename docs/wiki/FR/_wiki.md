@@ -36,3 +36,4 @@ Cette documentation couvre l'installation, la configuration et le dépannage.
 31. [Mettre à jour & revenir en arrière](./31-Mises-A-Jour-Et-Retour-Arriere.md)
 32. [Téléphone perdu avec la 2FA](./32-Telephone-Perdu-2FA.md)
 33. [Compléter depuis Vivino ou un lien](./33-Completer-Depuis-Vivino-Ou-Un-Lien.md)
+35. [Devises, verres, casiers & notifications](./35-Devises-Verres-Casiers-Notifications.md)
