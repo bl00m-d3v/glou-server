@@ -37,3 +37,4 @@ Cette documentation couvre l'installation, la configuration et le dépannage.
 32. [Téléphone perdu avec la 2FA](./32-Telephone-Perdu-2FA.md)
 33. [Compléter depuis Vivino ou un lien](./33-Completer-Depuis-Vivino-Ou-Un-Lien.md)
 34. [Lecture Seule, SSO et Assistants IA](./34-Lecture-Seule-SSO-Assistants-IA.md)
+35. [Devises, verres, casiers & notifications](./35-Devises-Verres-Casiers-Notifications.md)

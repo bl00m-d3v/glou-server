@@ -12,6 +12,7 @@ export interface FakeSlot {
   cellarId: string;
   column: number;
   row: number;
+  depth: number;
   deletedAt: Date | null;
   createdAt: Date;
 }
@@ -52,6 +53,7 @@ export function slot(fields: Partial<FakeSlot> & { itemId: string; column: numbe
   return {
     id: `slot-${next}`,
     cellarId: 'c1',
+    depth: 1,
     deletedAt: null,
     createdAt: new Date(Date.UTC(2026, 0, 1, 0, 0, next)),
     ...fields,

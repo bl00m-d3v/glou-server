@@ -7,7 +7,9 @@
  * the schema and fails when one is missing).
  */
 export const MONEY_KEYS: ReadonlySet<string> = new Set([
-  'purchasePrice', 'estimatedValue', 'price', 'fromPrice', 'toPrice', 'maxPrice', 'lastSeenPrice',
+  'purchasePrice', 'estimatedValue', 'price', 'paidPrice', 'paidCurrency', 'observedPrice', 'seenPriceEur',
+  // An exchange rate, not money, and never sent: listed so the schema check stays strict.
+  'perEur', 'fromPrice', 'toPrice', 'maxPrice', 'lastSeenPrice',
   'seenPrice', 'seenPriceCurrency', 'seenPriceReadAt', 'amount', 'spent',
   'valuation', 'totalValuation', 'totalPurchasePrice', 'inStockPurchasePrice',
 ]);

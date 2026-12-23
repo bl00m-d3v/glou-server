@@ -35,7 +35,7 @@ own platform (`linuxmusl-x64` or `linuxmusl-arm64` on Alpine).
 
 ## API image (`api/`)
 
-314 packages.
+322 packages.
 
 | Package | Version | Licence | Source |
 |---|---|---|---|
@@ -103,15 +103,18 @@ own platform (`linuxmusl-x64` or `linuxmusl-arm64` on Alpine).
 | @visx/shape | 4.0.1-alpha.0 | MIT | https://github.com/airbnb/visx |
 | @visx/vendor | 4.0.0-alpha.0 | MIT and ISC | https://github.com/airbnb/visx |
 | accepts | 2.0.0 | MIT | jshttp/accepts |
+| agent-base | 7.1.4 | MIT | https://github.com/TooTallNate/proxy-agents |
 | ajv | 8.20.0 | MIT | ajv-validator/ajv |
 | ajv-formats | 3.0.1 | MIT | https://github.com/ajv-validator/ajv-formats |
 | ansi-regex | 5.0.1 | MIT | chalk/ansi-regex |
 | ansi-styles | 4.3.0 | MIT | chalk/ansi-styles |
 | append-field | 1.0.0 | MIT | http://github.com/LinusU/node-append-field |
+| asn1.js | 5.4.1 | MIT | git@github.com:indutny/asn1.js |
 | aws-ssl-profiles | 1.1.2 | MIT | https://github.com/mysqljs/aws-ssl-profiles |
 | basic-auth | 2.0.1 | MIT | jshttp/basic-auth |
 | bcryptjs | 3.0.3 | BSD-3-Clause | https://github.com/dcodeIO/bcrypt.js |
 | better-result | 2.10.0 | MIT | https://github.com/dmmulroy/better-result |
+| bn.js | 4.12.5 | MIT | git@github.com:indutny/bn.js |
 | body-parser | 2.4.0 | MIT | expressjs/body-parser |
 | buffer-equal-constant-time | 1.0.1 | BSD-3-Clause | git@github.com:goinstant/buffer-equal-constant-time |
 | busboy | 1.6.0 | MIT | http://github.com/mscdex/busboy |
@@ -205,7 +208,9 @@ own platform (`linuxmusl-x64` or `linuxmusl-arm64` on Alpine).
 | hasown | 2.0.4 | MIT | https://github.com/inspect-js/hasOwn |
 | helmet | 8.3.0 | MIT | https://github.com/helmetjs/helmet |
 | hono | 4.13.28 | MIT | https://github.com/honojs/hono |
+| http_ece | 1.2.0 | MIT | https://github.com/martinthomson/encrypted-content-encoding |
 | http-errors | 2.0.1 | MIT | jshttp/http-errors |
+| https-proxy-agent | 7.0.6 | MIT | https://github.com/TooTallNate/proxy-agents |
 | iconv-lite | 0.7.3 | MIT | https://github.com/pillarjs/iconv-lite |
 | inherits | 2.0.4 | ISC | https://github.com/isaacs/inherits |
 | internmap | 2.0.3 | ISC | https://github.com/mbostock/internmap |
@@ -241,6 +246,8 @@ own platform (`linuxmusl-x64` or `linuxmusl-arm64` on Alpine).
 | mime-db | 1.54.0 | MIT | jshttp/mime-db |
 | mime-types | 2.1.35 | MIT | jshttp/mime-types |
 | mime-types | 3.0.2 | MIT | jshttp/mime-types |
+| minimalistic-assert | 1.0.1 | ISC | https://github.com/calvinmetcalf/minimalistic-assert |
+| minimist | 1.2.8 | MIT | https://github.com/minimistjs/minimist |
 | mmdb-lib | 3.0.5 | MIT | https://github.com/runk/mmdb-lib |
 | morgan | 1.12.1 | MIT | expressjs/morgan |
 | ms | 2.0.0 | MIT | zeit/ms |
@@ -342,6 +349,7 @@ own platform (`linuxmusl-x64` or `linuxmusl-arm64` on Alpine).
 | uuid | 11.1.1 | MIT | https://github.com/uuidjs/uuid |
 | valibot | 1.4.2 | MIT | https://github.com/open-circle/valibot |
 | vary | 1.1.2 | MIT | jshttp/vary |
+| web-push | 3.6.7 | MPL-2.0 | https://github.com/web-push-libs/web-push |
 | which | 2.0.2 | ISC | https://github.com/isaacs/node-which |
 | which-module | 2.0.1 | ISC | https://github.com/nexdrew/which-module |
 | wrap-ansi | 6.2.0 | MIT | chalk/wrap-ansi |

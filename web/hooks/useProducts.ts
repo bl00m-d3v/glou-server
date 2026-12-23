@@ -335,7 +335,7 @@ export function useAddUnits() {
         notifyError(`addUnits.errors.offline${of}`);
         return;
       }
-      notifyError(`${ADD_UNITS_REFUSALS[error.message] ?? 'addUnits.errors.failed'}${of}`, undefined, error);
+      notifyError(error.message === 'EXCHANGE_RATE_UNAVAILABLE' ? 'toast.exchangeRate' : `${ADD_UNITS_REFUSALS[error.message] ?? 'addUnits.errors.failed'}${of}`, undefined, error);
     },
     // The drawer's history, the flat bottles, the cellars, counters, spending… follow.
     onSettled: (_write, error) => invalidateAfterInventoryChange(queryClient, { alreadyWritten: error ? [] : [PRODUCTS_KEY] }),

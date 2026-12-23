@@ -14,6 +14,11 @@ Entries start with the pull request that introduced them where there is one.
 - A read-only member: an administrator can switch a member to looking only, without any price or value (#1012).
 - Optional sign-in with an OpenID Connect provider, off unless configured. Only accounts that already exist can sign in, and two-factor codes are still asked (#998).
 - Members can connect their own AI assistant through an MCP server or a documented API, with a personal token. It can read and add or change, never delete; off until an administrator switches it on; every call is in the audit log (#997).
+- The currency of a purchase: the price is converted to euros at the European Central Bank rate of the purchase day, and the amount paid is kept (#1004). A 75 cl wine with no price paid now counts in the value at the price seen on Vivino.
+- Glasses served from an open bottle, how it is kept, what is left and by when to finish it (#1005).
+- Named rows and columns, missing cells, double depth and one storage inside another (#1008).
+- Web Push notifications, a choice per event and a weekly summary (#1006). "At its peak" and "to drink" are on by default.
+- Columns of the list view can be switched off (#1010). Labels can be printed for a cellar or for the wines ticked (#1029).
 - QR labels for the bottles of a wine, printed by the browser (#1029, one wine at a time). Scanning a label with a signed-in phone opens that bottle, and one button drinks it (#1030).
 - An optional record per bottle (date, source, price, note, and whether it was drunk, given or lost). The number of bottles stays the reference; when fewer are left than have a record, the wine's page asks which one left (#1028).
 - A printable wine list of the cellar, grouped by type, country or region, with prices hidden unless asked for (#1007).

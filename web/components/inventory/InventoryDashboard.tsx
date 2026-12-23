@@ -38,6 +38,7 @@ import { InventoryFilterBar, InventoryFilterToggleButton } from './InventoryFilt
 import { InventoryBulkBar, InventoryBulkToggleButton } from './InventoryBulkBar';
 import { BulkWinesDialog, type BulkWinesActionName } from './BulkWinesDialog';
 import { bulkSummary } from '@/lib/products/bulk';
+import { writeLabelSelection } from '@/lib/inventory/labelSelection';
 import { InventoryListRowSkeleton } from './InventoryListRow';
 import { InventoryGridView } from './InventoryGridView';
 import { InventoryListView } from './InventoryListView';
@@ -749,6 +750,10 @@ export function InventoryDashboard({ t, lockedCategories, onImport, onEmptyChang
         onExit={toggleBulkMode}
         editProgress={bulkUpdateMutation.progress}
         onResumeEdit={resumeBulkApply}
+        onPrintLabels={isCigarPage ? undefined : () => {
+          writeLabelSelection(selectedIds);
+          router.push('/bottle-labels?selection');
+        }}
       />
       <BulkWinesDialog
         action={winesAction}

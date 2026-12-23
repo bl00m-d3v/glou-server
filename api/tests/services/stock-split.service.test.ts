@@ -571,7 +571,7 @@ describe('stockSplitService.repriceUnits (FEAT-98 c5)', () => {
 
     const outcome = applied(await stockSplitService.repriceUnits('u2', 'g1', { count: 6, purchasePrice: 25 }));
 
-    expect(updates()).toEqual([{ where: { id: 'g1' }, data: { purchasePrice: 25, updatedBy: 'u2' } }]);
+    expect(updates()).toEqual([{ where: { id: 'g1' }, data: { purchasePrice: 25, paidPrice: null, paidCurrency: null, updatedBy: 'u2' } }]);
     expect(outcome.result.data).toMatchObject({ id: 'g1', purchasePrice: 25 });
     expect(slots.cellsOf('g1')).toBe('1:2');
     expect(outcome.entries).toEqual([{ itemId: 'g1', changes: [{ field: 'purchasePrice', from: 20, to: 25 }] }]);

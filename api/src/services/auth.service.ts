@@ -1459,6 +1459,7 @@ export class AuthService {
           appName: null,
           appSlogan: null,
           notifWebhook: false,
+          pushSubscriptions: { deleteMany: {} },
           isTwoFactorEnabled: false,
           twoFactorSecret: null,
           backupCodes: [],

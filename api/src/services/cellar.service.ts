@@ -2,11 +2,12 @@ import { prisma, type PrismaClientOrTx } from '../lib/prisma';
 import { CreateCellarInput, UpdateCellarInput } from '../schemas/cellar.schema';
 import type { Cellar, Prisma } from '@prisma/client';
 import { IN_STOCK_ITEM_FILTER, itemUnits, slotCapacity, unitKind } from '../lib/finished-item';
-import { UNIT_SLOTS } from '../lib/product-fields';
+import { UNIT_SLOTS, servedSlots } from '../lib/product-fields';
 import { UNIT_COUNT_SELECT, sumTotals, type UnitTotalsRow } from '../lib/stock-units';
 import type { CellarStats, GridLine } from '../../../shared/cellar';
 import { SLOTS_OUTSIDE_GRID, type SlotsOutsideGridDetails } from '../../../shared/product';
-import { AppError } from '../lib/errors';
+import { AppError, badRequest } from '../lib/errors';
+import { hasPlace } from '../../../shared/cellar-layout';
 
 /** GET /api/cellars/:id/grid (FEAT-68, FEAT-93). */
 export interface CellarGrid {
@@ -63,23 +64,27 @@ function cellarStats(rows: CellarStockRow[], today: Date): CellarStats {
  */
 async function assertNoSlotOutside(
   tx: PrismaClientOrTx,
-  cellar: { id: string; columns: number | null; rows: number | null },
+  cellar: { id: string; columns: number | null; rows: number | null; depth?: number; disabledSlots?: string[] },
   data: UpdateCellarInput,
 ): Promise<void> {
   const columns = data.columns !== undefined ? data.columns : cellar.columns;
   const rows = data.rows !== undefined ? data.rows : cellar.rows;
   if (cellar.columns == null || cellar.rows == null) return; // no grid, no slot
-  const gridRemoved = columns == null || rows == null;
-  if (!gridRemoved && columns >= cellar.columns && rows >= cellar.rows) return;
-  const outside = await tx.itemSlot.findMany({
-    where: {
-      cellarId: cellar.id,
-      deletedAt: null,
-      ...(gridRemoved ? {} : { OR: [{ column: { gt: columns } }, { row: { gt: rows } }] }),
-    },
-    select: { column: true, row: true, item: { select: { product: { select: { name: true } } } } },
+  const next = {
+    columns, rows,
+    depth: data.depth ?? cellar.depth ?? 1,
+    disabledSlots: data.disabledSlots ?? cellar.disabledSlots ?? [],
+  };
+  const unchanged = columns != null && rows != null && columns >= cellar.columns && rows >= cellar.rows
+    && next.depth >= (cellar.depth ?? 1) && next.disabledSlots.every((name) => cellar.disabledSlots?.includes(name));
+  if (unchanged) return;
+  // #1008: a cell disabled or a depth taken away hides its copy just as a smaller grid does.
+  const placed = await tx.itemSlot.findMany({
+    where: { cellarId: cellar.id, deletedAt: null },
+    select: { column: true, row: true, depth: true, item: { select: { product: { select: { name: true } } } } },
     orderBy: [{ row: 'asc' }, { column: 'asc' }],
   });
+  const outside = placed.filter((slot) => !hasPlace(next, slot));
   if (outside.length === 0) return;
   const details: SlotsOutsideGridDetails = {
     slots: outside.map((slot) => ({ column: slot.column, row: slot.row, name: slot.item.product.name })),
@@ -87,8 +92,21 @@ async function assertNoSlotOutside(
   throw new AppError(409, SLOTS_OUTSIDE_GRID, { details });
 }
 
+/** #1008: the parent exists and is not inside this cellar (walked up to the top). */
+async function assertParent(tx: PrismaClientOrTx, cellarId: string | null, parentId: string): Promise<void> {
+  const seen = new Set<string>(cellarId ? [cellarId] : []);
+  for (let next: string | null = parentId; next;) {
+    if (seen.has(next)) throw badRequest('CELLAR_NESTING_LOOP');
+    seen.add(next);
+    const parent: { parentId: string | null } | null = await tx.cellar.findUnique({ where: { id: next }, select: { parentId: true } });
+    if (!parent) throw badRequest('CELLAR_NOT_FOUND');
+    next = parent.parentId;
+  }
+}
+
 export class CellarService {
   static async createCellar(userId: string, data: CreateCellarInput) {
+    if (data.parentId) await assertParent(prisma, null, data.parentId);
     return prisma.cellar.create({
       data: {
         ...data,
@@ -118,7 +136,8 @@ export class CellarService {
   }
 
   static async getCellar(id: string) {
-    const cellar = await prisma.cellar.findFirst({ where: { id } });
+    // #1008: what is stored inside it, to move down the nesting.
+    const cellar = await prisma.cellar.findFirst({ where: { id }, include: { children: { select: { id: true, name: true }, orderBy: { name: 'asc' } } } });
     if (!cellar) return null;
 
     const rows = await prisma.inventoryItem.findMany({
@@ -137,6 +156,11 @@ export class CellarService {
       const cellar = await tx.cellar.findFirst({ where: { id } });
       if (!cellar) return null;
       await assertNoSlotOutside(tx, cellar, data);
+      if (data.parentId) {
+        // Two moves at once could each pass the check and close a loop: serialised.
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('cellar-nesting'))`;
+        await assertParent(tx, id, data.parentId);
+      }
       return tx.cellar.update({ where: { id }, data });
     });
   }
@@ -202,7 +226,7 @@ export class CellarService {
     // (closed box or opened, price, purchase day).
     return {
       cellar,
-      items: items.map(({ id, productId, slots, quantity, isOpened, cigarsPerBox, cigarsLeft, purchasePrice, purchasedAt, product, ...state }) => ({
+      items: items.map(({ id, productId, slots: rawSlots, quantity, isOpened, cigarsPerBox, cigarsLeft, purchasePrice, purchasedAt, product, ...state }) => ({
         id,
         productId,
         ...product,
@@ -213,9 +237,9 @@ export class CellarService {
         cigarsLeft,
         purchasePrice: purchasePrice == null ? null : Number(purchasePrice),
         purchasedAt: purchasedAt ? purchasedAt.toISOString().slice(0, 10) : null,
-        slots,
+        slots: servedSlots(rawSlots),
         unplaced: Math.max(
-          slotCapacity({ quantity, isOpened, cigarsPerBox, cigarsLeft, ...state }, unitKind(product.category)) - slots.length, 0),
+          slotCapacity({ quantity, isOpened, cigarsPerBox, cigarsLeft, ...state }, unitKind(product.category)) - rawSlots.length, 0),
       })),
     };
   }

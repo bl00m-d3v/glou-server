@@ -92,6 +92,7 @@ model User {
   notifEmail         Boolean    @default(false)
   notifWebhook       Boolean    @default(false)
   notifCategories    String[]   @default([])
+  pushSubscriptions  PushSubscription[]
   notifQuietStart    Int?
   notifQuietEnd      Int?
   notifLanguage      Language?
@@ -115,6 +116,7 @@ model User {
   scanJobs            ScanJob[]
   humidorReadings     HumidorReading[]
   stockMovements      StockMovement[]
+  pours               Pour[]
 }
 
 enum Theme {
@@ -157,6 +159,17 @@ model Cellar {
   rows         Int? // Grid height (number of rows)
   hotZoneRows  Int? // Number of rows from top with higher temperature
   coldZoneRows Int? // Number of rows from bottom with lower temperature
+
+  // #1008: names of the columns and rows (by position, "" = unnamed), cells
+  // that do not exist ("column:row"), bottles deep per cell (1 or 2), and the
+  // storage this one is inside (a shelf in a fridge, a fridge in a room).
+  columnLabels  String[] @default([])
+  rowLabels     String[] @default([])
+  disabledSlots String[] @default([])
+  depth         Int      @default(1)
+  parentId      String?
+  parent        Cellar?  @relation("CellarNesting", fields: [parentId], references: [id], onDelete: SetNull)
+  children      Cellar[] @relation("CellarNesting")
 
   // Humidor monitoring (Task 4, expert mode only) — target hygrometry range
   // used to flag "drift" on the latest HumidorReading (see
@@ -254,6 +267,8 @@ model Product {
   consumptionPostponedUntil DateTime?
   reminderDate              DateTime?
   alertStatus               AlertStatus?
+  // #1006: the year the "drink it now" notice was sent for.
+  drinkNowYear              Int?
 
   // FEAT-121: read on Vivino, kept apart from the member's own data and never
   // read by the value rule (itemValue/itemSpend). Each trio is written or
@@ -267,6 +282,9 @@ model Product {
   seenPrice          Decimal?  @db.Decimal(12, 2)
   seenPriceCurrency  String?
   seenPriceReadAt    DateTime?
+  // #1004: `seenPrice` in euros (ECB rate of the day it was read); a trigger
+  // fills it for a price in euros and empties it when the price changes.
+  seenPriceEur       Decimal?  @db.Decimal(12, 2)
   // Taste profile read on Vivino (shape: VivinoTaste, shared/enrichment.ts).
   vivinoTaste        Json?
   vivinoTasteReadAt  DateTime?
@@ -362,6 +380,13 @@ model InventoryItem {
   // (Product) only — design.md "Où vit une donnée".
   location       String? // cave/clayette reference
   purchasePrice  Decimal? @db.Decimal(12, 2)
+  // #1004: what was actually paid when not in euros; `purchasePrice` is then
+  // that amount converted at the ECB rate of the purchase day.
+  paidPrice      Decimal? @db.Decimal(14, 2)
+  paidCurrency   String?
+  // #1004: the family's `seenPriceEur` for a 75 cl bottle of wine, kept by a
+  // database trigger (20261224000000_currencies): never written by the app.
+  observedPrice  Decimal? @db.Decimal(12, 2)
   purchasePlace  String?
   estimatedValue Decimal? @db.Decimal(12, 2)
   bottleSize     String? // 75cl, magnum...
@@ -371,6 +396,10 @@ model InventoryItem {
   isOpened     Boolean   @default(false)
   fillLevel    Int?      // 0-100 (%)
   openedAt     DateTime?
+  // #1005: how the open bottle is kept (shared/preservation.ts), and the one
+  // reminder sent about it since it was last served.
+  preservation       String?
+  openReminderSentAt DateTime?
 
   // Traceability
   updatedBy    String?   // userId of the last editor (null = no edits yet)
@@ -399,6 +428,7 @@ model InventoryItem {
   stockMovements StockMovement[]
   tastingNotes TastingNote[]
   countEntries InventoryCountEntry[]
+  pours        Pour[]
   // FEAT-93: the cells of the cellar plan its copies occupy.
   slots        ItemSlot[]
 
@@ -443,6 +473,7 @@ model ItemSlot {
   cellar    Cellar        @relation(fields: [cellarId], references: [id], onDelete: Cascade)
   column    Int
   row       Int
+  depth     Int           @default(1) // 1 front, 2 behind (#1008)
   // The same timestamp as its unit's while the unit is in the trash.
   deletedAt DateTime?
   // When the copy was placed: the automatic rule frees the most recent first.
@@ -777,6 +808,7 @@ model Session {
   // sign-in only (reloads and other tabs included); the next sign-in is a new
   // session, so the wizard comes back.
   onboardingPostponedAt DateTime?
+  pushSubscriptions     PushSubscription[]
 
   // No standalone `@@index([userId])` — `[userId, revokedAt]` below already
   // covers it via the leftmost-prefix rule (data-model audit finding).
@@ -823,6 +855,10 @@ model SystemConfig {
   // #924: TLS = implicit TLS (port 465); STARTTLS = required upgrade (port 587),
   // never a fall-back to clear text; NONE = no encryption (trusted local relay).
   smtpSecurity SmtpSecurity @default(STARTTLS)
+
+  // #1006: Web Push identity of the instance, made at first use.
+  vapidPublicKey     String?
+  vapidPrivateKeyEnc String? // AES-256-GCM encrypted
 
   // Gotify/Webhook (FEAT-34/53)
   gotifyEnabled  Boolean @default(false)
@@ -1171,6 +1207,48 @@ model BottleRecord {
 
   @@index([productId])
   @@map("bottle_records")
+}
+
+// #1004: ECB reference rates already asked for (units of `currency` for 1 euro).
+model ExchangeRate {
+  currency String
+  day      DateTime @db.Date
+  perEur   Decimal  @db.Decimal(18, 6)
+
+  @@id([currency, day])
+  @@map("exchange_rates")
+}
+
+// #1005: one glass served from an open bottle.
+model Pour {
+  id       String        @id @default(uuid())
+  itemId   String
+  item     InventoryItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  volumeMl Int
+  pouredAt DateTime      @default(now())
+  // Who served it: audit only; kept empty once the member is deleted.
+  userId   String?
+  user     User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([itemId, pouredAt])
+  @@map("pours")
+}
+
+// #1006: one browser or installed app a member turned notifications on for.
+// Tied to the sign-in it was made with: a revoked session receives nothing.
+model PushSubscription {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sessionId String
+  session   Session  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@map("push_subscriptions")
 }
 
 // #997: one per member; only the hash of the token is stored.

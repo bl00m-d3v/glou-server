@@ -6,7 +6,7 @@ import { mergedReadings, readingColumns, readingsOf, vivinoTasteOf } from '../..
 import { sumTotals, UNIT_TOTALS_SELECT } from '../../src/lib/stock-units';
 
 const NONE = {
-  vivinoRating: null, vivinoRatingCount: null, vivinoRatingReadAt: null,
+  vivinoRating: null, vivinoRatingCount: null, vivinoRatingReadAt: null, seenPriceEur: null,
   seenPrice: null, seenPriceCurrency: null, seenPriceReadAt: null, vivinoTaste: null, vivinoTasteReadAt: null,
 };
 const readAt = '2026-12-04T10:00:00.000Z';

@@ -37,3 +37,4 @@ This documentation covers setup, configuration, and troubleshooting.
 32. [Lost Phone with 2FA On](./32-Lost-Phone-2FA.md)
 33. [Complete from Vivino or a Link](./33-Complete-From-Vivino-Or-A-Link.md)
 34. [Read-Only Members, SSO & AI Assistants](./34-Read-Only-Members-SSO-AI-Assistants.md)
+35. [Currencies, Open Bottles, Racks & Notifications](./35-Currencies-Pours-Racks-Notifications.md)

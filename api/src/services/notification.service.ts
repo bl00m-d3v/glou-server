@@ -1,5 +1,6 @@
 import { prisma } from '../lib/prisma';
 import { emailService } from './email.service';
+import { pushService } from './push.service';
 import { systemConfigService, type PublicSystemConfig } from './system-config.service';
 import { htmlToPlainText } from '../lib/html';
 import { gotifyService, isGotifyUsable } from './gotify.service';
@@ -30,6 +31,8 @@ interface NotificationPayload {
    * channel is unaffected.
    */
   emailOverride?: string;
+  /** #1006: the path a push notification opens. */
+  url?: string;
 }
 
 /** #775: `notConfigured` wins over `off`: settings are what the admin has to fill in first. */
@@ -49,6 +52,7 @@ export function channelPolicy(cfg: PublicSystemConfig, isAdmin: boolean): Notifi
   const policy: NotificationChannelPolicy = {
     smtpEnabled: cfg.smtpEnabled && smtpConfigured,
     gotifyEnabled: cfg.gotifyEnabled && gotifyConfigured,
+    pushEnabled: pushService.isAvailable(),
   };
   if (isAdmin) {
     policy.offReasons = {
@@ -107,6 +111,15 @@ export const notificationService = {
       }
     }
 
+    // #1006: Web Push, to the devices the member turned it on for.
+    if (pushService.isAvailable()) {
+      try {
+        await pushService.send(user.id, { title: payload.subject, body: htmlToPlainText(payload.htmlBody), url: payload.url });
+      } catch (error) {
+        console.error('[notification] push delivery failed:', error);
+      }
+    }
+
     // Gotify channel (#767): the member only opts in; every message goes to
     // the instance's server, so its title names the member it is for.
     // Off or not configured for the instance: nothing is sent, nothing logged.
@@ -123,12 +136,17 @@ export const notificationService = {
     }
   },
 
-  async testChannel(userId: string, channel: 'email' | 'webhook'): Promise<{ success: boolean; error?: string }> {
+  async testChannel(userId: string, channel: 'email' | 'webhook' | 'push'): Promise<{ success: boolean; error?: string }> {
     const user = await prisma.user.findUnique({ where: { id: userId } });
     if (!user) return { success: false, error: 'USER_NOT_FOUND' };
 
     if (channel === 'email') {
       return emailService.sendTestEmail(user.email);
+    }
+
+    if (channel === 'push') {
+      const sent = await pushService.send(userId, { title: 'Glou', body: 'Notification de test Glou. / Glou test notification.' });
+      return sent > 0 ? { success: true } : { success: false, error: 'DELIVERY_FAILED' };
     }
 
     if (channel === 'webhook') {

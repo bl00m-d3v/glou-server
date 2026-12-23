@@ -1,3 +1,4 @@
+import type { PurchaseCurrency } from '@shared/currency';
 import type { BottleLeftReason, BottleRecordList, ScannedBottle } from '@shared/bottle-record';
 import { client, requestJson } from '../api';
 import type { BulkStockResult, BulkWinesAction, ProductDescription, UnitWriteResult } from '@shared/product';
@@ -18,6 +19,8 @@ export interface AddUnitsInput {
   quantity: number;
   cellarId?: string | null;
   purchasePrice?: number | null;
+  /** #1004: the currency `purchasePrice` is typed in (euros when absent). */
+  purchaseCurrency?: PurchaseCurrency;
   bottleSize?: string | null;
   /** FEAT-95: cigars per closed box; null or absent, single cigars (never on bottles). */
   cigarsPerBox?: number | null;

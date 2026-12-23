@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { CellarType } from '@prisma/client';
+import { LABEL_MAX_LENGTH, MAX_DEPTH } from '../../../shared/cellar-layout';
 
 const zonesValid = (data: { rows?: number | null; hotZoneRows?: number | null; coldZoneRows?: number | null }) => {
   if (data.rows != null && (data.hotZoneRows ?? 0) + (data.coldZoneRows ?? 0) > data.rows) {
@@ -27,6 +28,12 @@ const cellarFields = z.object({
   rows: z.number().int().min(1).max(30).optional().nullable(),
   hotZoneRows: z.number().int().min(0).max(30).optional().nullable(),
   coldZoneRows: z.number().int().min(0).max(30).optional().nullable(),
+  // #1008: the shape of the rack, and the storage it is inside.
+  columnLabels: z.array(z.string().trim().max(LABEL_MAX_LENGTH)).max(30).optional(),
+  rowLabels: z.array(z.string().trim().max(LABEL_MAX_LENGTH)).max(30).optional(),
+  disabledSlots: z.array(z.string().regex(/^([1-9]|[12]\d|30):([1-9]|[12]\d|30)$/)).max(900).optional(),
+  depth: z.number().int().min(1).max(MAX_DEPTH).optional(),
+  parentId: z.string().max(100).optional().nullable(),
   // Humidor monitoring (Task 4, expert mode only) — target hygrometry range
   // used to flag drift on the latest HumidorReading.
   targetHumidityMin: z.number().min(0).max(100).optional().nullable(),
@@ -81,6 +88,7 @@ export const swapSlotsSchema = z.object({
 export const slotCellSchema = z.object({
   column: z.number().int().min(1).max(100),
   row: z.number().int().min(1).max(100),
+  depth: z.number().int().min(1).max(MAX_DEPTH).optional(),
 }).strict();
 
 export type SlotCellInput = z.infer<typeof slotCellSchema>;

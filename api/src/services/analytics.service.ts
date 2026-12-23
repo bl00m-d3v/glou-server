@@ -140,7 +140,7 @@ export async function getAnalytics(from?: Date, to?: Date): Promise<AnalyticsSta
     const value = itemValue(item);
     inStockUnits += units;
     totalValuation += value;
-    if (item.estimatedValue == null && item.purchasePrice == null) {
+    if (item.estimatedValue == null && item.observedPrice == null && item.purchasePrice == null) {
       unpricedUnits += units;
       if (product.category === 'cigar') unpricedCigars += units;
     }

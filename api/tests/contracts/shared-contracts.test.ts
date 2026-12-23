@@ -66,11 +66,11 @@ describe('shared/ matches the API zod schemas (#466)', () => {
 // #471 (D9): the families contract against the models it is read from.
 describe('shared/product.ts matches the Prisma schema (#471)', () => {
   /** Converted on the way out: the day as `YYYY-MM-DD`, money as numbers, sources as a map. */
-  type Converted = 'purchasedAt' | 'fieldSources' | 'purchasePrice' | 'estimatedValue';
+  type Converted = 'purchasedAt' | 'fieldSources' | 'purchasePrice' | 'estimatedValue' | 'paidPrice' | 'observedPrice';
 
   it('serves a family with exactly its columns', () => {
     /** FEAT-121: the price seen as a number, the taste as its shape. */
-    type ConvertedReading = 'seenPrice' | 'vivinoTaste';
+    type ConvertedReading = 'seenPrice' | 'seenPriceEur' | 'vivinoTaste' | 'drinkNowYear';
     expectTypeOf<Omit<ProductView, 'readiness' | 'lastActivityAt' | 'collections' | 'items' | 'fieldSources' | ConvertedReading>>()
       .toEqualTypeOf<Omit<Product, 'fieldSources' | ConvertedReading>>();
     expectTypeOf<ProductView['seenPrice']>().toEqualTypeOf<number | null>();
@@ -81,9 +81,9 @@ describe('shared/product.ts matches the Prisma schema (#471)', () => {
   it('serves a unit with its own columns only: no description (mirror), no FEAT-87 flag, no finish stamp', () => {
     // #589: `finishedAt`/`finishedBy` date the consumption figures (analytics, goal); no screen shows them.
     expectTypeOf<Omit<ItemView, Converted | 'slots'>>()
-      .toEqualTypeOf<Omit<InventoryItem, ProductField | 'isOwned' | 'finishedAt' | 'finishedBy' | Converted>>();
+      .toEqualTypeOf<Omit<InventoryItem, ProductField | 'isOwned' | 'finishedAt' | 'finishedBy' | 'openReminderSentAt' | Converted>>();
     // FEAT-93: its live cells, as item_slots holds them.
-    expectTypeOf<ItemView['slots'][number]>().toEqualTypeOf<Pick<ItemSlot, 'id' | 'column' | 'row'>>();
+    expectTypeOf<Required<ItemView['slots'][number]>>().toEqualTypeOf<Pick<ItemSlot, 'id' | 'column' | 'row' | 'depth'>>();
     expectTypeOf<ItemView['purchasedAt']>().toEqualTypeOf<string | null>();
     expectTypeOf<ReturnType<typeof toUnitView>>().toEqualTypeOf<ItemView>();
   });
@@ -114,6 +114,10 @@ describe('shared/product.ts lists every field the history can name', () => {
     'vivinoTaste', 'vivinoTasteReadAt',
     // FEAT-124: a note about where to buy, set on its own route; not told in the history.
     'restockUrl',
+    // #1004: the currency typed (an instruction) and what the database or a job derives from a price.
+    'purchaseCurrency', 'observedPrice', 'seenPriceEur',
+    // #1006: what the daily run remembers it has said.
+    'openReminderSentAt', 'drinkNowYear',
   ]);
   const recorded = [
     ...Object.values(Prisma.InventoryItemScalarFieldEnum),

@@ -1,7 +1,8 @@
 import { prisma, type PrismaClientOrTx } from '../lib/prisma';
 import { AppError, notFound } from '../lib/errors';
 import { lockFamilies, lockFamily } from '../lib/product-fields';
-import { isCellTaken, type SlotChange, type SlotPosition } from '../lib/slots';
+import { isCellTaken, position, type SlotChange, type SlotPosition } from '../lib/slots';
+import { hasPlace, type RackLayout } from '../../../shared/cellar-layout';
 import { slotCapacity, unitKind } from '../lib/finished-item';
 import type { ItemSlotView } from '../../../shared/product';
 
@@ -21,8 +22,8 @@ export interface SlotWrite {
   change: SlotChange;
 }
 
-const cell = ({ column, row }: SlotPosition): SlotPosition => ({ column, row });
-const view = (slot: { id: string; column: number; row: number }): ItemSlotView => ({ id: slot.id, column: slot.column, row: slot.row });
+const cell = position;
+const view = (slot: { id: string; column: number; row: number; depth?: number }): ItemSlotView => ({ id: slot.id, ...position(slot) });
 
 const slotError = (status: number, code: string, details?: unknown) => new AppError(status, code, { details });
 
@@ -34,17 +35,16 @@ const slotError = (status: number, code: string, details?: unknown) => new AppEr
  * the new size: never a copy left outside the grid.
  */
 async function assertInGrid(client: PrismaClientOrTx, cellarId: string, at: SlotPosition): Promise<void> {
-  const [cellar] = await client.$queryRaw<Array<{ columns: number | null; rows: number | null }>>`
-    SELECT "columns", "rows" FROM "cellars" WHERE "id" = ${cellarId} FOR SHARE`;
-  if (!cellar || cellar.columns == null || cellar.rows == null || at.column > cellar.columns || at.row > cellar.rows) {
-    throw slotError(400, 'OUTSIDE_GRID');
-  }
+  const [rack] = await client.$queryRaw<RackLayout[]>`
+    SELECT "columns", "rows", "depth", "disabledSlots" FROM "cellars" WHERE "id" = ${cellarId} FOR SHARE`;
+  // #1008: nor a cell that does not exist, nor behind in a rack one bottle deep.
+  if (!hasPlace(rack, at)) throw slotError(400, 'OUTSIDE_GRID');
 }
 
 /** No live slot holds the cell (the partial unique index decides; this answers first). */
 async function assertFree(client: PrismaClientOrTx, cellarId: string, at: SlotPosition, exceptSlotId?: string): Promise<void> {
   const occupant = await client.itemSlot.findFirst({
-    where: { cellarId, column: at.column, row: at.row, deletedAt: null, ...(exceptSlotId ? { id: { not: exceptSlotId } } : {}) },
+    where: { cellarId, column: at.column, row: at.row, depth: at.depth ?? 1, deletedAt: null, ...(exceptSlotId ? { id: { not: exceptSlotId } } : {}) },
     select: { id: true },
   });
   if (occupant) throw slotError(409, 'SLOT_OCCUPIED');
@@ -93,7 +93,7 @@ export const slotService = {
       const placed = item._count.slots;
       if (placed >= capacity) throw slotError(409, 'NO_UNPLACED_COPY', { quantity: capacity, placed });
       await assertFree(tx, item.cellarId, at);
-      const slot = await tx.itemSlot.create({ data: { itemId, cellarId: item.cellarId, column: at.column, row: at.row } });
+      const slot = await tx.itemSlot.create({ data: { itemId, cellarId: item.cellarId, column: at.column, row: at.row, depth: at.depth ?? 1 } });
       return { itemId, productId: item.productId, slot: view(slot), change: { field: 'slot', from: null, to: cell(at) } };
     }));
   },
@@ -105,7 +105,7 @@ export const slotService = {
       const slot = await liveSlot(tx, slotId);
       await assertInGrid(tx, slot.cellarId, at);
       await assertFree(tx, slot.cellarId, at, slot.id);
-      const moved = await tx.itemSlot.update({ where: { id: slot.id }, data: { column: at.column, row: at.row } });
+      const moved = await tx.itemSlot.update({ where: { id: slot.id }, data: { column: at.column, row: at.row, depth: at.depth ?? 1 } });
       return { itemId: slot.itemId, productId: slot.item.productId, slot: view(moved), change: { field: 'slot', from: cell(slot), to: cell(at) } };
     }));
   },

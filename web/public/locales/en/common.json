@@ -304,7 +304,11 @@
       "writtenOffAt": "Broken, given away or lost on",
       "writtenOffAt_cigar": "Broken, given away or lost on",
       "needsReview": "Number to check",
-      "isOwned": "In my cellar"
+      "isOwned": "In my cellar",
+      "currency": "Currency",
+      "paidPrice": "Amount paid",
+      "paidCurrency": "Currency paid in",
+      "preservation": "Preservation"
     },
     "expertSection": {
       "title": "Advanced fields (collector)"
@@ -552,7 +556,8 @@
       "deleteError": "Could not delete permanently",
       "emptySuccess": "Trash emptied",
       "emptyError": "Could not empty the trash"
-    }
+    },
+    "exchangeRate": "Exchange rate unavailable: type the price in euros, or try again later."
   },
   "auth": {
     "register": "Create an account",
@@ -769,7 +774,10 @@
       "offline": "Offline, the plan can only be viewed. Placing, moving or taking out a bottle: available when the connection is back.",
       "notInStock_cigar": "This line is no longer in the cellar: it was smoked or taken out meanwhile.",
       "offline_cigar": "Offline, the plan can only be viewed. Placing, moving or taking out a box or cigars: available when the connection is back.",
-      "offline_mixed": "Offline, the plan can only be viewed. Placing, moving or taking out a bottle, a box or cigars: available when the connection is back."
+      "offline_mixed": "Offline, the plan can only be viewed. Placing, moving or taking out a bottle, a box or cigars: available when the connection is back.",
+      "behind": "(behind)",
+      "front": "Front",
+      "back": "Back"
     },
     "filterByType": "Filter by type",
     "filterByStatus": "Filter by status",
@@ -787,6 +795,20 @@
       "withAlerts": "With alerts",
       "noAlerts": "No alerts",
       "empty": "Empty cellar"
+    },
+    "rack": {
+      "columnLabels": "Column names (comma separated)",
+      "rowLabels": "Row names (comma separated)",
+      "columnPlaceholder": "A, B, C",
+      "rowPlaceholder": "Top, Middle, Bottom",
+      "depth": "Depth",
+      "single": "One bottle per cell",
+      "double": "Two bottles, one behind the other",
+      "disabledHint": "Touch the cells your rack does not have.",
+      "inside": "Stored inside",
+      "insideNothing": "Nothing",
+      "in": "in {{name}}",
+      "contains": "Contains"
     }
   },
   "view": {
@@ -794,6 +816,7 @@
     "list": "List view",
     "map": "Grid plan",
     "columns": {
+      "choose": "Columns",
       "cellar": "Cellar",
       "peak": "Drinking window",
       "status": "Status"
@@ -2217,7 +2240,10 @@
       "security": "Account security",
       "backup": "Backup failures",
       "members": "Member accounts (deletion requests and deletions)",
-      "backupAutomaticOff": "Automatic backups are off: only a manual backup, or the copy taken before a restore, can still fail and alert you."
+      "backupAutomaticOff": "Automatic backups are off: only a manual backup, or the copy taken before a restore, can still fail and alert you.",
+      "drink_now": "Wine to drink this year",
+      "opened": "Open bottle to finish",
+      "digest": "Summary every Monday"
     },
     "quietHours": {
       "title": "Quiet hours",
@@ -2239,7 +2265,14 @@
     },
     "saved": "Preferences saved.",
     "saveError": "This setting could not be saved. Try again.",
-    "loadError": "Your notification preferences could not be loaded."
+    "loadError": "Your notification preferences could not be loaded.",
+    "push": {
+      "title": "Notifications on this device",
+      "description": "This browser or app receives the notices ticked below.",
+      "unsupported": "This browser cannot. On iPhone, add Glou to the home screen first.",
+      "denied": "Notifications are blocked in the browser settings.",
+      "failed": "The notification could not be turned on or sent."
+    }
   },
   "adminConfig": {
     "title": "System Configuration",
@@ -3325,7 +3358,8 @@
       "showMore_other": "See the {{count}} others",
       "showLess": "See less",
       "needsReview": "To check after the update",
-      "level": "Level of this bottle"
+      "level": "Level of this bottle",
+      "paid": "paid {{price}}"
     },
     "gone": {
       "title": "Already drunk or gone",
@@ -3988,6 +4022,9 @@
     "missing_other": "{{count}} bottles in the cellar have no record yet, so no label.",
     "create": "Create the missing records",
     "empty": "No bottle with a record for this wine.",
+    "bulkAction": "Print labels",
+    "emptyMany": "No bottle with a record to label.",
+    "cellarAction": "Labels",
     "loadError": "The labels could not be loaded.",
     "localhost": "No public address is configured: these codes will only open on this device."
   },
@@ -4001,6 +4038,22 @@
     "inStock_other": "{{count}} bottles in the cellar",
     "unknown": "This label matches no bottle.",
     "error": "The bottle could not be taken out."
+  },
+  "pours": {
+    "title": "Serve a glass",
+    "serve": "{{volume}} ml",
+    "served": "{{volume}} ml served",
+    "failed": "The glass could not be recorded.",
+    "preservation": "Preservation",
+    "finishBy": "Finish by {{date}}",
+    "methods": {
+      "none": "Not said",
+      "recork": "Re-corked",
+      "vacuum": "Vacuum pump",
+      "stopper": "Sparkling stopper",
+      "inertGas": "Inert gas",
+      "coravin": "Coravin"
+    }
   },
   "readOnly": {
     "notice": "Read-only account: you can look, but not change anything."

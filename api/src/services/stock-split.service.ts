@@ -90,7 +90,7 @@ function completion(target: UnitRecord, group: UnitRecord, quantity: number) {
 
 /** The columns `change` writes. */
 const changeData = (change: SplitChange) =>
-  change.field === 'cellarId' ? { cellarId: change.to } : { purchasePrice: change.to };
+  change.field === 'cellarId' ? { cellarId: change.to } : { purchasePrice: change.to, paidPrice: null, paidCurrency: null };
 
 /**
  * The new line of `count` copies taken from `origin`, `change` applied:

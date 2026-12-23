@@ -2,6 +2,7 @@ import { v4 as uuidv4 } from 'uuid';
 import type { PrismaClientOrTx } from './prisma';
 import { AppError } from './errors';
 import { slotCapacity, type UnitKind, type UnitState } from '../../../shared/units';
+import { hasPlace, type RackLayout } from '../../../shared/cellar-layout';
 import {
   SLOT_CHANGED, SLOT_CHOICE_REQUIRED, SLOTS_TO_FREE_REQUIRED,
   type ItemSlotView, type SlotChoiceDetails, type SlotsToFreeDetails,
@@ -17,6 +18,8 @@ import {
 export interface SlotPosition {
   column: number;
   row: number;
+  /** #1008: 2 = behind, in a rack two bottles deep; absent = front. */
+  depth?: number;
 }
 
 /** A live slot as the helpers read it. */
@@ -32,7 +35,9 @@ export interface SlotChange {
   to: SlotPosition | null;
 }
 
-const position = ({ column, row }: SlotPosition): SlotPosition => ({ column, row });
+/** A position as recorded and served: the depth only when it says something. */
+export const position = ({ column, row, depth }: SlotPosition): SlotPosition =>
+  ({ column, row, ...(depth !== undefined && depth > 1 ? { depth } : {}) });
 
 /** History lines of slots freed (or taken away by the unit they followed). */
 export const slotsFreed = (slots: ReadonlyArray<SlotPosition>): SlotChange[] =>
@@ -50,7 +55,7 @@ export const slotsPlaced = (slots: ReadonlyArray<SlotPosition>): SlotChange[] =>
 export async function liveSlotsOf(client: PrismaClientOrTx, itemId: string): Promise<SlotRow[]> {
   return client.itemSlot.findMany({
     where: { itemId, deletedAt: null },
-    select: { id: true, column: true, row: true, createdAt: true },
+    select: { id: true, column: true, row: true, depth: true, createdAt: true },
     orderBy: [{ createdAt: 'desc' }, { row: 'desc' }, { column: 'desc' }],
   });
 }
@@ -122,13 +127,11 @@ export async function trashSlots(client: PrismaClientOrTx, itemIds: string[], de
  * a grid made smaller meanwhile (CellarService.updateCellar, FOR UPDATE)
  * waits for the copy placed here and sees it, or is seen by it.
  */
-export async function lockedGrid(client: PrismaClientOrTx, cellarId: string): Promise<{ columns: number | null; rows: number | null } | null> {
+export async function lockedGrid(client: PrismaClientOrTx, cellarId: string): Promise<RackLayout | null> {
   await client.$queryRaw`SELECT 1 FROM "cellars" WHERE "id" = ${cellarId} FOR SHARE`;
-  return client.cellar.findUnique({ where: { id: cellarId }, select: { columns: true, rows: true } });
+  return client.cellar.findUnique({ where: { id: cellarId }, select: { columns: true, rows: true, depth: true, disabledSlots: true } });
 }
 
-const inGrid = (grid: { columns: number | null; rows: number | null } | null, at: SlotPosition): boolean =>
-  grid != null && grid.columns != null && grid.rows != null && at.column <= grid.columns && at.row <= grid.rows;
 
 /**
  * Restore (#174): a unit back from the trash takes its cells back, except a
@@ -140,7 +143,7 @@ export async function reviveSlots(client: PrismaClientOrTx, itemIds: string[]): 
   if (itemIds.length === 0) return [];
   const trashed = await client.itemSlot.findMany({
     where: { itemId: { in: itemIds }, deletedAt: { not: null } },
-    select: { id: true, cellarId: true, column: true, row: true },
+    select: { id: true, cellarId: true, column: true, row: true, depth: true },
     orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
   });
   const lost: Array<{ id: string } & SlotPosition> = [];
@@ -149,13 +152,13 @@ export async function reviveSlots(client: PrismaClientOrTx, itemIds: string[]): 
   const grids = new Map<string, Awaited<ReturnType<typeof lockedGrid>>>();
   for (const slot of trashed) {
     if (!grids.has(slot.cellarId)) grids.set(slot.cellarId, await lockedGrid(client, slot.cellarId));
-    if (!inGrid(grids.get(slot.cellarId)!, slot)) {
+    if (!hasPlace(grids.get(slot.cellarId), slot)) {
       lost.push(slot);
       continue;
     }
-    const cell = `${slot.cellarId}:${slot.column}:${slot.row}`;
+    const cell = `${slot.cellarId}:${slot.column}:${slot.row}:${slot.depth ?? 1}`;
     const occupied = taken.has(cell) || (await client.itemSlot.count({
-      where: { cellarId: slot.cellarId, column: slot.column, row: slot.row, deletedAt: null },
+      where: { cellarId: slot.cellarId, column: slot.column, row: slot.row, depth: slot.depth ?? 1, deletedAt: null },
     })) > 0;
     if (occupied) {
       lost.push(slot);
@@ -189,7 +192,8 @@ export type SlotsToFree = 'auto' | { slotIds?: string[] };
 
 /** The live slots of a line as the API shows them: by row, then column. */
 export const slotViews = (slots: ReadonlyArray<{ id: string } & SlotPosition>): ItemSlotView[] =>
-  [...slots].sort((a, b) => a.row - b.row || a.column - b.column).map(({ id, column, row }) => ({ id, column, row }));
+  [...slots].sort((a, b) => a.row - b.row || a.column - b.column || (a.depth ?? 1) - (b.depth ?? 1))
+    .map((slot) => ({ id: slot.id, ...position(slot) }));
 
 /** 409 SLOT_CHOICE_REQUIRED or SLOT_CHANGED, with the line's cells and its copies unplaced. */
 export const slotChoiceError = (
@@ -242,12 +246,12 @@ export async function placeBack(
   at: SlotPosition,
 ): Promise<SlotPosition | null> {
   if (!unit.cellarId) return null;
-  if (!inGrid(await lockedGrid(client, unit.cellarId), at)) return null;
+  if (!hasPlace(await lockedGrid(client, unit.cellarId), at)) return null;
   const placed = await client.itemSlot.count({ where: { itemId: unit.id, deletedAt: null } });
   if (placed >= slotCapacity(unit, kind)) return null;
-  const inserted = await client.$executeRaw`INSERT INTO "item_slots" ("id", "itemId", "cellarId", "column", "row")
-    VALUES (${uuidv4()}, ${unit.id}, ${unit.cellarId}, ${at.column}, ${at.row})
-    ON CONFLICT ("cellarId", "column", "row") WHERE "deletedAt" IS NULL DO NOTHING`;
+  const inserted = await client.$executeRaw`INSERT INTO "item_slots" ("id", "itemId", "cellarId", "column", "row", "depth")
+    VALUES (${uuidv4()}, ${unit.id}, ${unit.cellarId}, ${at.column}, ${at.row}, ${at.depth ?? 1})
+    ON CONFLICT ("cellarId", "column", "row", "depth") WHERE "deletedAt" IS NULL DO NOTHING`;
   return inserted > 0 ? position(at) : null;
 }
 

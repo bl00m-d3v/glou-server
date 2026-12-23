@@ -34,7 +34,7 @@ export function cellGivenBack(
     ? cells.find((slot) => slot.id === choice.fromSlotId)
     : written.id === before.id ? cells[0] : undefined;
   if (!cell || (written.slots ?? []).some((slot) => slot.id === cell.id)) return {};
-  return { placeAt: { column: cell.column, row: cell.row } };
+  return { placeAt: { column: cell.column, row: cell.row, ...(cell.depth ? { depth: cell.depth } : {}) } };
 }
 
 /** Options of a move: which copy, and who asks "De quelle case ?" when the API does. */

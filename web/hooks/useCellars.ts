@@ -136,11 +136,11 @@ export function useDeleteCellar() {
  */
 export function useAssignSlot() {
   const queryClient = useQueryClient();
-  return useMutation<void, Error, { itemId: string; column: number; row: number }>({
+  return useMutation<void, Error, { itemId: string; column: number; row: number; depth?: number }>({
     // Said by the grid's assign dialog.
     meta: { handlesError: true },
-    mutationFn: async ({ itemId, column, row }) => {
-      await client.post(`/inventory/${itemId}/slots`, { column, row });
+    mutationFn: async ({ itemId, column, row, depth }) => {
+      await client.post(`/inventory/${itemId}/slots`, { column, row, ...(depth && depth > 1 ? { depth } : {}) });
     },
     // A refusal too: the plan was out of date (a cell or a copy taken from another device).
     onSettled: () => invalidateAfterInventoryChange(queryClient),

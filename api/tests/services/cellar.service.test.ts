@@ -117,7 +117,7 @@ describe('CellarService — finished bottles are not in stock (#433, #573)', () 
       select: expect.objectContaining({
         product: { select: { name: true, producer: true, category: true, color: true, vintage: true } },
         // Live cells only, by row then column.
-        slots: { where: { deletedAt: null }, select: { id: true, column: true, row: true }, orderBy: [{ row: 'asc' }, { column: 'asc' }] },
+        slots: { where: { deletedAt: null }, select: { id: true, column: true, row: true, depth: true }, orderBy: [{ row: 'asc' }, { column: 'asc' }, { depth: 'asc' }] },
       }),
       orderBy: { createdAt: 'asc' },
     });
@@ -282,7 +282,7 @@ describe('CellarService.updateCellar — placed bottles outside a smaller grid (
       details: { slots: [{ column: 2, row: 5, name: 'Chablis' }] },
     });
     expect(prisma.itemSlot.findMany).toHaveBeenCalledWith(expect.objectContaining({
-      where: { cellarId: 'c1', deletedAt: null, OR: [{ column: { gt: 6 } }, { row: { gt: 4 } }] },
+      where: { cellarId: 'c1', deletedAt: null },
     }));
     expect(prisma.cellar.update).not.toHaveBeenCalled();
   });

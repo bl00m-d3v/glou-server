@@ -61,7 +61,9 @@ const STATE_FIELD_SET: ReadonlySet<string> = new Set(STATE_FIELDS);
 export const isStateField = (field: string): field is StateField => STATE_FIELD_SET.has(field);
 
 /** A unit row as read in the transaction (no relation; money as numbers, lib/prisma.ts). */
-export type StateItem = Omit<InventoryItem, 'purchasePrice' | 'estimatedValue'> & {
+export type StateItem = Omit<InventoryItem, 'purchasePrice' | 'estimatedValue' | 'paidPrice' | 'observedPrice'> & {
+  paidPrice: number | null;
+  observedPrice: number | null;
   purchasePrice: number | null;
   estimatedValue: number | null;
 };

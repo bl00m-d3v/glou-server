@@ -21,11 +21,11 @@ const cellsOf = (line: CellLine): ItemSlotView[] => [...(line.slots ?? [])];
 const isSingleCigars = (line: CellLine, kind: UnitKind) => kind === 'cigar' && line.cigarsPerBox == null;
 
 /** "C2·R3": a cell, short. */
-export const cellShort = (cell: Pick<ItemSlotView, 'column' | 'row'>, t: Translate) =>
-  t('cellars.grid.cellShort', { col: cell.column, row: cell.row });
+export const cellShort = (cell: Pick<ItemSlotView, 'column' | 'row' | 'depth'>, t: Translate) =>
+  `${t('cellars.grid.cellShort', { col: cell.column, row: cell.row })}${(cell.depth ?? 1) > 1 ? ` ${t('cellars.grid.behind')}` : ''}`;
 /** "Case C2·R3": a cell, named. */
-export const cellTitle = (cell: Pick<ItemSlotView, 'column' | 'row'>, t: Translate) =>
-  t('cellars.grid.slotTitle', { col: cell.column, row: cell.row });
+export const cellTitle = (cell: Pick<ItemSlotView, 'column' | 'row' | 'depth'>, t: Translate) =>
+  `${t('cellars.grid.slotTitle', { col: cell.column, row: cell.row })}${(cell.depth ?? 1) > 1 ? ` ${t('cellars.grid.behind')}` : ''}`;
 
 /** The copies of a line that hold no cell of the plan (a group of single cigars: 1 while it has no cell). */
 export const unplacedCopies = (line: CellLine, kind: UnitKind): number =>
