@@ -1,6 +1,6 @@
 import { prisma } from '../lib/prisma';
 import { AppError } from '../lib/errors';
-import { EXCHANGE_RATE_UNAVAILABLE, REFERENCE_CURRENCY } from '../../../shared/currency';
+import { EXCHANGE_RATE_UNAVAILABLE, PURCHASE_CURRENCIES, REFERENCE_CURRENCY } from '../../../shared/currency';
 
 // #1004: euro reference rates of the European Central Bank, asked only when an
 // amount in another currency is written. Only a currency code and a day are sent.
@@ -22,9 +22,13 @@ export function lastRate(csv: string): number | null {
 }
 
 async function fetchRate(currency: string, day: string): Promise<number | null> {
-  const start = new Date(`${day}T00:00:00.000Z`);
+  // The address is built from our own list and from a parsed day, never from the text received.
+  const code = PURCHASE_CURRENCIES.find((known) => known === currency);
+  if (!code) return null;
+  const end = new Date(`${day}T00:00:00.000Z`);
+  const start = new Date(end);
   start.setUTCDate(start.getUTCDate() - LOOKBACK_DAYS);
-  const url = `${ECB_URL}/D.${currency}.EUR.SP00.A?startPeriod=${isoDay(start)}&endPeriod=${day}&format=csvdata`;
+  const url = `${ECB_URL}/D.${code}.EUR.SP00.A?startPeriod=${isoDay(start)}&endPeriod=${isoDay(end)}&format=csvdata`;
   try {
     const response = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS) });
     return response.ok ? lastRate(await response.text()) : null;
