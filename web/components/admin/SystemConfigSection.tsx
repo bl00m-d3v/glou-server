@@ -21,6 +21,7 @@ import { EnrichmentSourcesCard } from '@/components/admin/config/data/Enrichment
 import { VersionCard } from '@/components/admin/config/system/VersionCard';
 import { ScanStatusCard } from '@/components/admin/config/system/ScanStatusCard';
 import { ConfigHistoryCard } from '@/components/admin/config/system/ConfigHistoryCard';
+import { AssistantCard } from '@/components/admin/config/access/AssistantCard';
 
 /** #757: the tabs, named after what the admin came to do. */
 export type ConfigTab = 'notifications' | 'access' | 'data' | 'system';
@@ -114,6 +115,7 @@ export function SystemConfigSection({ hasBackupProblem = false, selectedTab, onT
           <Tab key="access" title={tabTitle('access', DoorOpen)}>
             {panel('access', <>
               <RegistrationCard config={config} />
+              <AssistantCard config={config} />
               <PublicUrlCard config={config} />
             </>)}
           </Tab>

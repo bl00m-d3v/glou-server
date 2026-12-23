@@ -38,6 +38,7 @@ import { CigarGroupFields } from '@/components/inventory/CigarGroupFields';
 import { cigarGroupInput, cigarPriceKey, draftFrom, isCigarGroupValid, type CigarGroupDraft } from '@/lib/products/cigarGroup';
 import type { Product } from '@/lib/products/types';
 import { SingleSelect } from '@/components/ui/SingleSelect';
+import { useReadOnly } from '@/hooks/useReadOnly';
 
 /** The card's actions are 44 px high on a phone (ux-ui.md §5.4). */
 const ACTION_PHONE = 'touch:h-11';
@@ -64,6 +65,7 @@ const EMPTY_FORM: WishlistForm = {
 };
 
 export function WishlistDashboard() {
+  const readOnly = useReadOnly();
   const { t, i18n } = useTranslation();
   const { data: items, isLoading, isError, error: queryError, refetch, isRefetching } = useWishlist();
   const createMutation = useCreateWishlistItem();
@@ -275,9 +277,9 @@ export function WishlistDashboard() {
           <Gift size={64} className="text-foreground-400 mb-4" />
           <p className="text-lg font-semibold text-foreground-500">{t('wishlist.empty')}</p>
           <p className="text-sm text-foreground-500 mb-6">{t('wishlist.emptyHint')}</p>
-          <Button data-testid="wishlist-create-button" className={PHONE_TARGET} color="primary" variant="solid" startContent={<Plus size={16} />} onPress={openCreate}>
+          {!readOnly && <Button data-testid="wishlist-create-button" className={PHONE_TARGET} color="primary" variant="solid" startContent={<Plus size={16} />} onPress={openCreate}>
             {t('wishlist.create')}
-          </Button>
+          </Button>}
         </div>
       ) : (
         <div className="flex flex-col gap-3">
@@ -319,7 +321,7 @@ export function WishlistDashboard() {
                   </div>
                 </div>
                 {/* #1041: full width and wrapping on a phone; the row used to run past the card, its last buttons out of reach. */}
-                {item.status === 'active' && (
+                {!readOnly && item.status === 'active' && (
                   <div className="flex gap-2 flex-wrap max-sm:w-full sm:shrink-0">
                     <Button size="sm" className={ACTION_PHONE} variant="light" color="default" onPress={() => openPriceSeen(item)}>
                       {t('wishlist.priceSeen.title')}

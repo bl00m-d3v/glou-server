@@ -16,6 +16,9 @@ export const AUDIT_ACTIONS = [
   'ADMIN_ROLE_CHANGE', 'ADMIN_STATUS_CHANGE', 'ADMIN_SHARE_REVOKE',
   // #695, #661: an administrator deletes a member for good, schedules (or
   // cancels) their account's deletion, or exports their data.
+  'ADMIN_VIEWER_CHANGE',
+  // #997: the member's assistant token, and each call made with it.
+  'ASSISTANT_TOKEN_CREATE', 'ASSISTANT_TOKEN_REVOKE', 'ASSISTANT_CALL',
   'ADMIN_MEMBER_DELETE', 'ADMIN_DELETION_SCHEDULE', 'ADMIN_MEMBER_EXPORT',
   'GUEST_UPDATE', 'GUEST_TASTING',
   'ONBOARDING_COMPLETE', 'IMPORT_CSV', 'SCAN', 'HUMIDOR_READING_CREATE',

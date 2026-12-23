@@ -7,7 +7,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 
 const SHARED = ['cellar', 'product', 'inventoryItem', 'tastingNote', 'inventoryCountSession', 'humidorReading', 'budgetEnvelope'] as const;
 const HISTORY = ['auditLog', 'configChangeLog'] as const;
-const PERSONAL = ['scanJob', 'wishlistItem', 'consumptionGoal', 'bulkPreset', 'passwordResetToken', 'session', 'trustedDevice', 'guestShare'] as const;
+const PERSONAL = ['scanJob', 'wishlistItem', 'consumptionGoal', 'bulkPreset', 'passwordResetToken', 'session', 'trustedDevice', 'guestShare', 'assistantToken'] as const;
 
 vi.mock('../../src/lib/prisma', () => {
   const table = () => ({ updateMany: vi.fn(), deleteMany: vi.fn(), findMany: vi.fn() });
@@ -17,7 +17,7 @@ vi.mock('../../src/lib/prisma', () => {
   };
   for (const name of ['cellar', 'product', 'inventoryItem', 'tastingNote', 'inventoryCountSession', 'humidorReading', 'budgetEnvelope',
     'auditLog', 'configChangeLog', 'scanJob', 'wishlistItem', 'consumptionGoal', 'bulkPreset', 'passwordResetToken', 'session',
-    'trustedDevice', 'guestShare', 'collection']) tx[name] = table();
+    'trustedDevice', 'guestShare', 'assistantToken', 'collection']) tx[name] = table();
   return { prisma: { ...tx, $transaction: vi.fn((fn: (client: unknown) => unknown) => fn(tx)) } };
 });
 

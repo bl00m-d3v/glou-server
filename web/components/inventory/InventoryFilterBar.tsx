@@ -10,6 +10,7 @@ import { NO_CELLAR, isGone, type InventorySortBy, type InventoryOpenedFilter } f
 import { isPlacedOnMap } from '@shared/map-location';
 import { WINE_COLORS } from '@shared/inventory';
 import { Cellar } from '@/lib/cellars/types';
+import { useReadOnly } from '@/hooks/useReadOnly';
 
 export type { InventorySortBy, InventoryOpenedFilter };
 
@@ -93,6 +94,7 @@ export function InventoryFilterBar({
   showAllTags,
   setShowAllTags,
 }: InventoryFilterBarProps & { variant: 'desktop' | 'mobile' }) {
+  const readOnly = useReadOnly();
   const toggleCategory = useCallback((category: string) => {
     setSelectedCategories((prev) =>
       prev.includes(category) ? prev.filter((c) => c !== category) : [...prev, category]
@@ -255,33 +257,35 @@ export function InventoryFilterBar({
       )}
 
       {/* Value range */}
-      <div>
-        <p className="text-xs font-bold uppercase tracking-widest text-foreground-500 mb-2">
-          {t('inventory.filterByValue')}
-        </p>
-        <div className="flex gap-2">
-          <Input
-            type="number"
-            variant="flat"
-            size="sm"
-            min={0}
-            aria-label={t('inventory.filters.minValue')}
-            placeholder={t('inventory.filters.minValue')}
-            value={minValue}
-            onChange={(e) => setMinValue(e.target.value)}
-          />
-          <Input
-            type="number"
-            variant="flat"
-            size="sm"
-            min={0}
-            aria-label={t('inventory.filters.maxValue')}
-            placeholder={t('inventory.filters.maxValue')}
-            value={maxValue}
-            onChange={(e) => setMaxValue(e.target.value)}
-          />
+      {!readOnly && (
+        <div>
+          <p className="text-xs font-bold uppercase tracking-widest text-foreground-500 mb-2">
+            {t('inventory.filterByValue')}
+          </p>
+          <div className="flex gap-2">
+            <Input
+              type="number"
+              variant="flat"
+              size="sm"
+              min={0}
+              aria-label={t('inventory.filters.minValue')}
+              placeholder={t('inventory.filters.minValue')}
+              value={minValue}
+              onChange={(e) => setMinValue(e.target.value)}
+            />
+            <Input
+              type="number"
+              variant="flat"
+              size="sm"
+              min={0}
+              aria-label={t('inventory.filters.maxValue')}
+              placeholder={t('inventory.filters.maxValue')}
+              value={maxValue}
+              onChange={(e) => setMaxValue(e.target.value)}
+            />
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Sort */}
       <div>
@@ -289,7 +293,7 @@ export function InventoryFilterBar({
           {t('inventory.filters.sortBy')}
         </p>
         <div role="radiogroup" className="flex flex-col gap-0.5">
-          {(['default', 'value', 'urgency', 'name'] as const).map((s) => (
+          {(['default', 'value', 'urgency', 'name'] as const).filter((s) => !readOnly || s !== 'value').map((s) => (
             <FilterOption key={s} selected={sortBy === s} onPress={() => setSortBy(s)}>
               {s === 'urgency' ? (
                 // FEAT-119: the tasting urgency follows the computed step, said as a subtitle.

@@ -19,6 +19,13 @@ const createLoginSchema = (t: (key: string) => string) =>
     password: z.string().min(1, t('auth.errors.VALIDATION_ERROR')),
   });
 
+// #998: what the identity provider's callback says in `?sso=`.
+const SSO_ERRORS = ['failed', 'no-account', 'unverified'];
+
+function ssoOutcome(): string | null {
+  return typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('sso');
+}
+
 export function LoginForm() {
   const { t } = useTranslation('common');
   useBrowserTabTitle(t('auth.pageTitleLogin'));
@@ -27,8 +34,13 @@ export function LoginForm() {
   const loginSchema = createLoginSchema(t);
   type LoginFormValues = z.infer<typeof loginSchema>;
 
-  const [apiError, setApiError] = useState<string | null>(null);
-  const [step, setStep] = useState<'login' | '2fa'>('login');
+  const [apiError, setApiError] = useState<string | null>(() => {
+    const outcome = ssoOutcome();
+    return outcome && SSO_ERRORS.includes(outcome) ? t(`auth.sso.errors.${outcome}`) : null;
+  });
+  // An account with two-factor on still types its code after the identity provider.
+  const [step, setStep] = useState<'login' | '2fa'>(() => (ssoOutcome() === '2fa' ? '2fa' : 'login'));
+  const [providerName, setProviderName] = useState<string | null>(null);
   const [code, setCode] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
   const [trustDevice, setTrustDevice] = useState(false);
@@ -42,6 +54,7 @@ export function LoginForm() {
   useEffect(() => {
     configClient.getSmtpStatus().then(({ smtpEnabled: enabled }) => setSmtpEnabled(enabled)).catch(() => {});
     configClient.getRegistrationStatus().then(({ registrationOpen: open }) => setRegistrationOpen(open)).catch(() => {});
+    configClient.getOidcStatus().then(({ enabled, name }) => setProviderName(enabled ? name : null)).catch(() => {});
   }, []);
 
   const { control, handleSubmit, formState: { errors } } = useForm<LoginFormValues>({
@@ -192,6 +205,12 @@ export function LoginForm() {
             >
               {t('auth.loginCta')}
             </Button>
+            {providerName && (
+              // A full page load: the API redirects to the identity provider.
+              <Button as="a" href="/api/auth/oidc/login" variant="bordered" size="md" radius="md" fullWidth isDisabled={isPending}>
+                {t('auth.sso.button', { provider: providerName })}
+              </Button>
+            )}
             <div className="flex justify-between items-center text-sm">
               {registrationOpen ? (
                 <Link as={NextLink} href="/register" size="sm" color="primary">

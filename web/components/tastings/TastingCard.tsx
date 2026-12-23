@@ -11,6 +11,7 @@ import { guestSignature } from '@/lib/shares/guestSignature';
 import { TASTING_MATURITY_STEP } from '@shared/maturity';
 import { MaturityStepChip } from '@/components/inventory/MaturityStep';
 import { PHONE_TARGET } from '@/components/ui/touchTarget';
+import { useReadOnly } from '@/hooks/useReadOnly';
 
 interface TastingCardProps {
   note: TastingNote;
@@ -25,6 +26,7 @@ interface TastingCardProps {
 }
 
 export function TastingCard({ note, onView, onEdit, onDelete, selection }: TastingCardProps) {
+  const readOnly = useReadOnly();
   const { t, i18n } = useTranslation();
   const title = tastedWineTitle(note) ?? t('tastings.noItem');
   const tastedOn = formatDate(note.tastedAt, i18n.language);
@@ -127,7 +129,7 @@ export function TastingCard({ note, onView, onEdit, onDelete, selection }: Tasti
         </div>
       </CardBody>
 
-      <CardFooter className="pt-0 justify-end gap-1" onClick={(e) => e.stopPropagation()}>
+      {!readOnly && <CardFooter className="pt-0 justify-end gap-1" onClick={(e) => e.stopPropagation()}>
         <Tooltip {...ACCESSIBLE_POPOVER} delay={500} content={t('actions.edit')}>
           <Button
             isIconOnly
@@ -153,7 +155,7 @@ export function TastingCard({ note, onView, onEdit, onDelete, selection }: Tasti
             <Trash2 size={16} />
           </Button>
         </Tooltip>
-      </CardFooter>
+      </CardFooter>}
     </Card>
   );
 }

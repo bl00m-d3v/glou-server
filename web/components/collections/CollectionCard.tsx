@@ -6,6 +6,7 @@ import { PHONE_TARGET } from '@/components/ui/touchTarget';
 import { Pencil, Trash2 } from 'lucide-react';
 import { Collection } from '@/lib/collections/types';
 import { useTranslation } from 'react-i18next';
+import { useReadOnly } from '@/hooks/useReadOnly';
 
 interface CollectionCardProps {
   collection: Collection;
@@ -15,6 +16,7 @@ interface CollectionCardProps {
 }
 
 export function CollectionCard({ collection, onEdit, onDelete, onClick }: CollectionCardProps) {
+  const readOnly = useReadOnly();
   const { t } = useTranslation();
   const count = collection.items.length;
 
@@ -55,7 +57,7 @@ export function CollectionCard({ collection, onEdit, onDelete, onClick }: Collec
           {t('collections.itemCount', { count })}
         </Chip>
       </CardBody>
-      <CardFooter className="relative z-10 pt-0 justify-end gap-1">
+      {!readOnly && <CardFooter className="relative z-10 pt-0 justify-end gap-1">
         <Tooltip {...ACCESSIBLE_POPOVER} delay={500} content={t('actions.edit')}>
           <Button
             isIconOnly
@@ -83,7 +85,7 @@ export function CollectionCard({ collection, onEdit, onDelete, onClick }: Collec
             <Trash2 size={16} />
           </Button>
         </Tooltip>
-      </CardFooter>
+      </CardFooter>}
     </Card>
   );
 }

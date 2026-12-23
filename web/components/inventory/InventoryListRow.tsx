@@ -13,6 +13,7 @@ import { TapTooltip } from '@/components/ui/TapTooltip';
 import { DrinkingWindowBadge } from './DrinkingWindowBadge';
 import { hasDrinkingWindow } from '@shared/inventory';
 import { CategoryIcon } from '@/components/ui/CategoryIcon';
+import { useReadOnly } from '@/hooks/useReadOnly';
 
 
 /**
@@ -47,6 +48,7 @@ export function InventoryListRow({
   hasPendingSync = false,
   cigarsOnly = false,
 }: InventoryListRowProps) {
+  const readOnly = useReadOnly();
   const isTemp = item.id.startsWith('temp-');
 
   // #593, FEAT-119 AC8: a spirit or a cigar shows no drinking window, hence no step.
@@ -164,7 +166,7 @@ export function InventoryListRow({
           className="text-right whitespace-nowrap"
           onClick={(e) => e.stopPropagation()}
         >
-          {onEdit && (
+          {!readOnly && onEdit && (
             <Tooltip {...ACCESSIBLE_POPOVER} content={t('actions.edit')} delay={500}>
               <Button
                 isIconOnly
@@ -179,7 +181,7 @@ export function InventoryListRow({
               </Button>
             </Tooltip>
           )}
-          <Tooltip {...ACCESSIBLE_POPOVER} content={t('familyList.trash.action')} delay={500}>
+          {!readOnly && <Tooltip {...ACCESSIBLE_POPOVER} content={t('familyList.trash.action')} delay={500}>
             <Button
               isIconOnly
               size="sm"
@@ -192,7 +194,7 @@ export function InventoryListRow({
             >
               <Trash2 size={14} />
             </Button>
-          </Tooltip>
+          </Tooltip>}
         </TableCell>,
       ].filter((cell) => cell !== null)}
     </TableRow>

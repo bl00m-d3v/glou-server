@@ -7,3 +7,8 @@ export const registrationConfigSchema = z.object({
 });
 
 export type RegistrationConfigSchemaInput = z.infer<typeof registrationConfigSchema>;
+
+// #997: the switch of assistant access.
+export const assistantConfigSchema = z.object({
+  assistantEnabled: z.boolean(),
+});

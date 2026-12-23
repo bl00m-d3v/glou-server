@@ -35,6 +35,8 @@ export const HISTORY_FIELDS: Record<string, HistoryFieldKind> = {
   logRetentionDays: 'days',
   sessionRetentionDays: 'days',
   guestShareRetentionDays: 'days',
+  // Assistant access
+  assistantEnabled: 'bool',
   // Backups
   backupEnabled: 'bool',
   backupRetentionDays: 'days',
@@ -55,7 +57,7 @@ export const HISTORY_FIELDS: Record<string, HistoryFieldKind> = {
 
 /** Sections with a title in `adminConfig.history.sections`; any other reads as "Settings". */
 export const HISTORY_SECTIONS = [
-  'smtp', 'gotify', 'notifications', 'retention', 'backup', 'network', 'registration', 'enrichment',
+  'smtp', 'gotify', 'notifications', 'retention', 'backup', 'network', 'registration', 'enrichment', 'assistant',
 ] as const;
 
 /** A field the table does not know: a name ending in `Enc` is a secret, as on the API side. */

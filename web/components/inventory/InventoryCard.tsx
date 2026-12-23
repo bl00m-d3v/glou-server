@@ -16,6 +16,7 @@ import { CategoryIcon } from '@/components/ui/CategoryIcon';
 import { computedMaturityStep } from '@shared/maturity';
 import { hasDrinkingWindow } from '@shared/inventory';
 import { MATURITY_STEP_STYLE, maturityStepLabel, maturityStepSpoken } from './MaturityStep';
+import { useReadOnly } from '@/hooks/useReadOnly';
 
 // Placeholder gradient (no photo yet) — derived from the shared
 // CATEGORY_HEX (lib/analytics/categoryColors.ts) instead of a locally
@@ -56,6 +57,7 @@ export function InventoryCard({
   onSelectToggle,
   hasPendingSync = false,
 }: InventoryCardProps) {
+  const readOnly = useReadOnly();
   const isTemp = item.id.startsWith('temp-');
 
   // #593, FEAT-119 AC8: a spirit or a cigar still carrying a window entered
@@ -329,7 +331,7 @@ export function InventoryCard({
       {/* ── Actions ───────────────────────────────────────────── */}
       {/* 44 px touch targets on phones (ux-ui.md §5.4, #1084), compact from sm up. */}
       <CardFooter className="relative z-10 pt-0 px-2 pb-1.5 justify-end gap-1 sm:gap-0">
-        {onEdit && (
+        {!readOnly && onEdit && (
           <Tooltip {...ACCESSIBLE_POPOVER} content={t('actions.edit')} delay={500}>
             <Button
               isIconOnly
@@ -344,7 +346,7 @@ export function InventoryCard({
             </Button>
           </Tooltip>
         )}
-        <Tooltip {...ACCESSIBLE_POPOVER} content={t('familyList.trash.action')} delay={500}>
+        {!readOnly && <Tooltip {...ACCESSIBLE_POPOVER} content={t('familyList.trash.action')} delay={500}>
           <Button
             isIconOnly
             size="sm"
@@ -356,7 +358,7 @@ export function InventoryCard({
           >
             <Trash2 size={14} />
           </Button>
-        </Tooltip>
+        </Tooltip>}
       </CardFooter>
     </Card>
     </div>

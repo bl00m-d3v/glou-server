@@ -49,6 +49,11 @@ services:
       CSRF_TRUSTED_ORIGINS: ${CSRF_TRUSTED_ORIGINS:-}
       # Members' quiet hours and the scheduled jobs are read in this time zone (#575).
       TZ: ${TZ:-Europe/Paris}
+      # #998: sign-in with an OpenID Connect provider; off while the first three are empty.
+      OIDC_ISSUER_URL: ${OIDC_ISSUER_URL:-}
+      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-}
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:-}
+      OIDC_PROVIDER_NAME: ${OIDC_PROVIDER_NAME:-}
       OLLAMA_URL: ${OLLAMA_URL:-http://ollama:11434}
       OLLAMA_MODEL: ${OLLAMA_MODEL:-moondream}
       # Requests allowed per address every 15 min on the API and uploads. Empty = 1000;

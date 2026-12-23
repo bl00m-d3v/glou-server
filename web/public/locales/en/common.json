@@ -528,7 +528,9 @@
       "deletionScheduled": "Account deletion scheduled",
       "deletionCancelled": "Scheduled deletion cancelled",
       "deletionError": "Could not change the account's scheduled deletion",
-      "exportError": "Could not export the member's data"
+      "exportError": "Could not export the member's data",
+      "viewerSuccess": "Access updated",
+      "viewerError": "The access could not be changed"
     },
     "onboarding": {
       "completeError": "Could not complete the setup",
@@ -589,7 +591,8 @@
       "2FA_TEMPORARILY_LOCKED": "Too many incorrect codes. Verification is locked for 15 minutes.",
       "TOKEN_INVALID_OR_EXPIRED": "Your sign-in request has expired. Please sign in again.",
       "TOO_MANY_REQUESTS_one": "Too many attempts. Wait {{count}} minute before trying again.",
-      "TOO_MANY_REQUESTS_other": "Too many attempts. Wait {{count}} minutes before trying again."
+      "TOO_MANY_REQUESTS_other": "Too many attempts. Wait {{count}} minutes before trying again.",
+      "READ_ONLY_ACCOUNT": "Your account is read-only."
     },
     "passwordStrength": {
       "weak": "Weak",
@@ -612,6 +615,14 @@
       "useAuthenticatorCode": "Use the code from my authenticator app",
       "verify": "Verify",
       "back": "Back"
+    },
+    "sso": {
+      "button": "Sign in with {{provider}}",
+      "errors": {
+        "failed": "Sign-in with the external account failed. Try again.",
+        "no-account": "No account here matches this external account. Ask your administrator for an invitation.",
+        "unverified": "Your external account has no verified e-mail address."
+      }
     }
   },
   "lock": {
@@ -1031,7 +1042,32 @@
     "usernameInvalid": "3 to 30 characters: letters, digits, - and _.",
     "saveModeHint": "Settings are saved as soon as you change them, except text fields: their button says what it saves.",
     "displayNameSave": "Save display name",
-    "leaveConfirm": "A name or slogan is not saved. Leave the page and lose it?"
+    "leaveConfirm": "A name or slogan is not saved. Leave the page and lose it?",
+    "assistant": {
+      "title": "Connect your AI assistant",
+      "description": "Give your AI assistant this address and a token: it can then search your cellar, suggest what to open, and record what you drink or buy. It cannot delete anything.",
+      "descriptionReadOnly": "Give your AI assistant this address and a token: it can then search the cellar and suggest what to open. It cannot change anything and does not see prices.",
+      "mcpUrl": "MCP address",
+      "openApiUrl": "API description (OpenAPI)",
+      "disabled": "Your administrator has not turned on access for AI assistants.",
+      "tokenOnce": "Copy this token now. It will not be shown again.",
+      "token": "Token",
+      "copy": "Copy",
+      "copied": "Copied",
+      "copyFailed": "Copy failed: select the text and copy it by hand.",
+      "createdOn": "Token created on {{date}}",
+      "lastUsed": "Last used on {{date}}",
+      "neverUsed": "Never used",
+      "revoke": "Revoke the token",
+      "create": "Create a token",
+      "replace": "Replace the token",
+      "errors": {
+        "INVALID_CREDENTIALS": "Wrong password",
+        "INVALID_CODE": "Wrong code",
+        "ASSISTANT_ACCESS_DISABLED": "Access for AI assistants is turned off",
+        "UNEXPECTED_ERROR": "Something went wrong. Try again."
+      }
+    }
   },
   "admin": {
     "title": "Administration",
@@ -1085,7 +1121,12 @@
       "deletionScheduledOn": "Deletion on {{date}}",
       "exportData": "Export their data",
       "exportConfirm": "Download {{username}}'s data as a JSON file, the one they get from their profile? It holds personal data: keep it safe and hand it to them only.",
-      "removeLastAdmin": "This is the last administrator: make another member an administrator first."
+      "removeLastAdmin": "This is the last administrator: make another member an administrator first.",
+      "viewerConfirm": "{{name}} will only be able to look: no adding, editing or deleting, and no prices.",
+      "editorConfirm": "{{name}} will be able to add, edit and delete again, and will see prices.",
+      "makeViewer": "Make read-only",
+      "makeEditor": "Allow changes",
+      "readOnly": "Read-only"
     },
     "auditLog": {
       "filters": {
@@ -1175,7 +1216,11 @@
         "TASTING_BULK_DELETE": "Tastings deleted at once",
         "ADMIN_MEMBER_DELETE": "Member deleted by an admin",
         "ADMIN_DELETION_SCHEDULE": "Account deletion scheduled or cancelled by an admin",
-        "ADMIN_MEMBER_EXPORT": "Member data exported by an admin"
+        "ADMIN_MEMBER_EXPORT": "Member data exported by an admin",
+        "ADMIN_VIEWER_CHANGE": "Read-only access changed",
+        "ASSISTANT_TOKEN_CREATE": "AI assistant token created",
+        "ASSISTANT_TOKEN_REVOKE": "AI assistant token revoked",
+        "ASSISTANT_CALL": "AI assistant call"
       },
       "statuses": {
         "success": "Succeeded",
@@ -2236,7 +2281,8 @@
       "enrichment": {
         "vivino": "This source sends a wine's producer, name and vintage to Vivino: changing it is confirmed.",
         "link": "This source opens the pages whose address members paste: changing it is confirmed."
-      }
+      },
+      "assistant": "Confirm to open access to AI assistants"
     },
     "tabs": {
       "notifications": "Notifications",
@@ -2337,7 +2383,8 @@
         "backup": "Backups",
         "network": "Public URL and network",
         "registration": "Sign-up",
-        "enrichment": "Complete records from websites"
+        "enrichment": "Complete records from websites",
+        "assistant": "AI assistants"
       },
       "fields": {
         "smtpEnabled": "Email sending",
@@ -2363,7 +2410,8 @@
         "accessMode": "Access mode",
         "registrationOpen": "New account sign-up",
         "enrichmentVivinoEnabled": "Vivino source",
-        "enrichmentLinkEnabled": "“Paste a link” source"
+        "enrichmentLinkEnabled": "“Paste a link” source",
+        "assistantEnabled": "AI assistants allowed"
       },
       "values": {
         "accessMode": {
@@ -2541,6 +2589,12 @@
       "off": "Off",
       "switchLabel": "{{source}}, {{state}}",
       "saved": "Sources saved."
+    },
+    "assistant": {
+      "title": "External AI assistants",
+      "description": "Lets each member connect their own AI assistant to the cellar. It can read and change the cellar (never delete). Every call is written to the audit log.",
+      "enabled": "Allow AI assistants",
+      "saved": "Setting saved"
     }
   },
   "onboarding": {
@@ -3947,5 +4001,8 @@
     "inStock_other": "{{count}} bottles in the cellar",
     "unknown": "This label matches no bottle.",
     "error": "The bottle could not be taken out."
+  },
+  "readOnly": {
+    "notice": "Read-only account: you can look, but not change anything."
   }
 }
