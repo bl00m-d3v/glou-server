@@ -22,6 +22,7 @@ import { useDeleteTrashedItem, useDeleteTrashedProduct, useEmptyTrash } from '@/
 import { OfflineBlockedButton, useOfflineBlocked } from '@/components/offline/OfflineBlockedButton';
 import { CATEGORY_VALUES, TRASH_RETENTION_DAYS, type InventoryCategory } from '@shared/inventory';
 import { TrashDeleteDialog } from './TrashDeleteDialog';
+import { useReadOnly } from '@/hooks/useReadOnly';
 
 interface InventoryTrashProps {
   t: (key: string, options?: Record<string, unknown>) => string;
@@ -47,6 +48,7 @@ const lineNoun = (item: InventoryItem) => unitNoun({ cigarsPerBox: item.cigarsPe
 // (listTrash, restore) but no screen called useInventoryTrash — deleted
 // items were recoverable for 7 days with no way to see or reach them.
 export function InventoryTrash({ t, lockedCategories }: InventoryTrashProps) {
+  const readOnly = useReadOnly();
   const { data: items, isLoading, isError, error: loadError, refetch, isRefetching } = useInventoryTrash();
   const winesTrash = useProductsTrash();
   const restoreMutation = useRestoreInventoryItem();
@@ -228,7 +230,7 @@ export function InventoryTrash({ t, lockedCategories }: InventoryTrashProps) {
                 </div>
                 <div className="flex flex-wrap justify-end gap-2 ml-auto">
                   {deleteButton({ kind: 'wine', id: wine.id })}
-                  <Button
+                  {!readOnly && <Button
                     size="sm"
                     color="primary"
                     variant="flat"
@@ -236,7 +238,7 @@ export function InventoryTrash({ t, lockedCategories }: InventoryTrashProps) {
                     onPress={() => restoreWineMutation.mutate(wine.id)}
                   >
                     {t('familyList.trash.restore')}
-                  </Button>
+                  </Button>}
                 </div>
               </li>
             );
@@ -273,7 +275,7 @@ export function InventoryTrash({ t, lockedCategories }: InventoryTrashProps) {
           </div>
           <div className="flex flex-wrap justify-end gap-2 ml-auto">
             {deleteButton({ kind: 'item', id: item.id })}
-            <Button
+            {!readOnly && <Button
               size="sm"
               color="primary"
               variant="flat"
@@ -281,7 +283,7 @@ export function InventoryTrash({ t, lockedCategories }: InventoryTrashProps) {
               onPress={() => restoreMutation.mutate(item.id)}
             >
               {label.restore}
-            </Button>
+            </Button>}
           </div>
         </li>
         );

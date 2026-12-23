@@ -12,6 +12,9 @@ One plain-text line per note, no Markdown. Releasing moves the upcoming notes un
 - A photo or a page read from a web address can no longer be redirected to your home network.
 
 ### New
+- Make a member read-only: they can look at the cellar, without prices, and change nothing.
+- Sign in with the account you already use at home (OpenID Connect), once your administrator has set it up.
+- Connect your own AI assistant to the cellar, once your administrator allows it.
 - Print QR labels for your bottles, scan one with your phone and take the bottle out in one tap.
 - Add a record to one particular bottle: date, source, price, note.
 - Print your cellar's wine list for a dinner, with or without prices.

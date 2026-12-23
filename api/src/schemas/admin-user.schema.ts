@@ -7,6 +7,11 @@ export const memberRoleSchema = z.object({
   isAdmin: z.boolean(),
 });
 
+// #1012: read-only or not.
+export const memberViewerSchema = z.object({
+  isViewer: z.boolean(),
+});
+
 export const memberStatusSchema = z.object({
   isActive: z.boolean(),
 });

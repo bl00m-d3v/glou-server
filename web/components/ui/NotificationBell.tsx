@@ -16,6 +16,7 @@ import { MATURITY_STEP_STYLE, maturityStepLabel } from '@/components/inventory/M
 import { leaveThen } from '@/lib/leaveGuard';
 import { ACCESSIBLE_POPOVER } from '@/components/ui/accessiblePopover';
 import { PHONE_ICON_BUTTON } from '@/components/ui/touchTarget';
+import { useReadOnly } from '@/hooks/useReadOnly';
 
 // #506: only what calls for action now is counted in the badge. A bottle
 // "approaching" its window (possibly 15 years ahead) is listed, not counted.
@@ -27,6 +28,7 @@ function itemHref(id: string, category: string): string {
 }
 
 export function NotificationBell() {
+  const readOnly = useReadOnly();
   const { t } = useTranslation();
   // #380: the badge count comes from the lightweight /stats/counts endpoint
   // (kept fresh app-wide by the sidebar's subscription); the wines are only fetched
@@ -128,7 +130,7 @@ export function NotificationBell() {
                         </span>
                       </span>
                     </button>
-                    <Button
+                    {!readOnly && <Button
                       isIconOnly size="sm" variant="light" color="primary"
                       onPress={() => togglePause.mutate(alert.id)}
                       isDisabled={togglePause.isPending}
@@ -136,7 +138,7 @@ export function NotificationBell() {
                       title={t('alerts.pauseAlert')}
                     >
                       <Bell size={14} />
-                    </Button>
+                    </Button>}
                   </li>
                   );
                 })}
@@ -153,7 +155,7 @@ export function NotificationBell() {
                         <span className="block text-xs text-foreground-500 truncate">{item.producer}</span>
                       </span>
                     </button>
-                    <Button
+                    {!readOnly && <Button
                       isIconOnly size="sm" variant="light" color="success"
                       onPress={() => updateProduct.mutate({ id: item.id, patch: { reminderDate: null } })}
                       isDisabled={updateProduct.isPending}
@@ -161,7 +163,7 @@ export function NotificationBell() {
                       title={t('inventory.alerts.reminderDone')}
                     >
                       <Check size={14} />
-                    </Button>
+                    </Button>}
                   </li>
                 ))}
               </ul>

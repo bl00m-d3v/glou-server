@@ -13,6 +13,8 @@ import { passwordResetService } from '../services/password-reset.service';
 import { systemConfigService } from '../services/system-config.service';
 import { prisma } from '../lib/prisma';
 import { isCookieSecure } from '../lib/cookie-secure';
+import { oidcConfig } from '../lib/oidc-config';
+import { oidcService, type OidcTransaction } from '../services/oidc.service';
 
 const passwordResetLimiter = authRateLimit(5);
 // FEAT-30: a PIN is only 4-6 digits — throttle unlock attempts hard to make brute-force impractical.
@@ -218,6 +220,94 @@ router.post('/login', resolveSignInProof, signInLimiter, async (req: Request, re
     if (msg !== 'INVALID_CREDENTIALS' && msg !== 'ACCOUNT_DEACTIVATED') throw error;
     res.status(401).json({ error: 'INVALID_CREDENTIALS' });
   }
+});
+
+// ─── Single sign-on (#998) ────────────────────────────────────────────────────
+
+const OIDC_COOKIE_NAME = 'glou_oidc';
+// `lax`: the provider brings the browser back by a cross-site navigation,
+// which carries no `strict` cookie.
+const OIDC_COOKIE_OPTIONS = { httpOnly: true, secure: isCookieSecure(), sameSite: 'lax' as const, path: '/api/auth/oidc' };
+const OIDC_TTL_SECONDS = 10 * 60;
+
+const oidcLimiter = authRateLimit(30);
+
+async function oidcRedirectUri(): Promise<string> {
+  const base = await systemConfigService.getEffectivePublicUrl();
+  return `${base.replace(/\/$/, '')}/api/auth/oidc/callback`;
+}
+
+router.get('/oidc/status', (_req: Request, res: Response): void => {
+  const config = oidcConfig();
+  res.json({ data: { enabled: !!config, name: config?.name ?? null } });
+});
+
+router.get('/oidc/login', oidcLimiter, async (_req: Request, res: Response): Promise<void> => {
+  const config = oidcConfig();
+  const secret = process.env.JWT_SECRET;
+  if (!config || !secret) {
+    res.redirect(303, '/login');
+    return;
+  }
+  try {
+    const { url, transaction } = await oidcService.start(config, await oidcRedirectUri());
+    const cookie = jwt.sign({ oidc: transaction }, secret, { algorithm: 'HS256', expiresIn: OIDC_TTL_SECONDS });
+    res.cookie(OIDC_COOKIE_NAME, cookie, { ...OIDC_COOKIE_OPTIONS, maxAge: OIDC_TTL_SECONDS * 1000 });
+    res.redirect(303, url.href);
+  } catch (error) {
+    console.error('[oidc] The identity provider could not be reached:', error);
+    res.redirect(303, '/login?sso=failed');
+  }
+});
+
+/** The sign-in being finished, from its signed cookie; null when absent, forged or too old. */
+function readOidcTransaction(req: Request): OidcTransaction | null {
+  const cookie = (req.cookies as Record<string, string | undefined>)?.[OIDC_COOKIE_NAME];
+  const secret = process.env.JWT_SECRET;
+  if (!cookie || !secret) return null;
+  try {
+    const payload = jwt.verify(cookie, secret, { algorithms: ['HS256'] });
+    return (payload as { oidc?: OidcTransaction }).oidc ?? null;
+  } catch {
+    return null;
+  }
+}
+
+router.get('/oidc/callback', oidcLimiter, async (req: Request, res: Response): Promise<void> => {
+  const ip = getClientIp(req);
+  const config = oidcConfig();
+  const transaction = readOidcTransaction(req);
+  res.clearCookie(OIDC_COOKIE_NAME, OIDC_COOKIE_OPTIONS);
+  if (!config || !transaction) {
+    res.redirect(303, '/login?sso=failed');
+    return;
+  }
+
+  let identity;
+  try {
+    const query = req.originalUrl.includes('?') ? req.originalUrl.slice(req.originalUrl.indexOf('?')) : '';
+    identity = await oidcService.finish(config, new URL(`${await oidcRedirectUri()}${query}`), transaction);
+  } catch (error) {
+    console.error('[oidc] Sign-in refused:', error instanceof Error ? error.message : error);
+    res.redirect(303, '/login?sso=failed');
+    return;
+  }
+
+  const userId = await oidcService.memberFor(identity);
+  if (!userId) {
+    res.redirect(303, identity.emailVerified ? '/login?sso=no-account' : '/login?sso=unverified');
+    return;
+  }
+  const result = await authService.signInWithProvider(userId, readDeviceInfo(req));
+  // `rememberMe` is false: the cookie ends with the browser.
+  res.cookie(COOKIE_NAME, result.token, SESSION_COOKIE_OPTIONS);
+  if (result.requires2fa) {
+    res.redirect(303, '/login?sso=2fa');
+    return;
+  }
+  setKnownBrowserCookie(res, result.knownBrowserToken);
+  void auditLog({ userId, action: 'LOGIN', status: 'success', ip, details: { via: 'sso' } });
+  res.redirect(303, '/');
 });
 
 // ─── POST /api/auth/2fa/verify-login ──────────────────────────────────────────

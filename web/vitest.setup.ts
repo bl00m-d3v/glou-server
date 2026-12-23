@@ -29,3 +29,7 @@ vi.mock('@heroui/react', async (importActual) => {
 // have no QueryClient and no enrichment, so by default none is on. The tests
 // of the enrichment section restore the real hook.
 vi.mock('@/hooks/useEnrichmentSources', () => ({ useEnrichmentSources: () => new Set<string>() }));
+
+// #1012: same for the read-only flag, read from the signed-in member. The
+// tests of the read-only screens restore the real hook or mock it to true.
+vi.mock('@/hooks/useReadOnly', () => ({ useReadOnly: vi.fn(() => false) }));

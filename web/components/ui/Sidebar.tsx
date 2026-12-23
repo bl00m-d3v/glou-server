@@ -16,6 +16,7 @@ import { ThemeToggle } from './ThemeToggle';
 import { safeWriteStorage, glouKey, readStorageMigrating } from '@/lib/safe-storage';
 import { leaveThen } from '@/lib/leaveGuard';
 import { useWhatsNew } from '@/components/whats-new/WhatsNewProvider';
+import { useReadOnly } from '@/hooks/useReadOnly';
 
 export const SIDEBAR_WIDTH = 220;
 export const SIDEBAR_COLLAPSED_WIDTH = 64;
@@ -29,6 +30,7 @@ interface SidebarContentProps {
 }
 
 function SidebarContent({ expanded, onToggle }: SidebarContentProps) {
+  const readOnly = useReadOnly();
   const { t } = useTranslation();
   const { data: user } = useMe();
   const logout = useLogout();
@@ -60,7 +62,7 @@ function SidebarContent({ expanded, onToggle }: SidebarContentProps) {
     { label: t('nav.inventoryCount'), href: '/inventory-count', icon: <ClipboardCheck size={18} />, count: counts?.countSessionActive ? 1 : 0 },
     { label: t('nav.wishlist'), href: '/wishlist-budget', icon: <Wallet size={18} />, count: counts?.wishlistReady ?? 0 },
     { label: t('nav.analytics'), href: '/analytics-terroirs', icon: <BarChart3 size={18} />, count: 0 },
-  ];
+  ].filter((link) => !(readOnly && link.href === '/inventory-count'));
 
   return (
     <div className="flex flex-col h-full overflow-hidden">

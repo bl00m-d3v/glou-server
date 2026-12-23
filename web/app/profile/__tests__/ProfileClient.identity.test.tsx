@@ -35,6 +35,7 @@ vi.mock('@/components/ui/SingleSelect', () => ({ SingleSelect: () => null }));
 vi.mock('@/components/profile/TwoFactorSettings', () => ({ TwoFactorSettings: () => <div>two-factor-card</div> }));
 vi.mock('@/components/profile/AccountSecurity', () => ({ AccountSecurity: () => <div>security-card</div> }));
 vi.mock('@/components/profile/SessionsPanel', () => ({ SessionsPanel: () => <div>sessions-card</div> }));
+vi.mock('@/components/profile/AssistantAccessSettings', () => ({ AssistantAccessSettings: () => null }));
 vi.mock('@/components/profile/AvatarUploader', () => ({ AvatarUploader: () => null }));
 vi.mock('@/components/profile/GdprSection', () => ({ GdprSection: () => null }));
 vi.mock('@/components/shares/SharesDashboard', () => ({ SharesDashboard: () => null }));

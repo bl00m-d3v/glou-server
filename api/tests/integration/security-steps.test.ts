@@ -21,6 +21,7 @@ vi.mock('../../src/lib/prisma', () => ({
       update: vi.fn(), updateMany: vi.fn(), count: vi.fn(),
     },
     session: { findUnique: vi.fn(), update: vi.fn(), findMany: vi.fn(), updateMany: vi.fn() },
+    assistantToken: { deleteMany: vi.fn(async () => ({ count: 0 })) },
     trustedDevice: { create: vi.fn(), updateMany: vi.fn(), findUnique: vi.fn(), update: vi.fn() },
     guestShare: { create: vi.fn(), findUnique: vi.fn(), update: vi.fn(), updateMany: vi.fn() },
     cellar: { count: vi.fn() },

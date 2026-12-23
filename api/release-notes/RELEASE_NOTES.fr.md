@@ -13,6 +13,9 @@ d'une version range les notes à venir sous le nouveau titre `## vYYYY.MM[.PATCH
 - Une photo ou une page lue à partir d’une adresse web ne peut plus être détournée vers votre réseau.
 
 ### Nouveautés
+- Passez un membre en lecture seule : il consulte la cave, sans les prix, et ne peut rien modifier.
+- Connectez-vous avec le compte que vous utilisez déjà chez vous (OpenID Connect), une fois réglé par l'administrateur.
+- Branchez votre propre assistant IA sur la cave, une fois autorisé par l'administrateur.
 - Imprimez des étiquettes QR pour vos bouteilles, scannez-les avec le téléphone et sortez la bouteille d'un geste.
 - Ajoutez une fiche à une bouteille en particulier : date, provenance, prix, note.
 - Imprimez la carte des vins de votre cave pour un dîner, avec ou sans les prix.
