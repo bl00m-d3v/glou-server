@@ -14,8 +14,8 @@ CREATE TABLE "push_subscriptions" (
 );
 CREATE UNIQUE INDEX "push_subscriptions_endpoint_key" ON "push_subscriptions"("endpoint");
 CREATE INDEX "push_subscriptions_userId_idx" ON "push_subscriptions"("userId");
-ALTER TABLE "push_subscriptions" ADD CONSTRAINT "push_subscriptions_userId_fkey" FOREIGN KEY ("userId") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "push_subscriptions" ADD CONSTRAINT "push_subscriptions_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "push_subscriptions" ADD CONSTRAINT "push_subscriptions_sessionId_fkey" FOREIGN KEY ("sessionId") REFERENCES "sessions"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- "Drink it now" starts on, like the drinking window: a member who had narrowed their choice and kept it gets both.
-UPDATE "users" SET "notifCategories" = array_append("notifCategories", 'drink_now') WHERE 'peak' = ANY("notifCategories");
+UPDATE "User" SET "notifCategories" = array_append("notifCategories", 'drink_now') WHERE 'peak' = ANY("notifCategories");

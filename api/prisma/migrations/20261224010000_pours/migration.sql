@@ -11,4 +11,4 @@ CREATE TABLE "pours" (
 );
 CREATE INDEX "pours_itemId_pouredAt_idx" ON "pours"("itemId", "pouredAt");
 ALTER TABLE "pours" ADD CONSTRAINT "pours_itemId_fkey" FOREIGN KEY ("itemId") REFERENCES "bottles"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-ALTER TABLE "pours" ADD CONSTRAINT "pours_userId_fkey" FOREIGN KEY ("userId") REFERENCES "users"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "pours" ADD CONSTRAINT "pours_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE SET NULL ON UPDATE CASCADE;

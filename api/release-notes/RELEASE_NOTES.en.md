@@ -8,10 +8,21 @@ One plain-text line per note, no Markdown. Releasing moves the upcoming notes un
 
 ## Upcoming
 
+### Points of attention
+- Glou now reads the daily exchange rates from the European Central Bank; a price typed in another currency is refused when they cannot be reached.
+- The value of a 75 cl wine with a price seen on Vivino now uses that price instead of the price paid, so totals can change.
+- Browser notifications need Glou to be served over HTTPS.
+
 ### Security
 - A photo or a page read from a web address can no longer be redirected to your home network.
 
 ### New
+- Enter a purchase price in another currency; Glou converts it to euros at the rate of the purchase day.
+- Note the glasses served from an open bottle and how it is kept, to see what is left and by when to finish it.
+- Name the rows and columns of a rack, leave holes, store two bottles deep and put one storage inside another.
+- Get browser notifications and choose which ones: at its peak and to drink are on, open bottles and the weekly summary are off.
+- Print labels for a whole cellar or for the wines you tick.
+- Choose the columns of the list view.
 - Print QR labels for your bottles, scan one with your phone and take the bottle out in one tap.
 - Add a record to one particular bottle: date, source, price, note.
 - Print your cellar's wine list for a dinner, with or without prices.

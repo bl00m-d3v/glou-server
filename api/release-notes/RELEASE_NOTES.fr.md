@@ -9,10 +9,21 @@ d'une version range les notes à venir sous le nouveau titre `## vYYYY.MM[.PATCH
 
 ## À venir
 
+### Points d’attention
+- Glou lit désormais les taux de change du jour à la Banque centrale européenne ; un prix saisi dans une autre devise est refusé s’ils sont injoignables.
+- La valeur d’un vin de 75 cl dont un prix a été vu sur Vivino utilise ce prix à la place du prix payé : les totaux peuvent changer.
+- Les notifications du navigateur exigent que Glou soit servi en HTTPS.
+
 ### Sécurité
 - Une photo ou une page lue à partir d’une adresse web ne peut plus être détournée vers votre réseau.
 
 ### Nouveautés
+- Saisissez un prix d’achat dans une autre devise : Glou le convertit en euros au taux du jour d’achat.
+- Notez les verres servis d’une bouteille ouverte et comment elle est conservée, pour voir ce qu’il reste et avant quand la finir.
+- Nommez les rangées et colonnes d’un casier, laissez des trous, rangez deux bouteilles en profondeur et placez un rangement dans un autre.
+- Recevez des notifications dans le navigateur et choisissez lesquelles : apogée et à boire sont cochées, bouteilles ouvertes et résumé hebdomadaire ne le sont pas.
+- Imprimez les étiquettes d’une cave entière ou des vins cochés.
+- Choisissez les colonnes de la vue en liste.
 - Imprimez des étiquettes QR pour vos bouteilles, scannez-les avec le téléphone et sortez la bouteille d'un geste.
 - Ajoutez une fiche à une bouteille en particulier : date, provenance, prix, note.
 - Imprimez la carte des vins de votre cave pour un dîner, avec ou sans les prix.
