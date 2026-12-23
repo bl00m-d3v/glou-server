@@ -32,6 +32,7 @@ import guestRouter from './routes/guest.router';
 import { importRouter } from './routes/import.router';
 import wishlistRouter from './routes/wishlist.router';
 import { scanRouter } from './routes/scan.router';
+import { aiRouter } from './routes/ai.router';
 import { enrichmentRouter } from './routes/enrichment.router';
 import humidorRouter from './routes/humidor.router';
 import { assistantApiRouter, mcpRouter } from './routes/assistant.router';
@@ -215,6 +216,7 @@ export function createApp(): express.Express {
   app.use('/api/import', importRouter);
   app.use('/api/wishlist', wishlistRouter);
   app.use('/api/scan', scanRouter);
+  app.use('/api/ai', aiRouter);
   app.use('/api/enrichment', enrichmentRouter);
   app.use('/api/humidor', humidorRouter);
   // #997: an outside AI assistant, with the member's own token.

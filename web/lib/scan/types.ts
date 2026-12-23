@@ -1,4 +1,5 @@
 import { InventoryCategory } from '@/lib/inventory/types';
+import type { ReceiptData } from '@shared/scan';
 
 // ─── FEAT-04: Scan Étiquette & Ajout Express ─────────────────────────────────
 
@@ -17,7 +18,9 @@ export interface ScanJob {
   userId: string;
   imagePath: string;
   status: ScanJobStatus;
-  extractedData: ScanExtractedData | null;
+  /** #1002: what the job reads. */
+  kind: 'label' | 'receipt';
+  extractedData: (ScanExtractedData & Partial<ReceiptData>) | null;
   errorMessage: string | null;
   createdAt: string;
   updatedAt: string;

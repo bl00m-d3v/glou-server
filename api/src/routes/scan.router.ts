@@ -1,7 +1,7 @@
 import { Router, Request, Response, NextFunction } from 'express';
 import rateLimit from 'express-rate-limit';
 import { scanJobIdParamSchema } from '../schemas/scan.schema';
-import { scanUpload, verifyStoredImage } from '../middleware/upload.middleware';
+import { scanUpload, receiptUpload, verifyStoredImage, verifyStoredReceipt } from '../middleware/upload.middleware';
 import { scanService } from '../services/scan.service';
 import { isScanAvailable } from '../services/ocr.service';
 import { auditLog } from '../services/audit.service';
@@ -76,6 +76,19 @@ router.post('/', requireScanAvailable, requireScanCapacity, scanLimiter, scanUpl
     return;
   }
   const job = await scanService.createJob(req.userId, req.file.path);
+  void auditLog({ userId: req.userId, action: 'SCAN', status: 'success', ip: getClientIp(req), details: { jobId: job.id, stage: 'created' } });
+  res.status(202).json({ data: { jobId: job.id } });
+});
+
+// ─── POST /api/scan/receipt ───────────────────────────────────────────────────
+// #1002: same queue, quota and polling as a label.
+
+router.post('/receipt', requireScanAvailable, requireScanCapacity, scanLimiter, receiptUpload.single('file'), verifyStoredReceipt, async (req: Request, res: Response): Promise<void> => {
+  if (!req.file) {
+    res.status(400).json({ error: 'NO_FILE_UPLOADED' });
+    return;
+  }
+  const job = await scanService.createJob(req.userId, req.file.path, 'receipt');
   void auditLog({ userId: req.userId, action: 'SCAN', status: 'success', ip: getClientIp(req), details: { jobId: job.id, stage: 'created' } });
   res.status(202).json({ data: { jobId: job.id } });
 });

@@ -14,7 +14,7 @@ vi.mock('react-i18next', () => ({
   }),
 }));
 vi.mock('@/hooks/useHasMounted', () => ({ useHasMounted: () => true }));
-vi.mock('@/hooks/useScan', () => ({ useScanStatus: () => ({ data: undefined }) }));
+vi.mock('@/hooks/useAi', () => ({ useAiStatus: () => ({ data: undefined }) }));
 vi.mock('@/lib/toast', () => ({ notifySuccess: vi.fn(), notifyError: vi.fn() }));
 vi.mock('@/hooks/useAuth', () => ({
   useMe: () => ({ data: { id: 'a1', isTwoFactorEnabled: false }, refetch: vi.fn() }),

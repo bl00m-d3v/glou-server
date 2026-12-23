@@ -17,6 +17,9 @@ One plain-text line per note, no Markdown. Releasing moves the upcoming notes un
 - A photo or a page read from a web address can no longer be redirected to your home network.
 
 ### New
+- Choose the AI in Admin > System configuration: none, on your server, or an online service (OpenRouter or Mistral).
+- Ask the AI sommelier which bottle of your cellar goes with a dish.
+- Photograph a receipt or drop an invoice PDF, check each line, and the bottles are added.
 - Make a member read-only: they can look at the cellar, without prices, and change nothing.
 - Sign in with the account you already use at home (OpenID Connect), once your administrator has set it up.
 - Connect your own AI assistant to the cellar, once your administrator allows it.

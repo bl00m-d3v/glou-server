@@ -15,6 +15,7 @@ import type { SystemConfigPublic } from '@/lib/config/client';
 const CONFIG_ERRORS = new Set([
   'VALIDATION_ERROR', 'INVALID_INPUT', 'INVALID_URL',
   'SMTP_NOT_CONFIGURED', 'SMTP_STARTTLS_FAILED', 'SMTP_TLS_FAILED', 'SMTP_CERTIFICATE_UNTRUSTED', 'GOTIFY_NOT_CONFIGURED', 'GOTIFY_INCOMPLETE', 'DELIVERY_FAILED',
+  'AI_SIGN_IN_EXPIRED', 'AI_SIGN_IN_FAILED',
 ]);
 
 /** The translation key for a failed settings request: never the raw code, nor "Error" (#615). */

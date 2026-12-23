@@ -30,7 +30,7 @@ You can expect an acknowledgement within a few days. Once a fix is available we 
 
 In scope: the `api/` and `web/` code in this repository and the default `docker-compose.yml` stack.
 
-Out of scope: issues that require a misconfigured deployment (for example a weak or default `JWT_SECRET`, an exposed database port, or a missing reverse-proxy TLS), third-party services (Vivino, Whiskybase, DuckDuckGo, Ollama), and vulnerabilities in dependencies that are already tracked upstream without a Glou-specific impact.
+Out of scope: issues that require a misconfigured deployment (for example a weak or default `JWT_SECRET`, an exposed database port, or a missing reverse-proxy TLS), third-party services (Vivino, Whiskybase, DuckDuckGo, Ollama, OpenRouter, Mistral), and vulnerabilities in dependencies that are already tracked upstream without a Glou-specific impact.
 
 ## Hardening reminders for operators
 

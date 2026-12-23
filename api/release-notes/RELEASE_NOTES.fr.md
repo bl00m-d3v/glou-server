@@ -18,6 +18,9 @@ d'une version range les notes à venir sous le nouveau titre `## vYYYY.MM[.PATCH
 - Une photo ou une page lue à partir d’une adresse web ne peut plus être détournée vers votre réseau.
 
 ### Nouveautés
+- Choisissez l'IA dans Admin > Configuration système : aucune, sur votre serveur, ou un service en ligne (OpenRouter ou Mistral).
+- Demandez au sommelier IA quelle bouteille de votre cave va avec un plat.
+- Photographiez un ticket ou déposez une facture PDF, vérifiez chaque ligne, et les bouteilles sont ajoutées.
 - Passez un membre en lecture seule : il consulte la cave, sans les prix, et ne peut rien modifier.
 - Connectez-vous avec le compte que vous utilisez déjà chez vous (OpenID Connect), une fois réglé par l'administrateur.
 - Branchez votre propre assistant IA sur la cave, une fois autorisé par l'administrateur.

@@ -58,6 +58,8 @@ services:
       OLLAMA_URL: ${OLLAMA_URL:-http://ollama:11434}
       # #639: must match the model `ollama-pull` downloads, or scanning stays hidden.
       OLLAMA_MODEL: ${OLLAMA_MODEL:-moondream}
+      # #1000: the sommelier's text model, downloaded by `ollama-pull` too.
+      OLLAMA_TEXT_MODEL: ${OLLAMA_TEXT_MODEL:-qwen2.5:1.5b}
       OLLAMA_TIMEOUT_MS: ${OLLAMA_TIMEOUT_MS:-600000}
       # Advanced: requests allowed per address every 15 min on the API and uploads. Empty = 1000.
       API_RATE_LIMIT_MAX: ${API_RATE_LIMIT_MAX:-}
@@ -148,7 +150,7 @@ services:
       start_period: 15s
     logging: *logging
 
-  # One-shot: downloads the model (~1.7 GB) into ollama_data, then exits (0).
+  # One-shot: downloads both models (~2.7 GB) into ollama_data, then exits (0).
   ollama-pull:
     profiles: ["scan"]
     image: ollama/ollama:0.40.21@sha256:8079c3b9ed3c128e1eb2f5f59157f5ad895b7050eb8a9fcd4c06f496b282c3fd  # pinned (#540); Renovate proposes updates
@@ -158,7 +160,8 @@ services:
         condition: service_healthy
     environment:
       OLLAMA_HOST: ollama:11434
-    command: ["pull", "${OLLAMA_MODEL:-moondream}"]
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["ollama pull ${OLLAMA_MODEL:-moondream} && ollama pull ${OLLAMA_TEXT_MODEL:-qwen2.5:1.5b}"]
 
 volumes:
   db_data:

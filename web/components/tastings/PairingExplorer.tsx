@@ -11,6 +11,9 @@ import { InventoryItem } from '@/lib/inventory/types';
 import { maturityUrgency } from '@shared/maturity';
 import { matchDishToPairings, pickBestPairingLabel } from '@/lib/tastings/pairingEngine';
 import { getRecommendations, type PairingKey } from '@/lib/tastings/recommendations';
+import { SommelierPanel } from './SommelierPanel';
+import { useAiStatus } from '@/hooks/useAi';
+import { useReadOnly } from '@/hooks/useReadOnly';
 import { TastingForm } from './TastingForm';
 import { ErrorState } from '@/components/ui/ErrorState';
 
@@ -48,6 +51,9 @@ interface PairingSuggestion {
 }
 
 export function PairingExplorer() {
+  // With the sommelier offered above, "no bottle matches" from the rules alone would contradict it.
+  const readOnly = useReadOnly();
+  const sommelier = useAiStatus().data?.sommelier === true && !readOnly;
   const { t, i18n } = useTranslation();
   const { data: inventory, isLoading, isError, error: loadError, refetch, isRefetching } = useInventory();
   const [query, setQuery] = useState('');
@@ -143,6 +149,12 @@ export function PairingExplorer() {
         })}
       </div>
 
+      <SommelierPanel
+        dish={query.trim()}
+        items={inStockItems(inventory ?? [])}
+        onPick={(itemId) => setConsumeTarget({ itemId, foodPairing: query.trim() })}
+      />
+
       {/* Error banner */}
       {isError && (
         <ErrorState
@@ -174,7 +186,7 @@ export function PairingExplorer() {
           <p className="text-lg font-semibold text-foreground-500">{t('tastings.pairing.promptTitle')}</p>
           <p className="text-sm text-foreground-500">{t('tastings.pairing.promptHint')}</p>
         </div>
-      ) : suggestions.length === 0 ? (
+      ) : suggestions.length === 0 && sommelier ? null : suggestions.length === 0 ? (
         /* No matching bottle */
         <div className="flex flex-col items-center py-16 text-center">
           <Wine size={64} className="text-foreground-400 mb-4" />

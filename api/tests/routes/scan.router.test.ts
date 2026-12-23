@@ -25,6 +25,14 @@ vi.mock('../../src/middleware/upload.middleware', () => ({
     },
   },
   verifyStoredImage: (_req: express.Request, _res: express.Response, next: express.NextFunction) => next(),
+  receiptUpload: {
+    single: () => (req: express.Request, _res: express.Response, next: express.NextFunction) => {
+      uploadSingle();
+      req.file = { path: '/uploads/scans/a.pdf' } as Express.Multer.File;
+      next();
+    },
+  },
+  verifyStoredReceipt: (_req: express.Request, _res: express.Response, next: express.NextFunction) => next(),
 }));
 vi.mock('../../src/services/scan.service', () => ({
   scanService: { createJob: vi.fn(), getJob: vi.fn(), countActiveJobs: vi.fn() },
@@ -109,5 +117,21 @@ describe('POST /api/scan', () => {
     vi.mocked(scanService.countActiveJobs).mockResolvedValue(MAX_ACTIVE_SCAN_JOBS - 1);
     const res = await request(app).post('/api/scan').set('x-test-user', 'room-member');
     expect(res.status).toBe(202);
+  });
+});
+
+describe('POST /api/scan/receipt (#1002)', () => {
+  it('queues a receipt job', async () => {
+    vi.mocked(isScanAvailable).mockResolvedValue(true);
+    const res = await request(app).post('/api/scan/receipt').set('x-test-user', 'receipt');
+    expect(res.status).toBe(202);
+    expect(scanService.createJob).toHaveBeenCalledWith('receipt', '/uploads/scans/a.pdf', 'receipt');
+  });
+
+  it('refuses the upload when no model can read it (AI set to None)', async () => {
+    vi.mocked(isScanAvailable).mockResolvedValue(false);
+    const res = await request(app).post('/api/scan/receipt').set('x-test-user', 'receipt');
+    expect(res.status).toBe(503);
+    expect(uploadSingle).not.toHaveBeenCalled();
   });
 });

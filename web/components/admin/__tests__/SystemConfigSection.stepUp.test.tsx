@@ -14,7 +14,7 @@ vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (k: string) => k, i18n: { language: 'en' } }),
 }));
 vi.mock('@/hooks/useHasMounted', () => ({ useHasMounted: () => true }));
-vi.mock('@/hooks/useScan', () => ({ useScanStatus: () => ({ data: undefined }) }));
+vi.mock('@/hooks/useAi', () => ({ useAiStatus: () => ({ data: undefined }) }));
 vi.mock('@/lib/toast', () => ({ notifySuccess: vi.fn(), notifyError: vi.fn() }));
 // The admin has 2FA on: the dialog asks for a code too.
 vi.mock('@/hooks/useAuth', () => ({

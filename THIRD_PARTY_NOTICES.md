@@ -16,7 +16,7 @@ the images) and at the repository linked below.
 | `postgres:15-alpine` | database | PostgreSQL Licence |
 | `ollama/ollama` | optional label scan (`scan` profile) | MIT |
 
-The `postgresql-client` and `openssl` packages are added to the API image from Alpine.
+The `postgresql-client`, `openssl` and `poppler-utils` (GPL-2.0-or-later, run as a separate program) packages are added to the API image from Alpine.
 
 The api and web images are published for both `linux/amd64` and `linux/arm64`.
 Packages with a native binary (`@img/sharp-*`, including the LGPL-3.0

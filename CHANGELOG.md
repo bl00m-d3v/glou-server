@@ -11,6 +11,10 @@ Entries start with the pull request that introduced them where there is one.
 ## Unreleased
 
 ### Added
+- The admin chooses the AI for the whole instance: none, private (Ollama) or public (OpenRouter or Mistral), and which fields of a bottle the sommelier reads. Members are told where their data goes before sending it (#1000).
+- An AI sommelier that picks bottles of the cellar for a dish (#1000).
+- A receipt or an invoice (photo or PDF) is read and each line reviewed before it is added (#1002).
+- With the AI set to none, the rule-based food pairing is gone, its tab included (#1001).
 - A read-only member: an administrator can switch a member to looking only, without any price or value (#1012).
 - Optional sign-in with an OpenID Connect provider, off unless configured. Only accounts that already exist can sign in, and two-factor codes are still asked (#998).
 - Members can connect their own AI assistant through an MCP server or a documented API, with a personal token. It can read and add or change, never delete; off until an administrator switches it on; every call is in the audit log (#997).

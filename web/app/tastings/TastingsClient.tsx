@@ -8,12 +8,16 @@ import { PageHeader, PageTabs } from '@/components/ui/PageHeader';
 import { TastingsDashboard } from '@/components/tastings/TastingsDashboard';
 import { PairingExplorer } from '@/components/tastings/PairingExplorer';
 import { ConsumptionPlanWidget } from '@/components/consumption/ConsumptionPlanWidget';
+import { useAiStatus } from '@/hooks/useAi';
 
 type TastingsTab = 'journal' | 'pairing' | 'plan';
 
 export function TastingsClient() {
   const { t } = useTranslation();
-  const [tab, setTab] = useState<TastingsTab>('journal');
+  const [selected, setTab] = useState<TastingsTab>('journal');
+  // #1001: with no AI there is no pairing screen at all, the rule table included.
+  const pairing = useAiStatus().data?.mode !== 'NONE';
+  const tab = selected === 'pairing' && !pairing ? 'journal' : selected;
 
   return (
     <MainLayout>
@@ -26,7 +30,7 @@ export function TastingsClient() {
             aria-label={t('tastings.tabs.ariaLabel')}
           >
             <Tab key="journal" title={t('tastings.tabs.journal')} />
-            <Tab key="pairing" title={t('tastings.tabs.pairing')} />
+            {pairing ? <Tab key="pairing" title={t('tastings.tabs.pairing')} /> : null}
             <Tab key="plan" title={t('consumptionPlan.tabs.title')} />
           </PageTabs>
         </PageHeader>

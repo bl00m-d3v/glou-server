@@ -17,6 +17,8 @@ const UPLOAD_ERROR_BY_STATUS: Record<number, string> = {
  * photo is faster for the model on a CPU and lighter for the API's memory.
  */
 const SCAN_MAX_SIDE = 1600;
+/** #1002: the small print of a receipt needs more pixels. */
+const RECEIPT_MAX_SIDE = 2400;
 
 /**
  * #808: no HEIC conversion on the server (no image library in the API). The
@@ -38,6 +40,16 @@ export const scanClient = {
     formData.append('photo', await downscaleImage(file, SCAN_MAX_SIDE));
 
     const { data } = await client.upload<{ jobId: string }>('/scan', formData, { codeByStatus: UPLOAD_ERROR_BY_STATUS });
+    return data;
+  },
+
+  /** #1002: a receipt or an invoice, as a photo or a PDF. */
+  async uploadReceipt(file: File): Promise<{ jobId: string }> {
+    if (isHeic(file)) throw new Error(HEIC_NOT_SUPPORTED);
+    const formData = new FormData();
+    formData.append('file', file.type === 'application/pdf' ? file : await downscaleImage(file, RECEIPT_MAX_SIDE));
+
+    const { data } = await client.upload<{ jobId: string }>('/scan/receipt', formData, { codeByStatus: UPLOAD_ERROR_BY_STATUS });
     return data;
   },
 

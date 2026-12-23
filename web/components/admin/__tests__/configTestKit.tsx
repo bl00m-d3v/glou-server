@@ -21,6 +21,10 @@ export function heroUiMock() {
     Switch: ({ children, isSelected, isDisabled, onValueChange, 'aria-label': ariaLabel }: { children?: ReactNode; isSelected?: boolean; isDisabled?: boolean; onValueChange?: (v: boolean) => void; 'aria-label'?: string }) => (
       <label><input type="checkbox" role="switch" aria-label={ariaLabel} checked={!!isSelected} disabled={isDisabled} onChange={(e) => onValueChange?.(e.target.checked)} />{children}</label>
     ),
+    RadioGroup: Box,
+    Radio: Box,
+    CheckboxGroup: Box,
+    Checkbox: Box,
     Chip: Box,
     Skeleton: Box,
     Card: Box,
@@ -94,6 +98,8 @@ export const CONFIG = {
   logRetentionDays: 90, sessionRetentionDays: 30, guestShareRetentionDays: 30,
   publicUrl: null, effectivePublicUrl: 'http://localhost:3000',
   registrationOpen: false, enrichmentVivinoEnabled: false, enrichmentLinkEnabled: false,
+  aiMode: 'PRIVATE', aiProvider: 'OPENROUTER', aiModel: null, openrouterKeySet: false, mistralKeySet: false,
+  aiSommelierFields: ['name'],
   backupEnabled: true, backupRetentionDays: 7, backupHour: 3, timeZone: 'UTC',
   updatedAt: null, updatedBy: null,
 };

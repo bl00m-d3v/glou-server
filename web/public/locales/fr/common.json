@@ -2296,7 +2296,9 @@
       "SMTP_CERTIFICATE_UNTRUSTED": "Le certificat du serveur de messagerie n'est pas reconnu (auto-signé, expiré ou émis pour un autre nom) : rien n'a été envoyé. Saisissez le nom du serveur exactement comme sur son certificat, ou donnez au serveur un certificat d'une autorité reconnue. Ne désactivez pas le chiffrement pour contourner le problème.",
       "GOTIFY_NOT_CONFIGURED": "Gotify est coupé ou n'a pas d'URL ou de jeton : renseignez l'URL et le jeton d'application, activez-le et enregistrez avant de tester.",
       "GOTIFY_INCOMPLETE": "Gotify ne peut pas être activé sans son URL et son jeton d'application : renseignez les deux, ou coupez le canal.",
-      "DELIVERY_FAILED": "Le serveur Gotify n'a pas accepté la notification. Vérifiez l'URL et le jeton."
+      "DELIVERY_FAILED": "Le serveur Gotify n'a pas accepté la notification. Vérifiez l'URL et le jeton.",
+      "AI_SIGN_IN_EXPIRED": "La connexion a expiré. Recommencez-la.",
+      "AI_SIGN_IN_FAILED": "OpenRouter a refusé le code. Recommencez la connexion."
     },
     "channelStatus": {
       "active": "Activé",
@@ -2317,7 +2319,8 @@
         "vivino": "Cette source envoie le producteur, le nom et le millésime d'un vin à Vivino : sa modification est confirmée.",
         "link": "Cette source ouvre les pages dont les membres collent l'adresse : sa modification est confirmée."
       },
-      "assistant": "Confirmez pour ouvrir l'accès aux assistants IA"
+      "assistant": "Confirmez pour ouvrir l'accès aux assistants IA",
+      "ai": "Ce choix décide où partent les photos et les données de cave des membres."
     },
     "tabs": {
       "notifications": "Notifications",
@@ -2383,12 +2386,6 @@
       "test": "Envoyer une notification de test",
       "testSuccess": "Notification de test acceptée par le serveur Gotify.",
       "saved": "Configuration Gotify enregistrée."
-    },
-    "scan": {
-      "title": "Scan d'étiquette",
-      "active": "Activé",
-      "inactive": "Non activé",
-      "howToEnable": "Le service de reconnaissance n'est pas démarré, ou son modèle est encore en cours de téléchargement : le scan est donc masqué pour les membres. Pour l'activer (environ 9 Go de disque et 3 Go de mémoire), lancez sur le serveur la commande ci-dessous, puis attendez la fin du téléchargement du modèle :"
     },
     "history": {
       "noHistory": "Aucune modification enregistrée.",
@@ -2630,6 +2627,55 @@
       "description": "Permet à chaque membre de connecter son propre assistant IA à la cave. Il peut lire et modifier la cave (jamais supprimer). Chaque appel est inscrit au journal d'audit.",
       "enabled": "Autoriser les assistants IA",
       "saved": "Réglage enregistré"
+    },
+    "ai": {
+      "title": "Intelligence artificielle",
+      "description": "Lit les étiquettes et les tickets, et propose une bouteille pour un plat.",
+      "modes": {
+        "NONE": {
+          "name": "Aucune",
+          "description": "Le scan, le sommelier et l'écran des accords sont masqués."
+        },
+        "PRIVATE": {
+          "name": "Privée",
+          "description": "Un modèle sur ce serveur (Ollama). Rien n'en sort."
+        },
+        "PUBLIC": {
+          "name": "Publique",
+          "description": "Un fournisseur en ligne. Les photos et les données de cave lui sont envoyées."
+        }
+      },
+      "howToEnable": "Le modèle local n'est pas démarré ou est encore en cours de téléchargement : les membres ne voient pas le scan. Lancez sur le serveur :",
+      "noTextModel": "Le modèle de texte du sommelier n'est pas encore téléchargé. Lancez sur le serveur :",
+      "provider": "Fournisseur",
+      "providerNotes": {
+        "OPENROUTER": "Facturé sur votre propre compte OpenRouter. Le modèle par défaut est gratuit ; les modèles gratuits peuvent conserver ce qui est envoyé ou s'en servir pour s'entraîner.",
+        "MISTRAL": "Demande une clé d'API Mistral. Avec l'offre gratuite, ce qui est envoyé peut servir à l'entraînement."
+      },
+      "keySaved": "Une clé est enregistrée.",
+      "keyMissing": "Aucune clé enregistrée : l'IA reste indisponible.",
+      "signIn": "Se connecter avec OpenRouter",
+      "signInByCode": "Se connecter en collant un code",
+      "openSignIn": "Ouvrir OpenRouter, puis coller le code affiché",
+      "code": "Code",
+      "useCode": "Utiliser ce code",
+      "signedIn": "Clé OpenRouter enregistrée.",
+      "openrouterKey": "Ou collez une clé OpenRouter",
+      "mistralKey": "Clé d'API Mistral",
+      "removeKey": "Supprimer la clé enregistrée",
+      "model": "Modèle (vide : par défaut)",
+      "fieldsLabel": "Ce que le sommelier lit de chaque bouteille",
+      "fieldsNote": "La catégorie est toujours envoyée. Jamais les prix, les emplacements, les notes ni les membres.",
+      "fields": {
+        "name": "Nom",
+        "producer": "Producteur",
+        "vintage": "Millésime",
+        "style": "Couleur ou type",
+        "grapes": "Cépages",
+        "region": "Région ou appellation",
+        "maturity": "Maturité"
+      },
+      "saved": "Réglages de l'IA enregistrés."
     }
   },
   "onboarding": {
@@ -3021,7 +3067,8 @@
       "subtitle": "Cadrez l'étiquette de la bouteille, du spiritueux ou de la boîte de cigares.",
       "start": "Scanner une étiquette",
       "next": "Scanner l'article suivant",
-      "gallery": "Choisir une photo"
+      "gallery": "Choisir une photo",
+      "receipt": "Ticket ou facture (photo ou PDF)"
     },
     "uploading": "Envoi de la photo…",
     "processing": "Analyse de l'étiquette en cours… cela peut prendre quelques instants.",
@@ -3035,7 +3082,11 @@
       "heic": "Les photos HEIC ne sont pas prises en charge. Sur iPhone, choisissez la photo dans la Photothèque (pas dans Fichiers) : elle est alors envoyée en JPEG. Vous pouvez aussi la prendre avec le bouton de l'appareil photo.",
       "timeout": "L'analyse a pris trop de temps : ce serveur manque probablement de puissance pour la reconnaissance d'étiquettes.",
       "interrupted": "L'analyse a été interrompue par un redémarrage du serveur. Reprenez la photo.",
-      "failed": "L'analyse de l'étiquette a échoué pour une raison technique. Réessayez ou saisissez l'article à la main."
+      "failed": "L'analyse de l'étiquette a échoué pour une raison technique. Réessayez ou saisissez l'article à la main.",
+      "refused": "Le fournisseur d'IA a refusé la clé. Prévenez votre administrateur.",
+      "providerLimit": "Le quota du fournisseur d'IA est épuisé pour l'instant. Réessayez plus tard.",
+      "pdfUnreadable": "Ce PDF ne peut pas être lu (il est peut-être protégé ou abîmé).",
+      "emptyReceipt": "Aucun vin, spiritueux ou cigare n'a été trouvé sur ce document."
     },
     "retry": "Reprendre une photo",
     "enterManually": "Saisir manuellement",
@@ -3056,6 +3107,13 @@
       "addedWine": "Ajouté à votre vin",
       "addedSpirit": "Ajouté à votre spiritueux",
       "addedCigar": "Ajouté à votre cigare"
+    },
+    "receipt": {
+      "line": "Ligne {{number}} sur {{total}}",
+      "skip": "Passer cette ligne",
+      "otherCurrency": "Sur le ticket : {{price}} {{currency}} l'unité. Saisissez le prix en euros.",
+      "boughtAt": "Acheté : {{details}}",
+      "price": "Prix à l'unité"
     }
   },
   "unsavedChanges": {
@@ -4059,5 +4117,24 @@
   },
   "readOnly": {
     "notice": "Compte en lecture seule : vous pouvez consulter, mais rien modifier."
+  },
+  "ai": {
+    "notice": {
+      "photo": "La photo ou le fichier choisi est envoyé à {{provider}}, un service en ligne. Il peut le conserver ou s'en servir pour entraîner ses modèles.",
+      "receipt": "Le fichier est envoyé à {{provider}}, un service en ligne. Il peut le conserver ou s'en servir pour entraîner ses modèles.",
+      "cellar": "Votre plat et les bouteilles en stock sont envoyés à {{provider}}, un service en ligne. Il peut les conserver ou s'en servir pour entraîner ses modèles."
+    },
+    "sommelier": {
+      "ask": "Demander au sommelier",
+      "thinking": "Le sommelier réfléchit…",
+      "none": "Le sommelier n'a trouvé aucune bouteille pour ce plat."
+    },
+    "errors": {
+      "AI_UNAVAILABLE": "L'IA n'est pas disponible pour le moment.",
+      "AI_TIMEOUT": "L'IA a mis trop de temps à répondre.",
+      "AI_REFUSED": "Le fournisseur d'IA a refusé la clé. Prévenez votre administrateur.",
+      "AI_LIMIT": "Trop de demandes à l'IA. Réessayez dans quelques minutes.",
+      "AI_FAILED": "L'IA n'a pas pu répondre. Réessayez."
+    }
   }
 }

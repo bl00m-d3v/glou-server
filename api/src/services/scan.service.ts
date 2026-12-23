@@ -2,6 +2,7 @@ import fs from 'fs/promises';
 import { Prisma } from '@prisma/client';
 import { prisma, PrismaClientOrTx } from '../lib/prisma';
 import { analyzeLabelImage, OcrError, OcrExtractedData } from './ocr.service';
+import { analyzeReceipt, pdfPages } from './receipt.service';
 import type { ScanFailureCode } from '../../../shared/scan';
 import { FieldSource } from './inventory.service';
 
@@ -31,9 +32,9 @@ const ACTIVE_STATUSES = ['pending', 'processing'];
 let queueTail: Promise<void> = Promise.resolve();
 
 export const scanService = {
-  async createJob(userId: string, imagePath: string): Promise<ScanJob> {
+  async createJob(userId: string, imagePath: string, kind: 'label' | 'receipt' = 'label'): Promise<ScanJob> {
     const job = await prisma.scanJob.create({
-      data: { userId, imagePath, status: 'pending' },
+      data: { userId, imagePath, status: 'pending', kind },
     });
     // Not awaited: POST /api/scan responds 202 immediately, processing
     // continues in the background, after the jobs queued before it (#609).
@@ -63,12 +64,18 @@ export const scanService = {
 
       await prisma.scanJob.update({ where: { id: jobId }, data: { status: 'processing' } });
 
-      const buffer = await fs.readFile(job.imagePath);
-      const base64 = buffer.toString('base64');
-      const extracted = await analyzeLabelImage(base64);
+      // The extension is the one the upload check gave the file, from its bytes.
+      const extension = job.imagePath.split('.').pop() ?? 'jpg';
+      const read = async () => ({
+        base64: (await fs.readFile(job.imagePath)).toString('base64'),
+        mime: `image/${extension === 'jpg' ? 'jpeg' : extension}`,
+      });
+      const extracted = job.kind === 'receipt'
+        ? await analyzeReceipt(extension === 'pdf' ? await pdfPages(job.imagePath) : [await read()])
+        : await analyzeLabelImage(await read());
       await prisma.scanJob.update({
         where: { id: jobId },
-        data: { status: 'done', extractedData: extracted as Prisma.InputJsonValue, errorMessage: null },
+        data: { status: 'done', extractedData: extracted as unknown as Prisma.InputJsonValue, errorMessage: null },
       });
     } catch (error) {
       // Persisted onto the job row for the client, but that's not enough to
@@ -116,7 +123,8 @@ export const scanService = {
     category: string,
   ): Promise<Partial<Record<string, FieldSource>> | undefined> {
     const job = await this.getJob(userId, scanJobId);
-    if (!job || job.status !== 'done' || !job.extractedData) return undefined;
+    // A receipt's lines are not "read from the label": nothing is tagged.
+    if (!job || job.status !== 'done' || !job.extractedData || job.kind === 'receipt') return undefined;
 
     const extracted = job.extractedData as OcrExtractedData;
     const sources: Partial<Record<string, FieldSource>> = {};
