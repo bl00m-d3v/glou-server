@@ -356,7 +356,7 @@ own platform (`linuxmusl-x64` or `linuxmusl-arm64` on Alpine).
 
 ## Web image (`web/`)
 
-699 packages.
+697 packages.
 
 | Package | Version | Licence | Source |
 |---|---|---|---|
@@ -460,7 +460,6 @@ own platform (`linuxmusl-x64` or `linuxmusl-arm64` on Alpine).
 | @dnd-kit/core | 6.3.1 | MIT | https://github.com/clauderic/dnd-kit |
 | @dnd-kit/utilities | 3.2.2 | MIT | https://github.com/clauderic/dnd-kit |
 | @ducanh2912/next-pwa | 10.2.9 | MIT | https://github.com/DuCanhGH/next-pwa |
-| @emnapi/runtime | 1.11.3 | MIT | https://github.com/toyobayashi/emnapi |
 | @floating-ui/core | 1.8.0 | MIT | https://github.com/floating-ui/floating-ui |
 | @floating-ui/dom | 1.8.0 | MIT | https://github.com/floating-ui/floating-ui |
 | @floating-ui/utils | 0.2.12 | MIT | https://github.com/floating-ui/floating-ui |
@@ -554,7 +553,6 @@ own platform (`linuxmusl-x64` or `linuxmusl-arm64` on Alpine).
 | @img/sharp-libvips-linuxmusl-x64 | 1.3.4 | LGPL-3.0-or-later | https://github.com/lovell/sharp-libvips |
 | @img/sharp-linux-x64 | 0.35.5 | Apache-2.0 | https://github.com/lovell/sharp |
 | @img/sharp-linuxmusl-x64 | 0.35.5 | Apache-2.0 | https://github.com/lovell/sharp |
-| @img/sharp-wasm32 | 0.35.5 | Apache-2.0 AND LGPL-3.0-or-later AND MIT | https://github.com/lovell/sharp |
 | @internationalized/date | 3.12.0 | Apache-2.0 | https://github.com/adobe/react-spectrum/tree/main/packages/@internationalized/date |
 | @internationalized/date | 3.12.1 | Apache-2.0 | https://github.com/adobe/react-spectrum/tree/main/packages/@internationalized/date |
 | @internationalized/message | 3.1.9 | Apache-2.0 | https://github.com/adobe/react-spectrum |
