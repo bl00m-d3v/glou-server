@@ -788,6 +788,7 @@
     "rack": {
       "columnLabels": "Column names (comma separated)",
       "rowLabels": "Row names (comma separated)",
+      "columnPlaceholder": "A, B, C",
       "rowPlaceholder": "Top, Middle, Bottom",
       "depth": "Depth",
       "single": "One bottle per cell",
@@ -804,6 +805,7 @@
     "list": "List view",
     "map": "Grid plan",
     "columns": {
+      "choose": "Columns",
       "cellar": "Cellar",
       "peak": "Drinking window",
       "status": "Status"
@@ -2188,7 +2190,7 @@
       "securityLocked": "Security alerts (sign-in from a new device, change of password, email, username or two-factor authentication) tell you when someone else uses your account, so they cannot be turned off. They always go to your account email, even with the email channel off. Gotify gets a copy only if you turned it on.",
       "securityLockedNoChannel": "Security alerts (sign-in from a new device, change of password, email, username or two-factor authentication) tell you when someone else uses your account, so they cannot be turned off. This server can send neither email nor Gotify messages, so they cannot reach you until your administrator sets up email.",
       "securityLockedNoEmail": "Security alerts (sign-in from a new device, change of password, email, username or two-factor authentication) tell you when someone else uses your account, so they cannot be turned off. This server cannot send email, so they reach you only through Gotify, if you turn it on. Ask your administrator to set up email.",
-      "peak": "Wine at its best (enters its window)",
+      "peak": "Drinking window open",
       "temperature": "Temperature/humidity variations",
       "security": "Account security",
       "backup": "Backup failures",
@@ -3966,6 +3968,9 @@
     "missing_other": "{{count}} bottles in the cellar have no record yet, so no label.",
     "create": "Create the missing records",
     "empty": "No bottle with a record for this wine.",
+    "bulkAction": "Print labels",
+    "emptyMany": "No bottle with a record to label.",
+    "cellarAction": "Labels",
     "loadError": "The labels could not be loaded.",
     "localhost": "No public address is configured: these codes will only open on this device."
   },

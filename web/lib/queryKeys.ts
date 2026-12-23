@@ -40,7 +40,10 @@ export const qk = {
     /** Prefix of every wine's drawer. */
     details: ['inventory', 'product'],
     /** #1028: the records of a wine's bottles; under `inventory`, so a stock change reads them again. */
+    allRecords: ['inventory', 'bottle-records'],
     records: (id: string) => ['inventory', 'bottle-records', id],
+    /** #1029: the wines of a sheet of labels. */
+    labels: (source: string) => ['inventory', 'bottle-labels', source],
     /** #1030: the bottle a scanned label names. */
     scanned: (recordId: string) => ['inventory', 'scanned-bottle', recordId],
     /** A wine's drawer: its copies, tastings and history. */

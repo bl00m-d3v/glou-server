@@ -39,6 +39,8 @@ interface InventoryListRowProps {
   hasPendingSync?: boolean;
   /** A page of cigars only: no vintage nor drinking-window cell (see InventoryListView). */
   cigarsOnly?: boolean;
+  /** #1010: the columns switched off; their cells are left out (see listColumns). */
+  hiddenColumns?: ReadonlySet<string>;
 }
 
 export function InventoryListRow({
@@ -46,6 +48,7 @@ export function InventoryListRow({
   onEdit, onDelete, t,
   hasPendingSync = false,
   cigarsOnly = false,
+  hiddenColumns,
 }: InventoryListRowProps) {
   const isTemp = item.id.startsWith('temp-');
 
@@ -194,7 +197,7 @@ export function InventoryListRow({
             </Button>
           </Tooltip>
         </TableCell>,
-      ].filter((cell) => cell !== null)}
+      ].filter((cell) => cell !== null).filter((cell) => !hiddenColumns?.has(String(cell.key)))}
     </TableRow>
   );
 }

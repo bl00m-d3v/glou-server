@@ -37,7 +37,7 @@ export function RackShapeFields({ value, columns, rows, onChange }: {
 
   return (
     <div className="flex flex-col gap-3">
-      <Input label={t('cellars.rack.columnLabels')} placeholder="A, B, C" value={value.columnLabels} onValueChange={(v) => set({ columnLabels: v })} />
+      <Input label={t('cellars.rack.columnLabels')} placeholder={t('cellars.rack.columnPlaceholder')} value={value.columnLabels} onValueChange={(v) => set({ columnLabels: v })} />
       <Input label={t('cellars.rack.rowLabels')} placeholder={t('cellars.rack.rowPlaceholder')} value={value.rowLabels} onValueChange={(v) => set({ rowLabels: v })} />
       <SingleSelect
         label={t('cellars.rack.depth')}

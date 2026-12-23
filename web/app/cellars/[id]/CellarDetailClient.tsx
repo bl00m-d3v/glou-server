@@ -6,11 +6,12 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { Button, Chip, CircularProgress, Tooltip, ButtonGroup, Table, TableHeader, TableColumn, TableBody, TableRow, TableCell, Card, CardBody } from '@heroui/react';
 import { ACCESSIBLE_POPOVER } from '@/components/ui/accessiblePopover';
-import { LayoutGrid, List, Map, Plus, Warehouse } from 'lucide-react';
+import { LayoutGrid, List, Map, Plus, QrCode, Warehouse } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { formatCurrency } from '@/lib/format';
 import { MainLayout } from '@/components/ui/MainLayout';
 import { PageHeader } from '@/components/ui/PageHeader';
+import { PHONE_TARGET } from '@/components/ui/touchTarget';
 import { useCellar, useCellarGrid } from '@/hooks/useCellars';
 import { useCreateFromForm } from '@/hooks/useCreateFromForm';
 import { InventoryForm, type InventoryEntry } from '@/components/inventory/InventoryForm';
@@ -251,9 +252,17 @@ export function CellarDetailClient() {
               </Tooltip>
             )}
           </ButtonGroup>
-          <Button size="sm" color="primary" variant="flat" startContent={<Plus size={16} />} onPress={() => setAdding(true)}>
-            {t('cellars.addHere', cigarCtx)}
-          </Button>
+          <div className="flex gap-2">
+            {/* #1029: cigars have no bottle record, so no label. */}
+            {cellarProducts.some((product) => product.category !== 'cigar') && (
+              <Button as={Link} href={`/bottle-labels?cellar=${cellarId}`} size="sm" variant="light" className={PHONE_TARGET} startContent={<QrCode size={16} />}>
+                {t('bottleLabels.cellarAction')}
+              </Button>
+            )}
+            <Button size="sm" color="primary" variant="flat" startContent={<Plus size={16} />} onPress={() => setAdding(true)}>
+              {t('cellars.addHere', cigarCtx)}
+            </Button>
+          </div>
         </div>
 
         {/* Grid cards */}

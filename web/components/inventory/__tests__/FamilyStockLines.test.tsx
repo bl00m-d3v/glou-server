@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render as renderBare, screen, waitFor, within } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { FamilyStockLines } from '../FamilyStockLines';
 import { familyLines, type LineContext } from '@/lib/products/lines';
 import { openedBottle, unit } from '@/lib/products/__tests__/factories';
@@ -7,6 +8,12 @@ import { frenchT } from '@/lib/products/__tests__/i18n';
 import type { ProductItem } from '@/lib/products/types';
 
 // #471 — ux-ui.md §10.3: the bottles of a wine in its drawer, line by line.
+
+// #1005: the panel of an opened bottle reads its glasses through the query client.
+function render(ui: React.ReactElement) {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, enabled: false } } });
+  return renderBare(ui, { wrapper: ({ children }) => <QueryClientProvider client={client}>{children}</QueryClientProvider> });
+}
 
 let ctx: LineContext;
 beforeAll(async () => {
