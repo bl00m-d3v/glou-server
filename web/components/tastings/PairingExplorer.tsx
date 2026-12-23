@@ -12,6 +12,7 @@ import { maturityUrgency } from '@shared/maturity';
 import { matchDishToPairings, pickBestPairingLabel } from '@/lib/tastings/pairingEngine';
 import { getRecommendations, type PairingKey } from '@/lib/tastings/recommendations';
 import { SommelierPanel } from './SommelierPanel';
+import { useAiStatus } from '@/hooks/useAi';
 import { TastingForm } from './TastingForm';
 import { ErrorState } from '@/components/ui/ErrorState';
 
@@ -49,6 +50,8 @@ interface PairingSuggestion {
 }
 
 export function PairingExplorer() {
+  // With the sommelier offered above, "no bottle matches" from the rules alone would contradict it.
+  const sommelier = useAiStatus().data?.sommelier === true;
   const { t, i18n } = useTranslation();
   const { data: inventory, isLoading, isError, error: loadError, refetch, isRefetching } = useInventory();
   const [query, setQuery] = useState('');
@@ -181,7 +184,7 @@ export function PairingExplorer() {
           <p className="text-lg font-semibold text-foreground-500">{t('tastings.pairing.promptTitle')}</p>
           <p className="text-sm text-foreground-500">{t('tastings.pairing.promptHint')}</p>
         </div>
-      ) : suggestions.length === 0 ? (
+      ) : suggestions.length === 0 && sommelier ? null : suggestions.length === 0 ? (
         /* No matching bottle */
         <div className="flex flex-col items-center py-16 text-center">
           <Wine size={64} className="text-foreground-400 mb-4" />
