@@ -11,7 +11,7 @@ d'une version range les notes à venir sous le nouveau titre `## vYYYY.MM[.PATCH
 
 ### Points d’attention
 - Glou lit désormais les taux de change du jour à la Banque centrale européenne ; un prix saisi dans une autre devise est refusé s’ils sont injoignables.
-- La valeur d’un vin de 75 cl dont un prix a été vu sur Vivino utilise ce prix à la place du prix payé : les totaux peuvent changer.
+- Un vin de 75 cl sans prix payé compte désormais dans la valeur au prix vu sur Vivino : les totaux peuvent changer.
 - Les notifications du navigateur exigent que Glou soit servi en HTTPS.
 
 ### Sécurité

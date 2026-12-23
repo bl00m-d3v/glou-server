@@ -97,14 +97,14 @@ function heldShare(item: Pick<UnitState, 'isOpened' | 'cigarsPerBox' | 'cigarsLe
 
 /**
  * Value rule (#594, #1004): the value of one copy (bottle, box, single cigar)
- * is its estimated value, else the price last seen, else its purchase price,
+ * is its estimated value, else its purchase price, else the price last seen,
  * else 0; an opened bottle keeps
  * its whole value, an opened box the share of its cigars left (2 cigars
  * smoked out of a box of 25 at 200: 184); finished or written off is worth
  * nothing. What was spent does not change ({@link itemSpend}).
  */
 export function itemValue(item: UnitState & UnitPrices): number {
-  return (item.estimatedValue ?? item.observedPrice ?? item.purchasePrice ?? 0) * copiesInStock(item) * heldShare(item);
+  return (item.estimatedValue ?? item.purchasePrice ?? item.observedPrice ?? 0) * copiesInStock(item) * heldShare(item);
 }
 
 /**

@@ -3,7 +3,7 @@
 ## Purchase currency
 Pick the currency next to the price. Glou converts it to euros at the European Central Bank rate of the purchase day and keeps the amount paid. The server calls `data-api.ecb.europa.eu` for this and for the daily refresh of prices seen; if the rate cannot be read, the price in another currency is refused. No data about you or your cellar is sent.
 
-The value of a bottle is your estimate if you gave one, otherwise the price last seen on Vivino (75 cl wines and sparkling wines), otherwise the price paid.
+The value of a bottle is your estimate if you gave one, otherwise the price paid, otherwise the price last seen on Vivino (75 cl wines and sparkling wines).
 
 ## Glasses from an open bottle
 On the line of an open bottle, note each glass and how the bottle is kept (re-corked, vacuum, stopper, inert gas, Coravin). Glou shows what is left and by when to finish it. The durations are rules of thumb.

@@ -10,7 +10,7 @@ One plain-text line per note, no Markdown. Releasing moves the upcoming notes un
 
 ### Points of attention
 - Glou now reads the daily exchange rates from the European Central Bank; a price typed in another currency is refused when they cannot be reached.
-- The value of a 75 cl wine with a price seen on Vivino now uses that price instead of the price paid, so totals can change.
+- A 75 cl wine with no price paid now counts in the value at the price seen on Vivino, so totals can change.
 - Browser notifications need Glou to be served over HTTPS.
 
 ### Security

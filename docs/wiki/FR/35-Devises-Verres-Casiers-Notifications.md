@@ -3,7 +3,7 @@
 ## Devise d'achat
 Choisissez la devise à côté du prix. Glou le convertit en euros au taux de la Banque centrale européenne du jour d'achat et garde le montant payé. Le serveur appelle `data-api.ecb.europa.eu` pour cela et pour la mise à jour quotidienne des prix vus ; si le taux est illisible, un prix dans une autre devise est refusé. Aucune donnée sur vous ou votre cave n'est envoyée.
 
-La valeur d'une bouteille est votre estimation si vous en avez saisi une, sinon le dernier prix vu sur Vivino (vins et effervescents de 75 cl), sinon le prix payé.
+La valeur d'une bouteille est votre estimation si vous en avez saisi une, sinon le prix payé, sinon le dernier prix vu sur Vivino (vins et effervescents de 75 cl).
 
 ## Verres d'une bouteille ouverte
 Sur la ligne d'une bouteille ouverte, notez chaque verre et la façon dont elle est conservée (rebouchée, pompe à vide, bouchon, gaz inerte, Coravin). Glou montre ce qu'il reste et avant quand la finir. Les durées sont des ordres de grandeur.

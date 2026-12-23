@@ -11,7 +11,7 @@ Entries start with the pull request that introduced them where there is one.
 ## Unreleased
 
 ### Added
-- The currency of a purchase: the price is converted to euros at the European Central Bank rate of the purchase day, and the amount paid is kept (#1004). A price of a 75 cl wine seen on Vivino now counts in the value before the price paid.
+- The currency of a purchase: the price is converted to euros at the European Central Bank rate of the purchase day, and the amount paid is kept (#1004). A 75 cl wine with no price paid now counts in the value at the price seen on Vivino.
 - Glasses served from an open bottle, how it is kept, what is left and by when to finish it (#1005).
 - Named rows and columns, missing cells, double depth and one storage inside another (#1008).
 - Web Push notifications, a choice per event and a weekly summary (#1006). "At its peak" and "to drink" are on by default.

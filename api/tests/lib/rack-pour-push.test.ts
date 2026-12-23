@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { hasPlace, placeCount } from '../../../shared/cellar-layout';
 import { finishBy } from '../../../shared/preservation';
+import { itemValue } from '../../../shared/units';
 import { isPushEndpoint } from '../../src/services/push.service';
 
 describe('rack shape (#1008)', () => {
@@ -33,5 +34,15 @@ describe('push endpoints (#1006)', () => {
       'http://fcm.googleapis.com/x', 'https://fcm.googleapis.com.evil.example/x', 'https://192.168.1.1/x',
       'https://user@fcm.googleapis.com/x', 'https://fcm.googleapis.com:8443/x', 'not an address',
     ]) expect(isPushEndpoint(endpoint), endpoint).toBe(false);
+  });
+});
+
+describe('value of a copy (#1004)', () => {
+  const unit = { quantity: 1, isOpened: false, fillLevel: null, cigarsPerBox: null, cigarsLeft: null, writtenOffAt: null, estimatedValue: null, purchasePrice: null, observedPrice: 15 };
+
+  it('takes the price paid over the price seen, the estimate over both', () => {
+    expect(itemValue({ ...unit, purchasePrice: 10 })).toBe(10);
+    expect(itemValue({ ...unit, purchasePrice: 10, estimatedValue: 30 })).toBe(30);
+    expect(itemValue(unit)).toBe(15);
   });
 });
