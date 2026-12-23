@@ -40,6 +40,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/inventory-count': 'inventoryCount.title',
   '/wishlist-budget': 'wishlist.title',
   '/review': 'review.title',
+  '/cellar-menu': 'cellarMenu.title',
 };
 
 // #434: /bottles is the one path shared by the 3 category nav

@@ -3,6 +3,7 @@
 **TL;DR** : Organisez vos bouteilles par zone de stockage (vieillissement, service, vitrine).
 
 * **Garder une liste filtrée** : la recherche, les filtres et le tri restent dans l'adresse de la page, à mettre en favori.
+* **Carte des vins pour un dîner** : le bouton **Carte des vins** de la page des bouteilles affiche les bouteilles en cave (sans les cigares), classées par type, pays ou région, et les imprime. Les prix sont cachés tant que **Montrer les prix** n'est pas coché.
 
 ## Prérequis
 - Avoir un compte utilisateur actif.

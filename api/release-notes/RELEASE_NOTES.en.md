@@ -11,6 +11,9 @@ One plain-text line per note, no Markdown. Releasing moves the upcoming notes un
 ### Security
 - A photo or a page read from a web address can no longer be redirected to your home network.
 
+### New
+- Print your cellar's wine list for a dinner, with or without prices.
+
 ### Improved
 - A filtered or sorted list can be bookmarked: the filters stay in the address.
 - A bottle size is picked from a list, and the sizes already typed that Glou recognises are tidied up.
