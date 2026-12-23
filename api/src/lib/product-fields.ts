@@ -242,7 +242,7 @@ export const UNIT_SLOTS = { slots: UNIT_SLOTS_INCLUDE } as const;
 
 /** #1008: the depth of a cell is served only when the bottle is behind. */
 export const servedSlots = <S extends { depth?: number }>(slots: ReadonlyArray<S>) =>
-  slots.map(({ depth, ...slot }) => (depth !== undefined && depth > 1 ? { ...slot, depth } : slot));
+  (slots ?? []).map(({ depth, ...slot }) => (depth !== undefined && depth > 1 ? { ...slot, depth } : slot));
 
 /** What {@link toUnitView} reads: a unit row, money columns as numbers or Decimals. */
 export type UnitRow = Omit<ItemView, 'purchasedAt' | 'fieldSources' | 'purchasePrice' | 'estimatedValue' | 'paidPrice' | 'observedPrice'> & {
@@ -264,7 +264,7 @@ const ITEM_VIEW_FIELDS = [
 // The money extension (lib/prisma.ts) only reaches a unit read at the top
 // level; a unit included under its family arrives as a Decimal.
 const money = (value: number | Prisma.Decimal | null): number | null =>
-  value === null ? null : typeof value === 'number' ? value : value.toNumber();
+  value == null ? null : typeof value === 'number' ? value : value.toNumber();
 
 /**
  * #471 (D9): a unit as /api/products serves it — its own columns only. The

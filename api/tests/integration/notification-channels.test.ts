@@ -231,7 +231,7 @@ describe('GET /user/notifications — categories and time zone (#772, #780)', ()
 
     const { data } = (await get()).body;
 
-    expect(data.categories).toEqual(['peak', 'temperature', 'security', 'backup', 'members']);
+    expect(data.categories).toEqual(['peak', 'drink_now', 'opened', 'digest', 'temperature', 'security', 'backup', 'members']);
     expect(data.automaticBackups).toBe(false);
   });
 
@@ -240,7 +240,7 @@ describe('GET /user/notifications — categories and time zone (#772, #780)', ()
 
     const { data } = (await get()).body;
 
-    expect(data.categories).toEqual(['peak', 'temperature', 'security']);
+    expect(data.categories).toEqual(['peak', 'drink_now', 'opened', 'digest', 'temperature', 'security']);
     expect(data).not.toHaveProperty('automaticBackups');
   });
 });

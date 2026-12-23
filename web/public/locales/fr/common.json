@@ -305,7 +305,10 @@
       "writtenOffAt_cigar": "Cassé, offert ou perdu le",
       "needsReview": "Nombre à vérifier",
       "isOwned": "Dans ma cave",
-      "currency": "Devise"
+      "currency": "Devise",
+      "paidPrice": "Montant payé",
+      "paidCurrency": "Devise du paiement",
+      "preservation": "Conservation"
     },
     "expertSection": {
       "title": "Champs avancés (collectionneur)"

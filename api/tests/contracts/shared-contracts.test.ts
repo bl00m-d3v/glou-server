@@ -114,6 +114,10 @@ describe('shared/product.ts lists every field the history can name', () => {
     'vivinoTaste', 'vivinoTasteReadAt',
     // FEAT-124: a note about where to buy, set on its own route; not told in the history.
     'restockUrl',
+    // #1004: the currency typed (an instruction) and what the database or a job derives from a price.
+    'purchaseCurrency', 'observedPrice', 'seenPriceEur',
+    // #1006: what the daily run remembers it has said.
+    'openReminderSentAt', 'drinkNowYear',
   ]);
   const recorded = [
     ...Object.values(Prisma.InventoryItemScalarFieldEnum),

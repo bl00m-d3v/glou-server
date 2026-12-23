@@ -289,6 +289,7 @@ export interface FieldChange {
  * a web test checks the labels, an API test that the API records no other.
  */
 export const HISTORY_FIELDS = [
+  'paidPrice', 'paidCurrency', 'preservation',
   ...RESTORABLE_DESCRIPTION_FIELDS, 'alertStatus', 'consumptionPostponedUntil',
   'cellarId', 'location', 'purchasedAt', 'purchasePrice', 'purchasePlace', 'estimatedValue', 'bottleSize',
   'quantity', 'cigarsPerBox', 'isOpened', 'fillLevel', 'openedAt', 'cigarsLeft',

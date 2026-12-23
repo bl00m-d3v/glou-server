@@ -305,7 +305,10 @@
       "writtenOffAt_cigar": "Broken, given away or lost on",
       "needsReview": "Number to check",
       "isOwned": "In my cellar",
-      "currency": "Currency"
+      "currency": "Currency",
+      "paidPrice": "Amount paid",
+      "paidCurrency": "Currency paid in",
+      "preservation": "Preservation"
     },
     "expertSection": {
       "title": "Advanced fields (collector)"
