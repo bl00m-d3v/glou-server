@@ -11,6 +11,7 @@ Entries start with the pull request that introduced them where there is one.
 ## Unreleased
 
 ### Added
+- An optional record per bottle (date, source, price, note, and whether it was drunk, given or lost). The number of bottles stays the reference; when fewer are left than have a record, the wine's page asks which one left (#1028).
 - A printable wine list of the cellar, grouped by type, country or region, with prices hidden unless asked for (#1007).
 
 ### Security

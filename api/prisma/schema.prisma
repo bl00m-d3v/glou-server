@@ -286,6 +286,8 @@ model Product {
   // FEAT-124: where this wine is bought again (http or https only), never fetched by the server.
   restockUrl String?
   wishes     WishlistItem[]
+  // #1028: optional records of single bottles.
+  bottleRecords BottleRecord[]
 
   @@index([userId])
   @@index([deletedAt])
@@ -1138,4 +1140,24 @@ model HumidorReading {
 
   @@index([cellarId, recordedAt])
   @@map("humidor_readings")
+}
+
+// #1028: what is known of one bottle of a wine. Optional: the number of
+// bottles stays on the lines (InventoryItem.quantity), which this never counts.
+model BottleRecord {
+  id         String    @id @default(uuid())
+  productId  String
+  product    Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  acquiredAt DateTime? @db.Date
+  source     String?
+  price      Decimal?  @db.Decimal(12, 2)
+  note       String?
+  // Set when this bottle left: 'consumed', 'given' or 'lost'.
+  leftAt     DateTime? @db.Date
+  leftReason String?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([productId])
+  @@map("bottle_records")
 }

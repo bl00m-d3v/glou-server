@@ -13,6 +13,7 @@ d'une version range les notes à venir sous le nouveau titre `## vYYYY.MM[.PATCH
 - Une photo ou une page lue à partir d’une adresse web ne peut plus être détournée vers votre réseau.
 
 ### Nouveautés
+- Ajoutez une fiche à une bouteille en particulier : date, provenance, prix, note.
 - Imprimez la carte des vins de votre cave pour un dîner, avec ou sans les prix.
 
 ### Améliorations

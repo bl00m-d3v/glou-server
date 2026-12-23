@@ -36,7 +36,7 @@ const PURCHASE_YEAR_MIN = 1900;
 const PURCHASE_YEAR_MAX = 2100;
 
 /** A purchase day: a real `YYYY-MM-DD` whose year is within the bounds (an ISO day is not otherwise checked). */
-const inPurchaseYears = (day: string) => Number(day.slice(0, 4)) >= PURCHASE_YEAR_MIN && Number(day.slice(0, 4)) <= PURCHASE_YEAR_MAX;
+export const inPurchaseYears = (day: string) => Number(day.slice(0, 4)) >= PURCHASE_YEAR_MIN && Number(day.slice(0, 4)) <= PURCHASE_YEAR_MAX;
 
 /**
  * #471 (FEAT-99): a purchase day as a spreadsheet writes it — `2024-03-15`,

@@ -3900,5 +3900,30 @@
     "empty": "No bottle in the cellar.",
     "loadError": "The list could not be loaded.",
     "other": "Others"
+  },
+  "bottleRecords": {
+    "title": "Bottle records",
+    "hint": "Optional: what you know about one particular bottle.",
+    "add": "Add a record",
+    "edit": "Edit",
+    "delete": "Delete",
+    "acquiredAt": "Bought or received on",
+    "source": "Source",
+    "price": "Price",
+    "note": "Note",
+    "left": "Gone",
+    "back": "Put back",
+    "unresolved_one": "{{count}} bottle with a record is no longer in the cellar. Which one left?",
+    "unresolved_other": "{{count}} bottles with a record are no longer in the cellar. Which ones left?",
+    "reasons": {
+      "consumed": "Drunk",
+      "given": "Given away",
+      "lost": "Lost or broken"
+    },
+    "unnamed": "Bottle",
+    "full": "Every bottle in the cellar already has its record.",
+    "error": "The record could not be saved.",
+    "gone_one": "Bottle gone ({{count}})",
+    "gone_other": "Bottles gone ({{count}})"
   }
 }
