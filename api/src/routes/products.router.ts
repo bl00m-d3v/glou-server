@@ -100,6 +100,11 @@ router.get('/:id/records', async (req: Request, res: Response): Promise<void> =>
   res.json({ data: await bottleRecordService.list(routeParam(req.params.id)) });
 });
 
+// GET /api/products/records/:recordId — #1030: the bottle a scanned label names; a session is required.
+router.get('/records/:recordId', async (req: Request, res: Response): Promise<void> => {
+  res.json({ data: await bottleRecordService.get(routeParam(req.params.recordId)) });
+});
+
 router.post('/:id/records', async (req: Request, res: Response): Promise<void> => {
   const id = routeParam(req.params.id);
   const record = await bottleRecordService.create(id, bottleRecordSchema.parse(req.body));

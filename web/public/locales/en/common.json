@@ -3924,6 +3924,28 @@
     "full": "Every bottle in the cellar already has its record.",
     "error": "The record could not be saved.",
     "gone_one": "Bottle gone ({{count}})",
-    "gone_other": "Bottles gone ({{count}})"
+    "gone_other": "Bottles gone ({{count}})",
+    "labels": "QR labels"
+  },
+  "bottleLabels": {
+    "title": "Labels",
+    "print": "Print",
+    "missing_one": "{{count}} bottle in the cellar has no record yet, so no label.",
+    "missing_other": "{{count}} bottles in the cellar have no record yet, so no label.",
+    "create": "Create the missing records",
+    "empty": "No bottle with a record for this wine.",
+    "loadError": "The labels could not be loaded.",
+    "localhost": "No public address is configured: these codes will only open on this device."
+  },
+  "bottleScan": {
+    "title": "Bottle",
+    "drink": "Drink it",
+    "done": "Drunk. Cheers!",
+    "gone": "This bottle is no longer in the cellar.",
+    "open": "See the wine",
+    "inStock_one": "{{count}} bottle in the cellar",
+    "inStock_other": "{{count}} bottles in the cellar",
+    "unknown": "This label matches no bottle.",
+    "error": "The bottle could not be taken out."
   }
 }

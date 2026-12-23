@@ -26,4 +26,11 @@ export interface BottleRecordList {
   unresolved: number;
 }
 
+/** A scanned label (#1030): the record, the wine it names and what is left of it. */
+export interface ScannedBottle {
+  record: BottleRecordView;
+  product: { id: string; name: string; producer: string; vintage: number | null };
+  inStock: number;
+}
+
 export const BOTTLE_RECORD_LIMITS = { source: 100, note: 1000 } as const;

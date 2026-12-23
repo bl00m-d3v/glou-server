@@ -3926,6 +3926,28 @@
     "full": "Chaque bouteille en cave a déjà sa fiche.",
     "error": "La fiche n’a pas pu être enregistrée.",
     "gone_one": "Bouteille partie ({{count}})",
-    "gone_other": "Bouteilles parties ({{count}})"
+    "gone_other": "Bouteilles parties ({{count}})",
+    "labels": "Étiquettes QR"
+  },
+  "bottleLabels": {
+    "title": "Étiquettes",
+    "print": "Imprimer",
+    "missing_one": "{{count}} bouteille en cave n’a pas encore de fiche, donc pas d’étiquette.",
+    "missing_other": "{{count}} bouteilles en cave n’ont pas encore de fiche, donc pas d’étiquette.",
+    "create": "Créer les fiches manquantes",
+    "empty": "Aucune bouteille avec fiche pour ce vin.",
+    "loadError": "Les étiquettes n’ont pas pu être chargées.",
+    "localhost": "Aucune adresse publique n’est configurée : ces codes ne s’ouvriront que sur cet appareil."
+  },
+  "bottleScan": {
+    "title": "Bouteille",
+    "drink": "Je la bois",
+    "done": "Bue. Santé !",
+    "gone": "Cette bouteille n’est plus en cave.",
+    "open": "Voir le vin",
+    "inStock_one": "{{count}} bouteille en cave",
+    "inStock_other": "{{count}} bouteilles en cave",
+    "unknown": "Cette étiquette ne correspond à aucune bouteille.",
+    "error": "La bouteille n’a pas pu être sortie."
   }
 }

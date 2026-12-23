@@ -31,3 +31,25 @@ test('bottle records follow the number of bottles, whatever takes them out', asy
     await api.delete(base, { headers }).catch(() => {});
   }
 });
+
+// #1029, #1030: print a label, open what it names, drink that bottle.
+test('a label opens its bottle and takes it out of the cellar', async ({ page }) => {
+  const headers = { origin: new URL(test.info().project.use.baseURL!).origin };
+  const api = page.request;
+  const created = await api.post('/api/inventory', { headers, data: { category: 'wine', name: `E2E Etiquette ${Date.now()}`, producer: 'E2E Domaine', quantity: 2 } });
+  const { data: item } = await created.json();
+  const base = `/api/products/${item.productId}`;
+  try {
+    await page.goto(`/bottle-labels?product=${item.productId}`);
+    await page.getByRole('button', { name: 'Créer les fiches manquantes' }).click();
+    await expect(page.getByTestId('bottle-label')).toHaveCount(2);
+
+    const { data } = await (await api.get(`${base}/records`)).json();
+    await page.goto(`/bottle/${data.records[0].id}`);
+    await page.getByRole('button', { name: 'Je la bois' }).click();
+    await expect(page.getByText('Bue. Santé !')).toBeVisible();
+    expect((await (await api.get(`${base}/records`)).json()).data).toMatchObject({ inStock: 1, unresolved: 0 });
+  } finally {
+    await api.delete(base, { headers }).catch(() => {});
+  }
+});
