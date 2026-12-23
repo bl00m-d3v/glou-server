@@ -12,9 +12,9 @@ import { paginationQuerySchema } from '../schemas/pagination.schema';
 import { maturityReferenceSchema, maturityReferencePatchSchema, maturityReferenceReorderSchema } from '../schemas/maturity-reference.schema';
 import { retentionConfigSchema, maintenanceRunsQuerySchema } from '../schemas/retention.schema';
 import { networkConfigSchema } from '../schemas/network-config.schema';
-import { registrationConfigSchema } from '../schemas/registration-config.schema';
+import { registrationConfigSchema, assistantConfigSchema } from '../schemas/registration-config.schema';
 import { smtpConfigSchema, smtpTestSchema, gotifyConfigSchema, enrichmentConfigSchema } from '../schemas/system-config.schema';
-import { memberRoleSchema, memberStatusSchema, memberDeletionSchema } from '../schemas/admin-user.schema';
+import { memberRoleSchema, memberViewerSchema, memberStatusSchema, memberDeletionSchema } from '../schemas/admin-user.schema';
 import { backupConfigSchema, backupRunsQuerySchema, backupRestoreSchema, purgeSchema } from '../schemas/backup.schema';
 import { maturityReferenceService } from '../services/maturity-reference.service';
 import { systemConfigService } from '../services/system-config.service';
@@ -31,6 +31,7 @@ import { lowersRetention, opensRegistration, weakensBackups } from '../../../sha
 import { sharesService } from '../services/shares.service';
 import { deleteMemberForGood } from '../services/account-deletion.service';
 import { scanService } from '../services/scan.service';
+import { assistantTokenService } from '../services/assistant-token.service';
 import { countOtherAdmins, countOtherAdminsLocked } from '../lib/last-admin';
 import { RELEASE_NOTES, releaseNotesView, seenStateNow } from '../lib/release-notes';
 import { APP_VERSION } from '../lib/app-version';
@@ -141,6 +142,7 @@ adminRouter.get('/users', async (req: Request, res: Response): Promise<void> => 
             email: true,
             displayName: true,
             isAdmin: true,
+            isViewer: true,
             isActive: true,
             // #638: the reset dialog asks for the admin's password when on.
             isTwoFactorEnabled: true,
@@ -202,7 +204,8 @@ adminRouter.post('/users/:userId/role', roleLimiter, async (req: Request, res: R
                 where: { id: userId },
                 // FEAT-115 (#990): a new administrator starts with the installed
                 // release notes seen, not the whole history in the What's New? window.
-                data: isAdmin ? { isAdmin, ...seenStateNow(RELEASE_NOTES, APP_VERSION) } : { isAdmin },
+                // #1012: an administrator is never read-only.
+                data: isAdmin ? { isAdmin, isViewer: false, ...seenStateNow(RELEASE_NOTES, APP_VERSION) } : { isAdmin },
                 select: {
                     id: true,
                     username: true,
@@ -225,6 +228,56 @@ adminRouter.post('/users/:userId/role', roleLimiter, async (req: Request, res: R
         }
         throw error;
     }
+});
+
+/**
+ * @route   PATCH /api/admin/users/:userId/viewer
+ * @desc    #1012 — make a member read-only, or give them the cellar back
+ * @access  Admin Private
+ */
+adminRouter.patch('/users/:userId/viewer', stepUpLimiter, async (req: Request, res: Response): Promise<void> => {
+    const userId = routeParam(req.params.userId);
+    const parsed = memberViewerSchema.safeParse(req.body);
+    if (!parsed.success) {
+        res.status(400).json({ error: 'INVALID_INPUT' });
+        return;
+    }
+    const { isViewer } = parsed.data;
+
+    const target = await prisma.user.findUnique({ where: { id: userId }, select: { isAdmin: true } });
+    if (!target) {
+        res.status(404).json({ error: 'USER_NOT_FOUND' });
+        return;
+    }
+    if (target.isAdmin) {
+        res.status(409).json({ error: 'CANNOT_MAKE_ADMIN_VIEWER' });
+        return;
+    }
+
+    const audit: StepUpAudit = { action: 'ADMIN_VIEWER_CHANGE', details: { targetUserId: userId, isViewer } };
+    if (!(await stepUp(req, res, audit))) return;
+
+    const user = await prisma.$transaction(async (tx) => {
+        // Refused if the member became an administrator meanwhile.
+        const { count } = await tx.user.updateMany({ where: { id: userId, isAdmin: false }, data: { isViewer } });
+        if (count === 0) return null;
+        // The guest links they made may write: a viewer keeps none. The setup
+        // wizard creates a cellar, so it is not offered to them.
+        if (isViewer) {
+            await tx.guestShare.updateMany({ where: { userId, revokedAt: null }, data: { revokedAt: new Date() } });
+            await tx.user.updateMany({ where: { id: userId, onboardingCompletedAt: null }, data: { onboardingCompletedAt: new Date() } });
+        }
+        return tx.user.findUnique({
+            where: { id: userId },
+            select: { id: true, username: true, email: true, isAdmin: true, isViewer: true, isActive: true },
+        });
+    });
+    if (!user) {
+        res.status(409).json({ error: 'CANNOT_MAKE_ADMIN_VIEWER' });
+        return;
+    }
+    auditSuccess(req, audit);
+    res.json({ data: user });
 });
 
 /**
@@ -294,6 +347,7 @@ adminRouter.patch('/users/:userId/status', stepUpLimiter, async (req: Request, r
                 await tx.session.updateMany({ where: { userId, revokedAt: null }, data: { revokedAt: now } });
                 await tx.trustedDevice.updateMany({ where: { userId, revokedAt: null }, data: { revokedAt: now } });
                 await tx.guestShare.updateMany({ where: { userId, revokedAt: null }, data: { revokedAt: now } });
+                await assistantTokenService.revoke(userId, tx);
             }
             return updated;
         });
@@ -770,6 +824,16 @@ adminRouter.put('/config/retention', stepUpLimiter, async (req: Request, res: Re
   const { allowed, audit } = await stepUpIfWeakening(req, res, 'retention', (current) => lowersRetention(current, parsed));
   if (!allowed) return;
   const config = await systemConfigService.updateRetention(parsed, req.userId);
+  if (audit) auditSuccess(req, audit);
+  res.json({ data: config });
+});
+
+// #997: letting an outside assistant into the cellar asks for the step-up.
+adminRouter.put('/config/assistant', stepUpLimiter, async (req: Request, res: Response): Promise<void> => {
+  const parsed = assistantConfigSchema.parse(req.body);
+  const { allowed, audit } = await stepUpIfWeakening(req, res, 'assistant', (current) => !current.assistantEnabled && parsed.assistantEnabled);
+  if (!allowed) return;
+  const config = await systemConfigService.updateAssistant(parsed.assistantEnabled, req.userId);
   if (audit) auditSuccess(req, audit);
   res.json({ data: config });
 });

@@ -19,6 +19,7 @@ import { TrashLineDialog } from './TrashLineDialog';
 import { useOfflineBlocked } from '@/components/offline/OfflineBlockedButton';
 import { ACCESSIBLE_POPOVER } from '@/components/ui/accessiblePopover';
 import { PHONE_TARGET } from '@/components/ui/touchTarget';
+import { useReadOnly } from '@/hooks/useReadOnly';
 
 type DialogAction = 'move' | 'reprice' | 'correct' | 'edit' | 'trash';
 /** On an opened bottle: "Je la finis", "Annuler l'ouverture" (§10.3, §10.4.6). */
@@ -89,6 +90,7 @@ export function StockLineMenu({ item, ctx, product, onFinishOpened, onDone }: {
   const offline = useOfflineBlocked();
   const blocked: LineAction[] = offline ? actions.filter((action) => NEEDS_NETWORK.has(action)) : [];
   const close = () => setOpen(null);
+  const readOnly = useReadOnly();
   const choose = (action: LineAction) => {
     if (action === 'putBack') void putBack.putBack(item);
     // An opened copy: finished, or a cigar smoked out of it — no question.
@@ -106,6 +108,8 @@ export function StockLineMenu({ item, ctx, product, onFinishOpened, onDone }: {
       ? `openedReminder.actions.${action}`
       : isMove(action) ? `openDrink.actions.${action}` : `stockLine.actions.${action}`,
   );
+
+  if (readOnly) return null;
 
   return (
     <>

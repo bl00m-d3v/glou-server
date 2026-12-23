@@ -11,6 +11,9 @@ Entries start with the pull request that introduced them where there is one.
 ## Unreleased
 
 ### Added
+- A read-only member: an administrator can switch a member to looking only, without any price or value (#1012).
+- Optional sign-in with an OpenID Connect provider, off unless configured. Only accounts that already exist can sign in, and two-factor codes are still asked (#998).
+- Members can connect their own AI assistant through an MCP server or a documented API, with a personal token. It can read and add or change, never delete; off until an administrator switches it on; every call is in the audit log (#997).
 - The currency of a purchase: the price is converted to euros at the European Central Bank rate of the purchase day, and the amount paid is kept (#1004). A 75 cl wine with no price paid now counts in the value at the price seen on Vivino.
 - Glasses served from an open bottle, how it is kept, what is left and by when to finish it (#1005).
 - Named rows and columns, missing cells, double depth and one storage inside another (#1008).

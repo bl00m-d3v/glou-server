@@ -12,6 +12,7 @@ import { formatHistoryValue, formatSlotChange, historyFieldLabel } from '@/lib/i
 import { isRestorableDescriptionField } from '@shared/product';
 import type { UnitNoun } from '@/lib/products/stockActions';
 import type { ProductDetailView } from '@/lib/products/types';
+import { useReadOnly } from '@/hooks/useReadOnly';
 
 type HistoryEntry = ProductDetailView['history'][number];
 type FieldChange = NonNullable<HistoryEntry['changes']>[number];
@@ -79,6 +80,7 @@ const isShown = (entry: HistoryEntry) =>
  * description (no copy: restored on the wine, for all its bottles).
  */
 export function FamilyHistory({ productId, productUpdatedAt, history, itemIds, cellarName, nounOf = () => 'bottle', category }: FamilyHistoryProps) {
+  const readOnly = useReadOnly();
   const { t, i18n } = useTranslation();
   const hasMounted = useHasMounted();
   const itemRollback = useRollbackField();
@@ -244,7 +246,7 @@ export function FamilyHistory({ productId, productUpdatedAt, history, itemIds, c
                 {describe(entry)}
                 {entry.viaGuest && ` · ${t('traceability.viaGuest')}`}
               </p>
-              {restorable.map((change, index) => (
+              {!readOnly && restorable.map((change, index) => (
                 <div key={`${entry.id}-${change.field}-${index}`} className="mt-1 pl-1 flex items-center justify-between gap-2">
                   <span className="text-xs text-foreground-500 truncate">{fieldLabel(change.field, entry.itemId)}</span>
                   <Button

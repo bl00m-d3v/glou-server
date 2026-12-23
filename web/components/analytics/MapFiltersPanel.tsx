@@ -10,6 +10,7 @@ import { InventoryCategory } from '@/lib/inventory/types';
 import { MAP_OPENED_STATE_LABELS, MapFiltersState, MapOpenedState } from '@/lib/analytics/mapFilters';
 import { CATEGORY_ORDER } from '@/lib/analytics/categoryColors';
 import { MapRegionSelect } from './MapRegionSelect';
+import { useReadOnly } from '@/hooks/useReadOnly';
 
 // FEAT-42: filter controls for the map explorer sidebar. Renders only the
 // inner content (no wrapper/sticky box) so the parent can place it either in
@@ -30,6 +31,7 @@ const OPENED_STATES = Object.keys(MAP_OPENED_STATE_LABELS) as MapOpenedState[];
 const RATINGS = [0, 1, 2, 3, 4, 5];
 
 export function MapFiltersPanel({ filters, onChange, t, regions, selectedRegion, onRegionChange }: MapFiltersPanelProps) {
+  const readOnly = useReadOnly();
   const toggleCategory = (cat: InventoryCategory) => {
     onChange({
       ...filters,
@@ -64,37 +66,39 @@ export function MapFiltersPanel({ filters, onChange, t, regions, selectedRegion,
       </div>
 
       {/* Price range */}
-      <div>
-        <p className="text-xs font-bold uppercase tracking-widest text-foreground-500 mb-2">
-          {t('analytics.map.filters.priceRange')}
-        </p>
-        <div className="flex gap-2">
-          <Input
-            type="number"
-            variant="flat"
-            size="sm"
-            min={0}
-            step={0.01}
-            inputMode="decimal"
-            aria-label={t('inventory.filters.minValue')}
-            placeholder={t('inventory.filters.minValue')}
-            value={filters.priceMin}
-            onChange={(e) => onChange({ ...filters, priceMin: e.target.value })}
-          />
-          <Input
-            type="number"
-            variant="flat"
-            size="sm"
-            min={0}
-            step={0.01}
-            inputMode="decimal"
-            aria-label={t('inventory.filters.maxValue')}
-            placeholder={t('inventory.filters.maxValue')}
-            value={filters.priceMax}
-            onChange={(e) => onChange({ ...filters, priceMax: e.target.value })}
-          />
+      {!readOnly && (
+        <div>
+          <p className="text-xs font-bold uppercase tracking-widest text-foreground-500 mb-2">
+            {t('analytics.map.filters.priceRange')}
+          </p>
+          <div className="flex gap-2">
+            <Input
+              type="number"
+              variant="flat"
+              size="sm"
+              min={0}
+              step={0.01}
+              inputMode="decimal"
+              aria-label={t('inventory.filters.minValue')}
+              placeholder={t('inventory.filters.minValue')}
+              value={filters.priceMin}
+              onChange={(e) => onChange({ ...filters, priceMin: e.target.value })}
+            />
+            <Input
+              type="number"
+              variant="flat"
+              size="sm"
+              min={0}
+              step={0.01}
+              inputMode="decimal"
+              aria-label={t('inventory.filters.maxValue')}
+              placeholder={t('inventory.filters.maxValue')}
+              value={filters.priceMax}
+              onChange={(e) => onChange({ ...filters, priceMax: e.target.value })}
+            />
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Vintage range */}
       <div>

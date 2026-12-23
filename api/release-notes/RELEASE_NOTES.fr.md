@@ -18,6 +18,9 @@ d'une version range les notes à venir sous le nouveau titre `## vYYYY.MM[.PATCH
 - Une photo ou une page lue à partir d’une adresse web ne peut plus être détournée vers votre réseau.
 
 ### Nouveautés
+- Passez un membre en lecture seule : il consulte la cave, sans les prix, et ne peut rien modifier.
+- Connectez-vous avec le compte que vous utilisez déjà chez vous (OpenID Connect), une fois réglé par l'administrateur.
+- Branchez votre propre assistant IA sur la cave, une fois autorisé par l'administrateur.
 - Saisissez un prix d’achat dans une autre devise : Glou le convertit en euros au taux du jour d’achat.
 - Notez les verres servis d’une bouteille ouverte et comment elle est conservée, pour voir ce qu’il reste et avant quand la finir.
 - Nommez les rangées et colonnes d’un casier, laissez des trous, rangez deux bouteilles en profondeur et placez un rangement dans un autre.

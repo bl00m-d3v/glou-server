@@ -24,6 +24,7 @@ import { formatCurrency } from '@/lib/format';
 import { segmentClass } from '@/components/ui/segmentClass';
 import { PHONE_TARGET } from '@/components/ui/touchTarget';
 import { SingleSelect } from '@/components/ui/SingleSelect';
+import { useReadOnly } from '@/hooks/useReadOnly';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -141,6 +142,7 @@ function countryName(code: string, lang: string): string {
 type T = (k: string, o?: Record<string, unknown>) => string;
 
 function RegionTooltip({ marker, t, lang }: { marker: MarkerData; t: T; lang: string }) {
+  const readOnly = useReadOnly();
   return (
     <div className="min-w-[130px]">
       <div className="font-extrabold text-xs uppercase tracking-wider text-primary mb-1">
@@ -149,10 +151,12 @@ function RegionTooltip({ marker, t, lang }: { marker: MarkerData; t: T; lang: st
       <div className="text-sm font-bold">
         {marker.count} {t('analytics.regionMap.items', { count: marker.count })}
       </div>
-      <div className="text-xs text-foreground-500 mt-0.5">
-        {t('analytics.regionMap.valuation')}{' '}
-        <strong>{formatCurrency(marker.valuation, lang)}</strong>
-      </div>
+      {!readOnly && (
+        <div className="text-xs text-foreground-500 mt-0.5">
+          {t('analytics.regionMap.valuation')}{' '}
+          <strong>{formatCurrency(marker.valuation, lang)}</strong>
+        </div>
+      )}
       {marker.categoryLabel && (
         <div className="text-xs text-foreground-400 mt-0.5">{marker.categoryLabel}</div>
       )}

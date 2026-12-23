@@ -23,6 +23,7 @@ import { openTwoFactorSecret } from '../lib/two-factor-secret';
 import { newTotpSecret, totpUri, isCurrentTotp } from '../lib/totp';
 import { ACCOUNT_DELETION_GRACE_DAYS, EXPORT_CATEGORIES, type ExportCategory, type PublicUser } from '../../../shared/auth';
 import { deletePersonalData } from './account-deletion.service';
+import { assistantTokenService } from './assistant-token.service';
 import { countOtherAdmins, countOtherAdminsLocked } from '../lib/last-admin';
 import { RELEASE_NOTES, seenStateNow } from '../lib/release-notes';
 import { APP_VERSION } from '../lib/app-version';
@@ -112,6 +113,7 @@ interface RawUserForPublic {
   dateFormat: DateFormat;
   expertMode: boolean;
   isAdmin: boolean;
+  isViewer: boolean;
   createdAt: Date;
   deletionRequestedAt: Date | null;
   pinHash: string | null;
@@ -141,6 +143,7 @@ const PUBLIC_USER_SELECT = {
   dateFormat: true,
   expertMode: true,
   isAdmin: true,
+  isViewer: true,
   createdAt: true,
   deletionRequestedAt: true,
   pinHash: true,
@@ -262,6 +265,7 @@ export class AuthService {
       dateFormat: user.dateFormat,
       expertMode: user.expertMode,
       isAdmin: user.isAdmin,
+      isViewer: user.isViewer,
       createdAt: user.createdAt,
       deletionRequestedAt: user.deletionRequestedAt,
       hasPin: !!user.pinHash,
@@ -574,6 +578,27 @@ export class AuthService {
   }
 
   /**
+   * #998: the end of a sign-in proven by the identity provider. An account with
+   * 2FA on still gives its code, on the same pending token as a password
+   * sign-in.
+   */
+  async signInWithProvider(userId: string, deviceInfo: DeviceInfo): Promise<LoginResult> {
+    const user = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
+    if (!user.isActive) throw new Error('ACCOUNT_DEACTIVATED');
+    const publicUser = this.toPublicUser(user);
+    const claims = { userId: user.id, email: user.email, username: user.username };
+    if (user.isTwoFactorEnabled) {
+      const token = signToken({ ...claims, scope: '2fa_pending', rememberMe: false }, TWO_FACTOR_PENDING_EXPIRES_IN);
+      return { user: publicUser, token, rememberMe: false, requires2fa: true };
+    }
+    const isKnownDevice = await this.isKnownDeviceLocation(user.id, deviceInfo);
+    const session = await this.createSession(user.id, deviceInfo, false);
+    const token = signToken({ ...claims, scope: 'full', sessionId: session.id });
+    if (!isKnownDevice) this.notifySecurityEvent(user.id, 'newDevice', deviceInfo);
+    return { user: publicUser, token, rememberMe: false, knownBrowserToken: knownBrowserToken(user) };
+  }
+
+  /**
    * #980: the trusted device a sign-in comes from, when its cookie may skip
    * the identifier's sign-in budget: the device belongs to the account the
    * identifier names (compared exactly as {@link login} does), is neither
@@ -806,6 +831,7 @@ export class AuthService {
     await this.revokeOtherSessions(userId, currentSessionId, deviceInfo.ip ?? 'unknown');
     // #117: neither must a trusted device, which skips the 2FA challenge.
     await this.revokeAllTrustedDevices(userId);
+    await assistantTokenService.revoke(userId);
     return { knownBrowserToken: knownBrowserToken({ id: userId, passwordHash }) };
   }
 
@@ -864,6 +890,7 @@ export class AuthService {
       if (count === 0) throw new Error('TARGET_CHANGED');
       await tx.session.updateMany({ where: { userId, revokedAt: null }, data: { revokedAt: now } });
       await tx.trustedDevice.updateMany({ where: { userId, revokedAt: null }, data: { revokedAt: now } });
+      await assistantTokenService.revoke(userId, tx);
     });
 
     void auditLog({
@@ -1440,6 +1467,7 @@ export class AuthService {
           twoFactorLockedUntil: null,
           pinHash: null,
           autoLockDelayMin: null,
+          oidcSubject: null,
           isActive: false,
           deletionRequestedAt: null,
         },
@@ -1686,6 +1714,19 @@ export class AuthService {
 
     const token = await this.createTrustedDevice(userId, deviceInfo);
     return { token };
+  }
+
+  /**
+   * #997: a token for an outside assistant gets in without the 2FA code, so
+   * making one asks for the password, and the code when 2FA is on.
+   */
+  async createAssistantToken(userId: string, deviceInfo: DeviceInfo, password: string, code?: string): Promise<string> {
+    const user = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
+    if (!(await bcrypt.compare(password, user.passwordHash))) throw new Error('INVALID_CREDENTIALS');
+    if (user.isTwoFactorEnabled && !(await this.checkSecondFactorStepUp(user, code, deviceInfo))) {
+      throw new Error('INVALID_CODE');
+    }
+    return assistantTokenService.create(userId);
   }
 
   /**

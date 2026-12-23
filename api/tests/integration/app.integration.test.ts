@@ -1107,6 +1107,7 @@ describe('PATCH /api/admin/users/:id/status', () => {
     p.user.update = vi.fn().mockImplementation(async (args: { data: { isActive: boolean } }) => ({ id: 'm1', isAdmin: false, ...args.data }));
     p.session.updateMany = vi.fn().mockResolvedValue({ count: 2 });
     p.trustedDevice = { updateMany: vi.fn().mockResolvedValue({ count: 1 }) };
+    p.assistantToken = { deleteMany: vi.fn().mockResolvedValue({ count: 0 }) };
     p.guestShare = { updateMany: vi.fn().mockResolvedValue({ count: 1 }) };
     p.auditLog.create = vi.fn().mockResolvedValue({});
     p.$transaction = vi.fn().mockImplementation(async (fn: (tx: unknown) => Promise<unknown>) => fn(prisma));

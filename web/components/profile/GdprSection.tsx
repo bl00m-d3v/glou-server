@@ -11,12 +11,14 @@ import { ImportFileDialog } from '@/components/import/ImportFileDialog';
 import { authErrorMessage } from '@/lib/auth/error-message';
 import { ACCOUNT_DELETION_GRACE_DAYS, EXPORT_CATEGORIES } from '@shared/auth';
 import { PHONE_TARGET } from '@/components/ui/touchTarget';
+import { useReadOnly } from '@/hooks/useReadOnly';
 
 interface GdprSectionProps {
   user: PublicUser;
 }
 
 export function GdprSection({ user }: GdprSectionProps) {
+  const readOnly = useReadOnly();
   const { t, i18n } = useTranslation('common');
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [confirmText, setConfirmText] = useState('');
@@ -161,41 +163,45 @@ export function GdprSection({ user }: GdprSectionProps) {
           </div>
 
           {/* Cellar as a CSV the file import reads back (FEAT-99) */}
-          <div className="flex items-start justify-between gap-4">
-            <div className="min-w-0">
-              <p className="text-sm font-semibold">{t('gdpr.csvTitle')}</p>
-              <p className="text-xs text-foreground-500 mt-0.5">{t('gdpr.csvDescription')}</p>
+          {!readOnly && (
+            <div className="flex items-start justify-between gap-4">
+              <div className="min-w-0">
+                <p className="text-sm font-semibold">{t('gdpr.csvTitle')}</p>
+                <p className="text-xs text-foreground-500 mt-0.5">{t('gdpr.csvDescription')}</p>
+              </div>
+              <Button
+                size="sm"
+                variant="flat"
+                color="default"
+                className={`shrink-0 ${PHONE_TARGET}`}
+                isLoading={csvExport.isPending}
+                startContent={<Download size={14} />}
+                onPress={() => csvExport.mutate(i18n.language)}
+              >
+                {t('gdpr.csvButton')}
+              </Button>
             </div>
-            <Button
-              size="sm"
-              variant="flat"
-              color="default"
-              className={`shrink-0 ${PHONE_TARGET}`}
-              isLoading={csvExport.isPending}
-              startContent={<Download size={14} />}
-              onPress={() => csvExport.mutate(i18n.language)}
-            >
-              {t('gdpr.csvButton')}
-            </Button>
-          </div>
+          )}
 
           {/* #641: a file import, outside the first-run wizard */}
-          <div className="flex items-start justify-between gap-4">
-            <div className="min-w-0">
-              <p className="text-sm font-semibold">{t('gdpr.importTitle')}</p>
-              <p className="text-xs text-foreground-500 mt-0.5">{t('gdpr.importDescription')}</p>
+          {!readOnly && (
+            <div className="flex items-start justify-between gap-4">
+              <div className="min-w-0">
+                <p className="text-sm font-semibold">{t('gdpr.importTitle')}</p>
+                <p className="text-xs text-foreground-500 mt-0.5">{t('gdpr.importDescription')}</p>
+              </div>
+              <Button
+                size="sm"
+                variant="flat"
+                color="default"
+                className={`shrink-0 ${PHONE_TARGET}`}
+                startContent={<Upload size={14} />}
+                onPress={() => setImportOpen(true)}
+              >
+                {t('gdpr.importButton')}
+              </Button>
             </div>
-            <Button
-              size="sm"
-              variant="flat"
-              color="default"
-              className={`shrink-0 ${PHONE_TARGET}`}
-              startContent={<Upload size={14} />}
-              onPress={() => setImportOpen(true)}
-            >
-              {t('gdpr.importButton')}
-            </Button>
-          </div>
+          )}
 
           {/* Delete account */}
           {!isDeletionPending && (

@@ -47,6 +47,7 @@ import { gridWording, type GridWording } from '@/lib/cellars/gridWording';
 import { dropAction, moveSlot, swapOwners } from '@/lib/cellars/gridMoves';
 import { unitKind } from '@shared/units';
 import { cellName, placeCount } from '@shared/cellar-layout';
+import { useReadOnly } from '@/hooks/useReadOnly';
 
 // ─── Color mapping ────────────────────────────────────────────────────────────
 // Wine gets its own per-varietal-color dots (red/white/rosé/orange — that's
@@ -266,9 +267,11 @@ interface DroppableSlotProps {
   offlineReasonId?: string;
   /** A bottle of the plan is being dragged. */
   dragging?: boolean;
+  /** Read-only member (#1012): the plan is looked at, nothing is placed or moved. */
+  readOnly?: boolean;
 }
 
-function DroppableSlot({ col, row, depth = 1, zone, item, onClickEmpty, onOpenSlot, wording, offlineReasonId, dragging = false }: DroppableSlotProps) {
+function DroppableSlot({ col, row, depth = 1, zone, item, onClickEmpty, onOpenSlot, wording, offlineReasonId, dragging = false, readOnly = false }: DroppableSlotProps) {
   const { t } = useTranslation();
   const { setNodeRef, isOver } = useDroppable({
     id: `slot-${placeKey(col, row, depth)}`,
@@ -300,9 +303,11 @@ function DroppableSlot({ col, row, depth = 1, zone, item, onClickEmpty, onOpenSl
           fromDepth={depth}
           zone={zone}
           onOpenSlot={onOpenSlot}
-          disabled={offlineReasonId !== undefined}
+          disabled={readOnly || offlineReasonId !== undefined}
           dragging={dragging}
         />
+      ) : readOnly ? (
+        <div data-cell={`${col}:${row}`} aria-label={t('cellars.grid.cellLabelEmpty', { col, row, ...wording })} role="img" className="w-full h-full" />
       ) : (
         <div
           role="button"
@@ -653,6 +658,7 @@ export function CellarGridPlan({ data, onOpenSlot, onAddHere }: CellarGridPlanPr
   // the server; offline the plan is read only, and says so.
   const offline = useOfflineBlocked();
   const offlineReasonId = useId();
+  const readOnly = useReadOnly();
   const [activeDrag, setActiveDrag] = useState<{ item: GridCell; fromCol: number; fromRow: number; width?: number } | null>(null);
 
   const cols = cellar.columns ?? 0;
@@ -892,6 +898,7 @@ export function CellarGridPlan({ data, onOpenSlot, onAddHere }: CellarGridPlanPr
                     wording={wording}
                     offlineReasonId={offline ? offlineReasonId : undefined}
                     dragging={activeDrag !== null}
+                    readOnly={readOnly}
                   />
                 ));
                 // Behind above, front below: the rack as seen from where one stands.

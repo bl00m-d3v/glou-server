@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { OfflineBlockedButton, useOfflineBlocked } from '@/components/offline/OfflineBlockedButton';
 import { ACCESSIBLE_POPOVER } from '@/components/ui/accessiblePopover';
 import { PHONE_TARGET } from '@/components/ui/touchTarget';
+import { useReadOnly } from '@/hooks/useReadOnly';
 
 // FEAT-116 (ux-ui.md §3.0, §9.3, §10.12.2): where « Importer un fichier » is
 // found outside Profile → Data. Offline, each entry stays in view, unavailable,
@@ -93,9 +94,11 @@ interface EmptyStateImportActionsProps {
  * without hovering.
  */
 export function EmptyStateImportActions({ createLabel, onCreate, onImport, hint, children }: EmptyStateImportActionsProps) {
+  const readOnly = useReadOnly();
   const { t } = useTranslation();
   const offline = useOfflineBlocked();
   const reasonId = useId();
+  if (readOnly) return <>{children}</>;
   return (
     <div className="flex w-full flex-col items-center gap-3">
       <div className="flex w-full max-w-sm flex-col gap-3 sm:w-auto sm:max-w-none sm:flex-row sm:justify-center">

@@ -6,6 +6,7 @@ import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/rea
 import { Printer, QrCode } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { useTranslation } from 'react-i18next';
+import { useReadOnly } from '@/hooks/useReadOnly';
 import { MainLayout } from '@/components/ui/MainLayout';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { PHONE_TARGET } from '@/components/ui/touchTarget';
@@ -56,6 +57,7 @@ async function labelWines(productId: string | null, cellarId: string | null): Pr
 function Sheet({ productId, cellarId }: { productId: string | null; cellarId: string | null }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
+  const readOnly = useReadOnly();
   const wines = useQuery({
     queryKey: qk.products.labels(productId ?? cellarId ?? 'selection'),
     queryFn: () => labelWines(productId, cellarId),
@@ -106,7 +108,7 @@ function Sheet({ productId, cellarId }: { productId: string | null; cellarId: st
       />
       {failed && <p role="alert" className="text-danger">{t('bottleLabels.loadError')}</p>}
       {!urlPending && isLocalhost && <p className="print:hidden mb-3 text-sm text-warning-700">{t('bottleLabels.localhost')}</p>}
-      {missing > 0 && (
+      {missing > 0 && !readOnly && (
         <div className="print:hidden mb-4 flex flex-wrap items-center gap-3">
           <p className="text-sm">{t('bottleLabels.missing', { count: missing })}</p>
           <Button size="sm" variant="flat" className={PHONE_TARGET} isLoading={createMissing.isPending} onPress={() => createMissing.mutate()}>

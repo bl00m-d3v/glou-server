@@ -17,6 +17,7 @@ vi.mock('../../src/lib/prisma', () => ({
       update: vi.fn(),
     },
     session: { updateMany: vi.fn() },
+    assistantToken: { deleteMany: vi.fn(async () => ({ count: 0 })) },
     trustedDevice: { updateMany: vi.fn() },
     $transaction: vi.fn().mockResolvedValue([]),
   },
@@ -92,7 +93,7 @@ describe('passwordResetService.resetPassword (#117)', () => {
     // All four writes (password, token consumption, sessions, trusted
     // devices) must be atomic: a partial reset would leave the intruder in.
     expect(prisma.$transaction).toHaveBeenCalledTimes(1);
-    expect(transactionOps).toHaveLength(4);
+    expect(transactionOps).toHaveLength(5);
   });
 
   it('notifies the owner that the password changed', async () => {

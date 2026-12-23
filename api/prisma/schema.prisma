@@ -62,6 +62,14 @@ model User {
 
   // Admin
   isAdmin            Boolean    @default(false)
+  // #1012: a household member who looks at the cellar without changing it,
+  // and sees neither prices nor values (lib/viewer.ts). Never an admin.
+  isViewer           Boolean    @default(false)
+  // #998: "<issuer> <subject>" of the identity provider account linked to
+  // this member at their first single sign-on.
+  oidcSubject        String?    @unique
+  // #997: the member's token for an outside AI assistant.
+  assistantToken     AssistantToken?
   isActive           Boolean    @default(true)
 
   // RGPD
@@ -879,6 +887,9 @@ model SystemConfig {
   // an admin opts back in here.
   registrationOpen Boolean @default(false)
 
+  // #997: whether members may connect an outside AI assistant.
+  assistantEnabled Boolean @default(false)
+
   // Scheduled database backups (FEAT-18). `backupHour` is the hour (0-23),
   // in the instance's time zone (`TZ`, like every other scheduled job, #761),
   // at which the daily cron attempts a scheduled pg_dump — see
@@ -1238,4 +1249,16 @@ model PushSubscription {
 
   @@index([userId])
   @@map("push_subscriptions")
+}
+
+// #997: one per member; only the hash of the token is stored.
+model AssistantToken {
+  id         String    @id @default(uuid())
+  userId     String    @unique
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash  String    @unique
+  createdAt  DateTime  @default(now())
+  lastUsedAt DateTime?
+
+  @@map("assistant_tokens")
 }

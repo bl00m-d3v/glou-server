@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { useHumidorHistory, useRecordHumidorReading, HumidorDriftStatus } from '@/hooks/useHumidor';
 import { formatDateTime, formatNumber, formatTemperature } from '@/lib/format';
 import { PHONE_TARGET } from '@/components/ui/touchTarget';
+import { useReadOnly } from '@/hooks/useReadOnly';
 
 interface HumidorPanelProps {
   cellarId: string;
@@ -28,6 +29,7 @@ const DRIFT_COLOR: Record<HumidorDriftStatus, 'success' | 'danger' | 'default'> 
  * pulling a new dependency for one small add-on panel.
  */
 export function HumidorPanel({ cellarId }: HumidorPanelProps) {
+  const readOnly = useReadOnly();
   const { t, i18n } = useTranslation();
   const { data, isLoading } = useHumidorHistory(cellarId);
   const recordMutation = useRecordHumidorReading(cellarId);
@@ -106,7 +108,7 @@ export function HumidorPanel({ cellarId }: HumidorPanelProps) {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="flex items-end gap-2 mt-4 pt-4 border-t border-divider">
+      {!readOnly && <form onSubmit={handleSubmit} className="flex items-end gap-2 mt-4 pt-4 border-t border-divider">
         <Input
           label={t('cellars.humidor.humidityPercent')}
           type="number" min={0} max={100} size="sm" variant="bordered"
@@ -126,7 +128,7 @@ export function HumidorPanel({ cellarId }: HumidorPanelProps) {
         >
           <Plus size={16} />
         </Button>
-      </form>
+      </form>}
     </div>
   );
 }

@@ -55,6 +55,7 @@ import { RackShapeFields, EMPTY_RACK, labelList, type RackShape } from './RackSh
 import { PageHeader } from '@/components/ui/PageHeader';
 import { ImportFileDialog } from '@/components/import/ImportFileDialog';
 import { EmptyStateImportActions } from '@/components/import/ImportFileEntries';
+import { useReadOnly } from '@/hooks/useReadOnly';
 
 interface GridFormData {
   columns: string;
@@ -99,6 +100,7 @@ type CellarTypeFilter = 'all' | CellarType;
 
 
 export const CellarDashboard: React.FC = () => {
+  const readOnly = useReadOnly();
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -335,7 +337,7 @@ export const CellarDashboard: React.FC = () => {
         actions={
           <>
             <ViewToggle value={viewMode} onChange={setViewMode} />
-            <Button
+            {!readOnly && <Button
               as={Link}
               href="/inventory-count"
               variant="bordered"
@@ -344,7 +346,7 @@ export const CellarDashboard: React.FC = () => {
               className="hidden sm:flex"
             >
               {t('inventoryCount.accessButton')}
-            </Button>
+            </Button>}
           </>
         }
         create={cellars?.length ? { label: t('cellars.addCellar'), onPress: () => handleOpenForm() } : undefined}
@@ -477,7 +479,7 @@ export const CellarDashboard: React.FC = () => {
                 )}
 
                 {/* Actions */}
-                <div className="relative z-10 flex gap-1 mt-2 pt-2 border-t border-default-100">
+                {!readOnly && <div className="relative z-10 flex gap-1 mt-2 pt-2 border-t border-default-100">
                   <Tooltip {...ACCESSIBLE_POPOVER} delay={500} content={t('actions.edit')}>
                     <Button
                       isIconOnly
@@ -503,7 +505,7 @@ export const CellarDashboard: React.FC = () => {
                       <Trash2 size={14} />
                     </Button>
                   </Tooltip>
-                </div>
+                </div>}
               </CardBody>
             </Card>
           ))}
@@ -578,7 +580,7 @@ export const CellarDashboard: React.FC = () => {
                   className="text-right"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <div className="flex gap-1 justify-end">
+                  {!readOnly && <div className="flex gap-1 justify-end">
                     <Tooltip {...ACCESSIBLE_POPOVER} delay={500} content={t('actions.edit')}>
                       <Button
                         isIconOnly
@@ -604,7 +606,7 @@ export const CellarDashboard: React.FC = () => {
                         <Trash2 size={14} />
                       </Button>
                     </Tooltip>
-                  </div>
+                  </div>}
                 </TableCell>
               </TableRow>
             ))}

@@ -12,6 +12,7 @@ import { client } from '@/lib/api';
 import { qk, invalidateAfterInventoryChange } from '@/lib/queryKeys';
 import { notifyError, notifySuccess } from '@/lib/toast';
 import { formatDate } from '@/lib/format';
+import { useReadOnly } from '@/hooks/useReadOnly';
 import type { ProductItem } from '@/lib/products/types';
 
 /** #1005: serve a glass from an open bottle, and record how it is kept. */
@@ -19,6 +20,7 @@ export function OpenBottlePanel({ item, category }: { item: ProductItem; categor
   const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
   const [expanded, setExpanded] = useState(false);
+  const readOnly = useReadOnly();
   const url = `/inventory/${encodeURIComponent(item.id)}`;
   const key = qk.pours(item.id);
   const query = useQuery({
@@ -58,14 +60,15 @@ export function OpenBottlePanel({ item, category }: { item: ProductItem; categor
       {expanded && query.isError && <ErrorState error={query.error} message={t('pours.failed')} onRetry={() => void query.refetch()} isRetrying={query.isFetching} />}
       {expanded && query.data && (
         <div className="flex flex-col gap-2 pt-1" data-testid="open-bottle-panel">
-          <div className="flex flex-wrap gap-2">
+          {!readOnly && <div className="flex flex-wrap gap-2">
             {POUR_PRESETS_ML.map((volume) => (
               <Button key={volume} size="sm" variant="flat" className={PHONE_TARGET} isDisabled={pour.isPending} onPress={() => pour.mutate(volume)}>
                 {t('pours.serve', { volume })}
               </Button>
             ))}
-          </div>
+          </div>}
           <SingleSelect
+            isDisabled={readOnly}
             size="sm"
             variant="bordered"
             label={t('pours.preservation')}

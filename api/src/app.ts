@@ -34,6 +34,7 @@ import wishlistRouter from './routes/wishlist.router';
 import { scanRouter } from './routes/scan.router';
 import { enrichmentRouter } from './routes/enrichment.router';
 import humidorRouter from './routes/humidor.router';
+import { assistantApiRouter, mcpRouter } from './routes/assistant.router';
 import { APP_VERSION } from './lib/app-version';
 import { systemConfigService } from './services/system-config.service';
 import { redactUrlSecrets } from './lib/log-redact';
@@ -216,6 +217,9 @@ export function createApp(): express.Express {
   app.use('/api/scan', scanRouter);
   app.use('/api/enrichment', enrichmentRouter);
   app.use('/api/humidor', humidorRouter);
+  // #997: an outside AI assistant, with the member's own token.
+  app.use('/api/mcp', mcpRouter);
+  app.use('/api/assistant/v1', assistantApiRouter);
 
   // ─── 404 handler ──────────────────────────────────────────────────────────
 

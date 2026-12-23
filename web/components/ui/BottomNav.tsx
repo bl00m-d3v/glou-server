@@ -11,8 +11,10 @@ import { useTranslation } from 'react-i18next';
 import { useMe } from '@/hooks/useAuth';
 import { useHasMounted } from '@/hooks/useHasMounted';
 import { leaveThen } from '@/lib/leaveGuard';
+import { useReadOnly } from '@/hooks/useReadOnly';
 
 export function BottomNav() {
+  const readOnly = useReadOnly();
   const { t } = useTranslation();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -43,7 +45,7 @@ export function BottomNav() {
     { label: t('nav.analytics'), href: '/analytics-terroirs', icon: <BarChart3 size={20} /> },
     // #913: the sidebar has this entry, the phone had none (admins only).
     ...(user?.isAdmin ? [{ label: t('nav.admin'), href: '/admin', icon: <ShieldCheck size={20} /> }] : []),
-  ];
+  ].filter((link) => !(readOnly && link.href === '/inventory-count'));
 
   const isMoreActive = moreLinks.some((link) => pathname.startsWith(link.href));
 

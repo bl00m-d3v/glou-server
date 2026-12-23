@@ -13,6 +13,7 @@ import { useStockMoveFlow } from './StockMoveFlow';
 import type { MoveDone } from '@/hooks/useStockMove';
 import { isProvisional } from '@/lib/offline/optimistic';
 import { PHONE_TARGET } from '@/components/ui/touchTarget';
+import { useReadOnly } from '@/hooks/useReadOnly';
 
 const ICONS: Record<StockMove, React.ReactElement> = {
   open: <Wine size={15} />,
@@ -56,8 +57,11 @@ type CellMove = StockMove | 'finish';
 export function StockMoveActions({ product, ctx, viewedCellarIds, onFinishOpened, cell, onDone }: StockMoveActionsProps) {
   const { t } = useTranslation();
   const { start, startFromCell, dialogs, isPending } = useStockMoveFlow({ wine: wineName(product), ctx, viewedCellarIds, onFinishOpened, onDone });
+  // #1012: a read-only member moves nothing.
+  const readOnly = useReadOnly();
   // FEAT-108: a copy still waiting for the network is not acted on.
   const items = product.items.filter((item) => !isProvisional(item));
+  if (readOnly) return null;
   if (cell && !isProvisional(cell.line)) {
     const { line, slotId } = cell;
     const moves: CellMove[] = isIntactItem(line)

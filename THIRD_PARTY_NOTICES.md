@@ -35,13 +35,15 @@ own platform (`linuxmusl-x64` or `linuxmusl-arm64` on Alpine).
 
 ## API image (`api/`)
 
-309 packages.
+322 packages.
 
 | Package | Version | Licence | Source |
 |---|---|---|---|
 | @electric-sql/pglite | 0.4.3 | Apache-2.0 | https://github.com/electric-sql/pglite |
 | @electric-sql/pglite-socket | 0.1.3 | Apache-2.0 | https://github.com/electric-sql/pglite |
 | @electric-sql/pglite-tools | 0.3.3 | Apache-2.0 | https://github.com/electric-sql/pglite |
+| @hono/node-server | 2.1.13 | MIT | https://github.com/honojs/node-server |
+| @modelcontextprotocol/sdk | 1.32.3 | MIT | https://github.com/modelcontextprotocol/typescript-sdk |
 | @noble/hashes | 2.4.0 | MIT | https://github.com/paulmillr/noble-hashes |
 | @otplib/core | 13.6.0 | MIT | https://github.com/yeojz/otplib |
 | @otplib/hotp | 13.6.0 | MIT | https://github.com/yeojz/otplib |
@@ -103,6 +105,7 @@ own platform (`linuxmusl-x64` or `linuxmusl-arm64` on Alpine).
 | accepts | 2.0.0 | MIT | jshttp/accepts |
 | agent-base | 7.1.4 | MIT | https://github.com/TooTallNate/proxy-agents |
 | ajv | 8.20.0 | MIT | ajv-validator/ajv |
+| ajv-formats | 3.0.1 | MIT | https://github.com/ajv-validator/ajv-formats |
 | ansi-regex | 5.0.1 | MIT | chalk/ansi-regex |
 | ansi-styles | 4.3.0 | MIT | chalk/ansi-styles |
 | append-field | 1.0.0 | MIT | http://github.com/LinusU/node-append-field |
@@ -128,6 +131,7 @@ own platform (`linuxmusl-x64` or `linuxmusl-arm64` on Alpine).
 | confbox | 0.2.4 | MIT | unjs/confbox |
 | confbox | 0.3.2 | MIT | unjs/confbox |
 | content-disposition | 2.0.1 | MIT | jshttp/content-disposition |
+| content-type | 1.0.5 | MIT | jshttp/content-type |
 | content-type | 2.1.0 | MIT | jshttp/content-type |
 | cookie | 0.7.2 | MIT | jshttp/cookie |
 | cookie-parser | 1.4.7 | MIT | expressjs/cookie-parser |
@@ -173,6 +177,8 @@ own platform (`linuxmusl-x64` or `linuxmusl-arm64` on Alpine).
 | es-object-atoms | 1.1.2 | MIT | https://github.com/ljharb/es-object-atoms |
 | escape-html | 1.0.3 | MIT | component/escape-html |
 | etag | 1.8.1 | MIT | jshttp/etag |
+| eventsource | 3.0.7 | MIT | https://git@github.com/EventSource/eventsource |
+| eventsource-parser | 3.1.1 | MIT | ssh://git@github.com/rexxars/eventsource-parser |
 | express | 5.3.0 | MIT | expressjs/express |
 | express-rate-limit | 8.7.5 | MIT | https://github.com/express-rate-limit/express-rate-limit |
 | exsolve | 1.2.0 | MIT | unjs/exsolve |
@@ -201,6 +207,7 @@ own platform (`linuxmusl-x64` or `linuxmusl-arm64` on Alpine).
 | has-symbols | 1.1.0 | MIT | https://github.com/inspect-js/has-symbols |
 | hasown | 2.0.4 | MIT | https://github.com/inspect-js/hasOwn |
 | helmet | 8.3.0 | MIT | https://github.com/helmetjs/helmet |
+| hono | 4.13.28 | MIT | https://github.com/honojs/hono |
 | http_ece | 1.2.0 | MIT | https://github.com/martinthomson/encrypted-content-encoding |
 | http-errors | 2.0.1 | MIT | jshttp/http-errors |
 | https-proxy-agent | 7.0.6 | MIT | https://github.com/TooTallNate/proxy-agents |
@@ -214,7 +221,9 @@ own platform (`linuxmusl-x64` or `linuxmusl-arm64` on Alpine).
 | is-property | 1.0.2 | MIT | https://github.com/mikolalysenko/is-property |
 | isexe | 2.0.0 | ISC | https://github.com/isaacs/isexe |
 | jiti | 2.7.0 | MIT | unjs/jiti |
+| jose | 6.3.1 | MIT | panva/jose |
 | json-schema-traverse | 1.0.0 | MIT | https://github.com/epoberezkin/json-schema-traverse |
+| json-schema-typed | 8.0.2 | BSD-2-Clause | https://github.com/RemyRylan/json-schema-typed |
 | jsonwebtoken | 9.0.3 | MIT | https://github.com/auth0/node-jsonwebtoken |
 | jwa | 2.0.1 | MIT | https://github.com/brianloveswords/node-jwa |
 | jws | 4.0.1 | MIT | https://github.com/brianloveswords/node-jws |
@@ -249,12 +258,14 @@ own platform (`linuxmusl-x64` or `linuxmusl-arm64` on Alpine).
 | negotiator | 1.1.0 | MIT | jshttp/negotiator |
 | node-cron | 4.6.0 | ISC | https://github.com/node-cron/node-cron |
 | nodemailer | 10.6.1 | MIT-0 | https://github.com/nodemailer/nodemailer |
+| oauth4webapi | 3.8.9 | MIT | panva/oauth4webapi |
 | object-assign | 4.1.1 | MIT | sindresorhus/object-assign |
 | object-inspect | 1.13.4 | MIT | https://github.com/inspect-js/object-inspect |
 | ohash | 2.0.12 | MIT | unjs/ohash |
 | on-finished | 2.4.2 | MIT | jshttp/on-finished |
 | on-headers | 1.1.0 | MIT | jshttp/on-headers |
 | once | 1.4.0 | ISC | https://github.com/isaacs/once |
+| openid-client | 6.9.1 | MIT | panva/openid-client |
 | otplib | 13.6.0 | MIT | https://github.com/yeojz/otplib |
 | p-limit | 2.3.0 | MIT | sindresorhus/p-limit |
 | p-locate | 4.1.0 | MIT | sindresorhus/p-locate |
@@ -273,6 +284,7 @@ own platform (`linuxmusl-x64` or `linuxmusl-arm64` on Alpine).
 | pg-protocol | 1.16.1 | MIT | https://github.com/brianc/node-postgres |
 | pg-types | 2.2.0 | MIT | https://github.com/brianc/node-pg-types |
 | pgpass | 1.0.5 | MIT | https://github.com/hoegaarden/pgpass |
+| pkce-challenge | 5.0.2 | MIT | https://github.com/crouchcd/pkce-challenge |
 | pkg-types | 2.4.0 | MIT | unjs/pkg-types |
 | pngjs | 5.0.0 | MIT | https://github.com/lukeapage/pngjs |
 | postgres | 3.4.7 | Unlicense | porsager/postgres |
@@ -348,6 +360,7 @@ own platform (`linuxmusl-x64` or `linuxmusl-arm64` on Alpine).
 | yargs-parser | 18.1.3 | ISC | https://github.com/yargs/yargs-parser |
 | zeptomatch | 2.1.0 | MIT | github:fabiospampinato/zeptomatch |
 | zod | 4.6.7 | MIT | https://github.com/colinhacks/zod |
+| zod-to-json-schema | 3.25.2 | ISC | https://github.com/StefanTerdell/zod-to-json-schema |
 
 ## Web image (`web/`)
 

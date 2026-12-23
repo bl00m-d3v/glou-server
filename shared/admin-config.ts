@@ -59,6 +59,8 @@ export type PublicSystemConfig = {
   // Resolved URL actually used by the app (publicUrl, or APP_URL, or the localhost default).
   effectivePublicUrl: string;
   registrationOpen: boolean;
+  /** #997: whether members may connect an outside AI assistant. */
+  assistantEnabled: boolean;
   enrichmentVivinoEnabled: boolean;
   enrichmentLinkEnabled: boolean;
   backupEnabled: boolean;

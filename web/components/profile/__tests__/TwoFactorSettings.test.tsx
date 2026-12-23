@@ -112,6 +112,7 @@ function makeUser(isTwoFactorEnabled: boolean, isAdmin = false): PublicUser {
     dateFormat: 'SYSTEM',
     expertMode: false,
     isAdmin,
+    isViewer: false,
     isTwoFactorEnabled,
     instanceTimeZone: 'Europe/Paris',
     createdAt: '2026-01-01T00:00:00.000Z',

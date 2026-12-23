@@ -8,6 +8,7 @@ vi.mock('../../src/lib/prisma', () => ({
   prisma: {
     user: { findMany: vi.fn(), update: vi.fn() },
     session: { deleteMany: vi.fn().mockResolvedValue({ count: 0 }) },
+    assistantToken: { deleteMany: vi.fn().mockResolvedValue({ count: 0 }) },
     trustedDevice: { deleteMany: vi.fn().mockResolvedValue({ count: 0 }) },
     guestShare: { deleteMany: vi.fn().mockResolvedValue({ count: 0 }) },
     // #661: the member's personal data.
@@ -41,7 +42,7 @@ beforeEach(() => {
 });
 
 /** The personal-data tables #661 empties for the deleted members (budget envelopes are household-wide: kept). */
-const PERSONAL_TABLES = ['wishlistItem', 'consumptionGoal', 'bulkPreset', 'scanJob', 'passwordResetToken', 'session', 'trustedDevice', 'guestShare'] as const;
+const PERSONAL_TABLES = ['wishlistItem', 'consumptionGoal', 'bulkPreset', 'scanJob', 'passwordResetToken', 'session', 'trustedDevice', 'guestShare', 'assistantToken'] as const;
 const deleteManyOf = (table: (typeof PERSONAL_TABLES)[number]) =>
   (prisma as unknown as Record<string, { deleteMany: ReturnType<typeof vi.fn> }>)[table].deleteMany;
 

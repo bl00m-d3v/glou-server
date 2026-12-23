@@ -55,6 +55,7 @@ import { usePageSize } from '@/hooks/usePageSize';
 import { PageSizeToggle } from '@/components/ui/PageSizeToggle';
 import type { PageCreateAction } from '@/components/ui/PageHeader';
 import { PHONE_TARGET } from '@/components/ui/touchTarget';
+import { useReadOnly } from '@/hooks/useReadOnly';
 
 // Screens that only appear after an action are split out of the page's first
 // load; they open behind a click, so a null placeholder is invisible. They are
@@ -101,6 +102,7 @@ function getIsMobileServerSnapshot() {
 }
 
 export function InventoryDashboard({ t, lockedCategories, onImport, onEmptyChange, onAddActionChange }: InventoryDashboardProps) {
+  const readOnly = useReadOnly();
   const { i18n } = useTranslation();
   // #471: the list shows wines (families); the flat bottles still back the
   // drawer, the edit form, QR codes, duplicates and bulk actions until their lots.
@@ -539,7 +541,7 @@ export function InventoryDashboard({ t, lockedCategories, onImport, onEmptyChang
               </>)}
             </div>
             <div className="flex flex-wrap gap-2 items-center">
-              {products && products.length > 0 && (
+              {!readOnly && products && products.length > 0 && (
                 <InventoryBulkToggleButton bulkMode={bulkMode} onToggle={toggleBulkMode} t={t} />
               )}
               {/* #1007: the list to print for a dinner. */}
@@ -548,7 +550,7 @@ export function InventoryDashboard({ t, lockedCategories, onImport, onEmptyChang
                   {t('cellarMenu.title')}
                 </Button>
               )}
-              {scanAvailable && (
+              {!readOnly && scanAvailable && (
                 <Button
                   color="secondary"
                   variant="flat"

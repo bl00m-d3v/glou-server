@@ -29,6 +29,7 @@ import { useCellarProducts, useProducts, useProductsTruncated } from '@/hooks/us
 import { segmentClass } from '@/components/ui/segmentClass';
 import { useExpertMode } from '@/hooks/useExpertMode';
 import { loadErrorMessage } from '@/lib/auth/error-message';
+import { useReadOnly } from '@/hooks/useReadOnly';
 
 type DetailView = 'grid' | 'list' | 'map';
 
@@ -88,6 +89,7 @@ function WineCard({ product, cellarId, onPress }: { product: Product; cellarId: 
 }
 
 export function CellarDetailClient() {
+  const readOnly = useReadOnly();
   const { t, i18n } = useTranslation();
   const params = useParams();
   const cellarId = params.id as string;
@@ -259,9 +261,11 @@ export function CellarDetailClient() {
                 {t('bottleLabels.cellarAction')}
               </Button>
             )}
-            <Button size="sm" color="primary" variant="flat" startContent={<Plus size={16} />} onPress={() => setAdding(true)}>
-              {t('cellars.addHere', cigarCtx)}
-            </Button>
+            {!readOnly && (
+              <Button size="sm" color="primary" variant="flat" startContent={<Plus size={16} />} onPress={() => setAdding(true)}>
+                {t('cellars.addHere', cigarCtx)}
+              </Button>
+            )}
           </div>
         </div>
 

@@ -2,6 +2,7 @@ import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import { prisma } from '../lib/prisma';
 import { AppError } from '../lib/errors';
+import { viewerMayRequest, withoutMoney } from '../lib/viewer';
 
 export interface AuthPayload {
   userId: string;
@@ -17,6 +18,8 @@ declare global {
       userId: string;
       userEmail: string;
       sessionId: string;
+      /** #1012: a read-only member. */
+      isViewer?: boolean;
     }
   }
 }
@@ -97,7 +100,7 @@ export async function authMiddleware(req: Request, res: Response, next: NextFunc
     // Verify account is still active (immediate effect on deactivation)
     const user = await prisma.user.findUnique({
       where: { id: payload.userId },
-      select: { isActive: true },
+      select: { isActive: true, isViewer: true },
     });
     if (!user || !user.isActive) {
       res.status(401).json({ error: 'ACCOUNT_DEACTIVATED' });
@@ -133,11 +136,28 @@ export async function authMiddleware(req: Request, res: Response, next: NextFunc
     req.userId = payload.userId;
     req.userEmail = payload.email;
     req.sessionId = sessionId;
+
+    if (user.isViewer && !applyViewerRules(req, res)) return;
   } catch (err) {
     next(err);
     return;
   }
   next();
+}
+
+/**
+ * #1012: refuses what a viewer may not ask, and takes the money out of what
+ * they are answered. False when the request was answered here.
+ */
+export function applyViewerRules(req: Request, res: Response): boolean {
+  req.isViewer = true;
+  if (!viewerMayRequest(req.method, req.originalUrl)) {
+    res.status(403).json({ error: 'READ_ONLY_ACCOUNT' });
+    return false;
+  }
+  const json = res.json.bind(res);
+  res.json = (body?: unknown) => json(withoutMoney(body));
+  return true;
 }
 
 /** 

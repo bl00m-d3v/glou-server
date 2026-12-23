@@ -17,6 +17,9 @@ One plain-text line per note, no Markdown. Releasing moves the upcoming notes un
 - A photo or a page read from a web address can no longer be redirected to your home network.
 
 ### New
+- Make a member read-only: they can look at the cellar, without prices, and change nothing.
+- Sign in with the account you already use at home (OpenID Connect), once your administrator has set it up.
+- Connect your own AI assistant to the cellar, once your administrator allows it.
 - Enter a purchase price in another currency; Glou converts it to euros at the rate of the purchase day.
 - Note the glasses served from an open bottle and how it is kept, to see what is left and by when to finish it.
 - Name the rows and columns of a rack, leave holes, store two bottles deep and put one storage inside another.

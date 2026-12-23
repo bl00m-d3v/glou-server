@@ -95,6 +95,7 @@ export const passwordResetService = {
       // session, so there is no "current" one to keep alive.
       prisma.session.updateMany({ where: { userId: record.userId, revokedAt: null }, data: { revokedAt: now } }),
       prisma.trustedDevice.updateMany({ where: { userId: record.userId, revokedAt: null }, data: { revokedAt: now } }),
+      prisma.assistantToken.deleteMany({ where: { userId: record.userId } }),
     ]);
 
     void auditLog({

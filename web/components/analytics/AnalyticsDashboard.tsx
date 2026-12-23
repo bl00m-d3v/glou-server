@@ -44,6 +44,7 @@ import { valuationKpi } from '@/lib/analytics/valuation';
 import type { InventoryCategory } from '@/lib/inventory/types';
 import { SingleSelect } from '@/components/ui/SingleSelect';
 import { PHONE_TARGET } from '@/components/ui/touchTarget';
+import { useReadOnly } from '@/hooks/useReadOnly';
 
 type Period = '30d' | '90d' | '1y' | 'all';
 
@@ -454,6 +455,7 @@ function MaturityPlanning({
 // ─── Region cards ─────────────────────────────────────────────────────────────
 
 function RegionCards({ regions, t }: { regions: RegionStat[]; t: (k: string, o?: Record<string, unknown>) => string }) {
+  const readOnly = useReadOnly();
   if (regions.length === 0) return null;
   return (
     <div className="flex gap-3 flex-wrap">
@@ -465,10 +467,12 @@ function RegionCards({ regions, t }: { regions: RegionStat[]; t: (k: string, o?:
             </p>
             <p className="text-2xl font-extrabold leading-tight">{r.count}</p>
             <p className="text-xs text-foreground-500 mb-2">{t('analytics.regionMap.items', { count: r.count })}</p>
-            <div className="flex justify-between">
-              <span className="text-xs text-foreground-500">{t('analytics.regionMap.valuation')}</span>
-              <span className="text-xs font-bold">{fmtCurrency(r.valuation)}</span>
-            </div>
+            {!readOnly && (
+              <div className="flex justify-between">
+                <span className="text-xs text-foreground-500">{t('analytics.regionMap.valuation')}</span>
+                <span className="text-xs font-bold">{fmtCurrency(r.valuation)}</span>
+              </div>
+            )}
           </CardBody>
         </Card>
       ))}
@@ -506,6 +510,7 @@ function GardePlanningSection({
 // ─── Cave distribution ────────────────────────────────────────────────────────
 
 export function CaveDistribution({ caves, t }: { caves: CavePoint[]; t: (k: string) => string }) {
+  const readOnly = useReadOnly();
   if (caves.length === 0) return null;
   const maxCount = Math.max(...caves.map((c) => c.count), 1);
 
@@ -524,7 +529,7 @@ export function CaveDistribution({ caves, t }: { caves: CavePoint[]; t: (k: stri
               {/* Recette #847 (KO 10.2): the units in no cellar have their own row. */}
               <span className="text-xs font-semibold truncate">{cave.cellarId === null ? t('analytics.caves.noCellar') : cave.cellarName}</span>
               <span className="text-xs text-foreground-500 shrink-0 ml-2">
-                {cave.count} — {fmtCurrency(cave.valuation)}
+                {cave.count}{!readOnly && ` — ${fmtCurrency(cave.valuation)}`}
               </span>
             </div>
             <ProgressBar value={(cave.count / maxCount) * 100} color="#006FEE" />
@@ -538,6 +543,7 @@ export function CaveDistribution({ caves, t }: { caves: CavePoint[]; t: (k: stri
 // ─── Main dashboard ───────────────────────────────────────────────────────────
 
 export function AnalyticsDashboard() {
+  const readOnly = useReadOnly();
   const { t } = useTranslation();
   const [period, setPeriod] = useState<Period>('all');
   const { from, to } = periodToDates(period);
@@ -611,7 +617,7 @@ export function AnalyticsDashboard() {
           [0, 1, 2, 3].map((i) => <StatCardSkeleton key={i} />)
         ) : (
           <>
-            <StatCard
+            {!readOnly && <StatCard
               testId="kpi-total-valuation"
               label={t('analytics.stats.totalValuation')}
               {...valuationKpi({
@@ -622,7 +628,7 @@ export function AnalyticsDashboard() {
               }, fmtCurrency, t as (k: string, opts?: Record<string, unknown>) => string)}
               icon={<Euro size={20} color="#2563EB" />}
               iconBg="rgba(37,99,235,0.1)"
-            />
+            />}
             <StatCard
               testId="kpi-liquid-stock"
               label={t('analytics.stats.liquidStock')}

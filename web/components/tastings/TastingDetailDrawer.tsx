@@ -12,6 +12,7 @@ import { formatDate } from '@/lib/format';
 import { guestSignature } from '@/lib/shares/guestSignature';
 import { TASTING_MATURITY_STEP } from '@shared/maturity';
 import { MaturityStepChip } from '@/components/inventory/MaturityStep';
+import { useReadOnly } from '@/hooks/useReadOnly';
 
 interface TastingDetailDrawerProps {
   note: TastingNote | null;
@@ -21,6 +22,7 @@ interface TastingDetailDrawerProps {
 }
 
 export function TastingDetailDrawer({ note, open, onClose, onEdit }: TastingDetailDrawerProps) {
+  const readOnly = useReadOnly();
   const { t, i18n } = useTranslation();
   const hasMounted = useHasMounted();
 
@@ -143,7 +145,7 @@ export function TastingDetailDrawer({ note, open, onClose, onEdit }: TastingDeta
         </div>
 
         {/* Footer */}
-        <div className="px-5 py-4 border-t border-divider shrink-0">
+        {!readOnly && <div className="px-5 py-4 border-t border-divider shrink-0">
           <Button
             color="primary"
             variant="solid"
@@ -156,7 +158,7 @@ export function TastingDetailDrawer({ note, open, onClose, onEdit }: TastingDeta
           >
             {t('actions.edit')}
           </Button>
-        </div>
+        </div>}
         </>
       </DrawerContent>
     </Drawer>

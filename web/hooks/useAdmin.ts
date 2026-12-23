@@ -14,6 +14,7 @@ export interface AdminUser {
     email: string;
     displayName: string | null;
     isAdmin: boolean;
+    isViewer?: boolean;
     isActive: boolean;
     /** #638: resetting such a member's password asks for the admin's own password. */
     isTwoFactorEnabled: boolean;
@@ -92,6 +93,23 @@ export function useUpdateUserStatus() {
         },
         onSuccess: () => {
             notifySuccess('toast.admin.statusSuccess');
+            queryClient.invalidateQueries({ queryKey: qk.admin.users });
+        },
+    });
+}
+
+// #1012: read-only or not. Same step-up as the other changes to a member.
+export function useUpdateUserViewer() {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        meta: { handlesError: true },
+        mutationFn: async ({ userId, ...body }: { userId: string; isViewer: boolean; password?: string; code?: string }) => {
+            const response = await api.patch<AdminUser>(`/admin/users/${userId}/viewer`, body);
+            return response.data;
+        },
+        onSuccess: () => {
+            notifySuccess('toast.admin.viewerSuccess');
             queryClient.invalidateQueries({ queryKey: qk.admin.users });
         },
     });

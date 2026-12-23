@@ -3,6 +3,7 @@ import React from 'react';
 import { Button, Tabs, cn, type TabsProps } from '@heroui/react';
 import { Plus, type LucideIcon } from 'lucide-react';
 import { PHONE_TARGET } from './touchTarget';
+import { useReadOnly } from '@/hooks/useReadOnly';
 
 /** A page's "create" action (new cellar, new collection, …). */
 export interface PageCreateAction {
@@ -22,6 +23,8 @@ export interface PageCreateAction {
  * round floating button (ux-ui.md §5.4) only below `sm`, never both at once.
  */
 export function CreateAction({ label, onPress, testId, isDisabled }: PageCreateAction) {
+  // #1012: a read-only member creates nothing.
+  if (useReadOnly()) return null;
   return (
     <>
       <Button

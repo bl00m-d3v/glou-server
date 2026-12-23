@@ -21,6 +21,7 @@ vi.mock('../../src/lib/prisma', () => {
       findMany: vi.fn(),
       updateMany: vi.fn(),
     },
+    assistantToken: { deleteMany: vi.fn(async () => ({ count: 0 })) },
     trustedDevice: {
       updateMany: vi.fn(),
     },

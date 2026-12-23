@@ -27,6 +27,7 @@ vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: translate }) }));
 vi.mock('@/hooks/useAdmin', () => ({
   useUpdateUserRole: () => ({ mutateAsync: updateRole }),
   useUpdateUserStatus: () => ({ mutateAsync: updateStatus }),
+  useUpdateUserViewer: () => ({ mutateAsync: vi.fn() }),
   useDeleteMember: () => ({ mutateAsync: deleteMember }),
   useScheduleMemberDeletion: () => ({ mutateAsync: scheduleDeletion }),
   useExportMemberData: () => ({ mutateAsync: exportData }),
