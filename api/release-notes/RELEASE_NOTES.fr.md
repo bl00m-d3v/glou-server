@@ -12,6 +12,9 @@ d'une version range les notes à venir sous le nouveau titre `## vYYYY.MM[.PATCH
 ### Sécurité
 - Une photo ou une page lue à partir d’une adresse web ne peut plus être détournée vers votre réseau.
 
+### Nouveautés
+- Imprimez la carte des vins de votre cave pour un dîner, avec ou sans les prix.
+
 ### Améliorations
 - Une liste filtrée ou triée peut être mise en favori : les filtres restent dans l'adresse.
 - La taille d'une bouteille se choisit dans une liste, et les tailles déjà saisies que Glou reconnaît sont rangées.

@@ -3888,5 +3888,19 @@
     "salmanazar": "Salmanazar (12 bouteilles)",
     "balthazar": "Balthazar (16 bouteilles)",
     "nebuchadnezzar": "Nabuchodonosor (20 bouteilles)"
+  },
+  "cellarMenu": {
+    "title": "Carte des vins",
+    "groupBy": "Classer par",
+    "by": {
+      "category": "Type",
+      "country": "Pays",
+      "region": "Région"
+    },
+    "showPrices": "Montrer les prix",
+    "print": "Imprimer",
+    "empty": "Aucune bouteille en cave.",
+    "loadError": "La liste n’a pas pu être chargée.",
+    "other": "Autres"
   }
 }

@@ -5,7 +5,7 @@ import dynamic from 'next/dynamic';
 import { useHasMounted } from '@/hooks/useHasMounted';
 import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 import { Button, Chip } from '@heroui/react';
-import { Search, Camera, BookMarked } from 'lucide-react';
+import { BookOpen, Search, Camera, BookMarked } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { CATEGORY_TITLES } from '@/lib/inventory/category-titles';
 import { InventoryItem } from '@/lib/inventory/types';
@@ -48,6 +48,7 @@ import { ViewToggle } from '@/components/ui/ViewToggle';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { EmptyStateImportActions } from '@/components/import/ImportFileEntries';
 import { ErrorState } from '@/components/ui/ErrorState';
+import Link from 'next/link';
 import { useViewMode } from '@/hooks/useViewMode';
 import { usePageSize } from '@/hooks/usePageSize';
 import { PageSizeToggle } from '@/components/ui/PageSizeToggle';
@@ -539,6 +540,12 @@ export function InventoryDashboard({ t, lockedCategories, onImport, onEmptyChang
             <div className="flex flex-wrap gap-2 items-center">
               {products && products.length > 0 && (
                 <InventoryBulkToggleButton bulkMode={bulkMode} onToggle={toggleBulkMode} t={t} />
+              )}
+              {/* #1007: the list to print for a dinner. */}
+              {!lockedCategories?.includes('cigar') && products && products.length > 0 && (
+                <Button as={Link} href="/cellar-menu" variant="flat" size="sm" startContent={<BookOpen size={16} />} className={PHONE_TARGET}>
+                  {t('cellarMenu.title')}
+                </Button>
               )}
               {scanAvailable && (
                 <Button

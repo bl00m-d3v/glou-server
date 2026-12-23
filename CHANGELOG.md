@@ -10,6 +10,9 @@ Entries start with the pull request that introduced them where there is one.
 
 ## Unreleased
 
+### Added
+- A printable wine list of the cellar, grouped by type, country or region, with prices hidden unless asked for (#1007).
+
 ### Security
 - A photo or page fetched from an address is now connected only to the addresses checked, so a name that changes its answer in between (DNS rebinding) cannot reach the internal network (#1031).
 

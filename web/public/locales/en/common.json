@@ -3886,5 +3886,19 @@
     "salmanazar": "Salmanazar (12 bottles)",
     "balthazar": "Balthazar (16 bottles)",
     "nebuchadnezzar": "Nebuchadnezzar (20 bottles)"
+  },
+  "cellarMenu": {
+    "title": "Wine list",
+    "groupBy": "Group by",
+    "by": {
+      "category": "Type",
+      "country": "Country",
+      "region": "Region"
+    },
+    "showPrices": "Show prices",
+    "print": "Print",
+    "empty": "No bottle in the cellar.",
+    "loadError": "The list could not be loaded.",
+    "other": "Others"
   }
 }

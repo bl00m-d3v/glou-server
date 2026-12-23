@@ -3,6 +3,7 @@
 **TL;DR**: Organize your bottles by storage zone (aging, service, display).
 
 * **Bookmark a filtered list**: the search, filters and sort are kept in the page address.
+* **Wine list for a dinner**: the **Wine list** button of the bottles page shows the bottles in stock (no cigars), grouped by type, country or region, and prints them. Prices are hidden unless you tick **Show prices**.
 
 ## Prerequisites
 - An active user account.
