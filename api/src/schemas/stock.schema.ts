@@ -1,5 +1,6 @@
 import { bottleSizeText } from './bottle-size.schema';
 import { z } from 'zod';
+import { PURCHASE_CURRENCIES } from '../../../shared/currency';
 import { CORRECTION_REASONS, MAX_BULK_WINES, MAX_COPIES } from '../../../shared/product';
 
 /** Copies one write may add, or that one group may count (same bound as `quantity`). */
@@ -11,6 +12,9 @@ export { MAX_COPIES };
  * the column's range (a larger value fails the write).
  */
 export const unitPrice = z.number().min(0).multipleOf(0.01).max(9_999_999_999.99);
+
+/** #1004: the currency a purchase price is typed in. */
+export const purchaseCurrencyField = z.enum(PURCHASE_CURRENCIES).optional();
 
 /**
  * #471 (FEAT-92 c1-c2, FEAT-95, FEAT-101 c3): POST /api/products/:id/items —
@@ -24,6 +28,7 @@ export const addUnitsSchema = z.object({
   quantity: z.number().int().min(1).max(MAX_COPIES),
   cellarId: z.preprocess((v) => (v === 'none' || v === '' ? null : v), z.string().max(100).nullable().optional()),
   purchasePrice: unitPrice.nullable().optional(),
+  purchaseCurrency: purchaseCurrencyField,
   bottleSize: bottleSizeText.nullable().optional(),
   cigarsPerBox: z.number().int().min(1).max(MAX_COPIES).nullable().optional(),
   purchasedAt: z.iso.date().nullable().optional(),

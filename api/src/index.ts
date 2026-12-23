@@ -6,6 +6,7 @@ import { scanService } from './services/scan.service';
 import { MaintenanceService } from './services/maintenance.service';
 import { recomputeAlertStatuses } from './services/alert.service';
 import { checkHumidorDrift } from './services/humidor.service';
+import { fxService } from './services/fx.service';
 import { backupService, BACKUPS_DIR } from './services/backup.service';
 import { BACKUPS_DIR_FIX_HINT } from './lib/pg-dump';
 import { findSecretProblems, describeSecretProblem } from './lib/startup-secrets';
@@ -156,6 +157,12 @@ async function bootstrap(): Promise<void> {
       })
       .catch((err) => console.error('[cron] Humidor drift check failed:', err));
   });
+
+  // #1004: prices seen in another currency get their euro value (retried daily).
+  const convertSeenPrices = () => void fxService.convertSeenPrices()
+    .catch((err) => console.error('[fx] Price conversion failed:', err));
+  convertSeenPrices();
+  cron.schedule(DAILY_ALERTS_CRON, convertSeenPrices);
 
   // #537: say it loudly at startup rather than at the first nightly run.
   if (!backupService.isBackupsDirWritable()) {

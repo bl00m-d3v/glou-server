@@ -80,7 +80,9 @@ export function familyLines(items: readonly ProductItem[], cellarName: (id: stri
 function priceOf(item: ProductItem, ctx: LineContext): string | null {
   if (item.purchasePrice == null) return null;
   const per = ctx.kind === 'bottle' ? 'perBottle' : item.cigarsPerBox != null ? 'perBox' : 'perCigar';
-  return ctx.t(`familyDrawer.lines.${per}`, { price: ctx.formatPrice(item.purchasePrice) });
+  const price = ctx.t(`familyDrawer.lines.${per}`, { price: ctx.formatPrice(item.purchasePrice) });
+  if (item.paidPrice == null || item.paidCurrency == null) return price;
+  return `${price} (${ctx.t('familyDrawer.lines.paid', { price: `${item.paidPrice.toFixed(2)} ${item.paidCurrency}` })})`;
 }
 
 /** Which bottle a tasting was of: "Garage · 20 € / bouteille". */

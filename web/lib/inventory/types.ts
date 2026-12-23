@@ -1,3 +1,4 @@
+import type { PurchaseCurrency } from '@shared/currency';
 import type { ItemSlotView, SlotCell, SlotChoiceFields } from '@shared/product';
 import {
   CATEGORY_VALUES,
@@ -33,6 +34,8 @@ export interface InventoryItem {
   photoUrl?: string | null;
   notes?: string | null;
   purchasePrice?: number | null;
+  /** #1004: sent with a price typed in another currency, never read back. */
+  purchaseCurrency?: PurchaseCurrency;
   purchasePlace?: string | null;
   estimatedValue?: number | null;
   /** #471: the day the bottles were bought, `YYYY-MM-DD` both ways (D6) — never turned into a local Date. */

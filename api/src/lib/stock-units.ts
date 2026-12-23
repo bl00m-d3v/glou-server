@@ -18,6 +18,7 @@ export const UNIT_COUNT_SELECT = {
   writtenOffAt: true,
   purchasePrice: true,
   estimatedValue: true,
+  observedPrice: true,
 } satisfies Prisma.InventoryItemSelect;
 
 /** The same, plus the family's category, which decides bottles or cigars. */

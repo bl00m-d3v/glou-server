@@ -101,6 +101,8 @@ export interface ProductSourceReadings {
   /** A price seen on a source, in its currency (ISO 4217), never converted. */
   seenPrice: number | null;
   seenPriceCurrency: string | null;
+  /** #1004: `seenPrice` in euros, once converted. */
+  seenPriceEur: number | null;
   seenPriceReadAt: Date | null;
   /** « Goût selon Vivino ». */
   vivinoTaste: VivinoTaste | null;
@@ -187,6 +189,11 @@ export interface ItemView {
   /** Price and value of ONE copy (bottle, box, single cigar), never of the group. */
   purchasePrice: number | null;
   estimatedValue: number | null;
+  /** #1004: what was paid in another currency (`purchasePrice` is then its value in euros). */
+  paidPrice: number | null;
+  paidCurrency: string | null;
+  /** #1004: the price last seen for this wine, in euros; 75 cl bottles only. */
+  observedPrice: number | null;
   purchasePlace: string | null;
   /** Purchase day, `YYYY-MM-DD` both ways (D6): never turned into a local Date. */
   purchasedAt: string | null;

@@ -14,6 +14,8 @@ import { idempotent } from '../middleware/idempotency.middleware';
 import { routeParam } from '../lib/http';
 import { notFound } from '../lib/errors';
 
+import { fxService } from '../services/fx.service';
+
 /**
  * #471 (FEAT-92/95/98/101): the stock actions that change a number of copies —
  * add bottles to a known wine, correct a group's number, move or reprice part
@@ -27,7 +29,9 @@ const router = Router();
 // POST /api/products/:id/items — "Ajouter des bouteilles": completes the identical group, or adds a line.
 router.post('/products/:id/items', authMiddleware, async (req: Request, res: Response): Promise<void> => {
   const productId = routeParam(req.params.id);
-  const input = addUnitsSchema.parse(req.body);
+  const parsed = addUnitsSchema.parse(req.body);
+  // #1004: converted before the transaction (the rate is read from the ECB).
+  const input = await fxService.convertPurchase(parsed, parsed.purchasedAt);
   const { result, merged, from, to } = await stockService.addUnits(req.userId, productId, input);
   void auditLog({
     userId: req.userId, action: 'ADD_UNITS', status: 'success', ip: getClientIp(req),

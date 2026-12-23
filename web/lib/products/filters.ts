@@ -59,7 +59,7 @@ const norm = (s: string) => s.normalize('NFD').replace(DIACRITICS_RE, '').toLowe
 
 /** Value of one bottle (box, single cigar) of each unit in stock (#594); a wine without any counts 0. */
 function copyValues(product: Product): number[] {
-  const values = product.items.map((item) => item.estimatedValue ?? item.purchasePrice ?? 0);
+  const values = product.items.map((item) => item.estimatedValue ?? item.observedPrice ?? item.purchasePrice ?? 0);
   return values.length > 0 ? values : [0];
 }
 

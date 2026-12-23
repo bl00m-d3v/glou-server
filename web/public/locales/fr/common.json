@@ -304,7 +304,8 @@
       "writtenOffAt": "Cassée, offerte ou perdue le",
       "writtenOffAt_cigar": "Cassé, offert ou perdu le",
       "needsReview": "Nombre à vérifier",
-      "isOwned": "Dans ma cave"
+      "isOwned": "Dans ma cave",
+      "currency": "Devise"
     },
     "expertSection": {
       "title": "Champs avancés (collectionneur)"
@@ -550,7 +551,8 @@
       "deleteError": "Impossible de supprimer définitivement",
       "emptySuccess": "Corbeille vidée",
       "emptyError": "Impossible de vider la corbeille"
-    }
+    },
+    "exchangeRate": "Taux de change indisponible : saisis le prix en euros, ou réessaie plus tard."
   },
   "auth": {
     "register": "Créer un compte",
@@ -3273,7 +3275,8 @@
       "showMore_other": "Voir les {{count}} autres",
       "showLess": "Voir moins",
       "needsReview": "À vérifier après la mise à jour",
-      "level": "Niveau de cette bouteille"
+      "level": "Niveau de cette bouteille",
+      "paid": "payé {{price}}"
     },
     "gone": {
       "title": "Déjà bues ou parties",

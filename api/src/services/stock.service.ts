@@ -93,7 +93,7 @@ export async function lockedListedFamily(tx: PrismaClientOrTx, productId: string
 }
 
 /** Where new copies go (D5): everything of a group's identity. */
-export type CopiesTarget = GroupKeyFields & { purchasedAt: Date | null };
+export type CopiesTarget = GroupKeyFields & { purchasedAt: Date | null; paidPrice?: number | null; paidCurrency?: string | null };
 
 /** The state of a sub-record written opened (the CSV import of an exported opened bottle or box). */
 export interface OpenedState {
@@ -211,7 +211,7 @@ export const stockService = {
    * line of the family — a wine known without bottle comes back in stock
    * that way. A family in the trash is refused: restore it first.
    */
-  async addUnits(userId: string, productId: string, input: AddUnitsInput): Promise<AddUnitsOutcome> {
+  async addUnits(userId: string, productId: string, input: Parameters<typeof addUnitsIn>[3]): Promise<AddUnitsOutcome> {
     return prisma.$transaction((tx) => addUnitsIn(tx, userId, productId, input));
   },
 
@@ -248,7 +248,7 @@ export async function addUnitsIn(
   tx: PrismaClientOrTx,
   userId: string,
   productId: string,
-  input: AddUnitsInput,
+  input: Omit<AddUnitsInput, 'purchaseCurrency'> & { paidPrice?: number | null; paidCurrency?: string | null },
 ): Promise<AddUnitsOutcome> {
   const product = await lockedListedFamily(tx, productId);
   const kind = unitKind(product.category);
@@ -262,6 +262,8 @@ export async function addUnitsIn(
     productId,
     cellarId,
     purchasePrice: input.purchasePrice ?? null,
+    paidPrice: input.paidPrice ?? null,
+    paidCurrency: input.paidCurrency ?? null,
     purchasedAt: purchaseDayFromInput(input.purchasedAt),
     bottleSize: input.bottleSize ?? null,
     cigarsPerBox: input.cigarsPerBox ?? null,

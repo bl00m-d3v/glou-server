@@ -188,7 +188,8 @@ export function useCreateInventoryItem() {
     onError: (error, variables) => {
       // #683: say when the server refused a value, so the user can tell a
       // form problem from a connection problem.
-      notifyError(error.message === 'VALIDATION_ERROR' ? 'toast.createRejected' : 'toast.createError', unitCtx(variables.category)[0], error);
+      notifyError(error.message === 'EXCHANGE_RATE_UNAVAILABLE' ? 'toast.exchangeRate'
+        : error.message === 'VALIDATION_ERROR' ? 'toast.createRejected' : 'toast.createError', unitCtx(variables.category)[0], error);
     },
     onSettled: () => invalidateAfterInventoryChange(queryClient),
   });

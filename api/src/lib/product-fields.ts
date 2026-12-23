@@ -82,7 +82,7 @@ export type ProductWrite = Pick<
  */
 export const SOURCE_READING_COLUMNS = [
   'vivinoRating', 'vivinoRatingCount', 'vivinoRatingReadAt',
-  'seenPrice', 'seenPriceCurrency', 'seenPriceReadAt',
+  'seenPrice', 'seenPriceCurrency', 'seenPriceReadAt', 'seenPriceEur',
   'vivinoTaste', 'vivinoTasteReadAt',
 ] as const satisfies readonly Prisma.ProductScalarFieldEnum[];
 export type SourceReadingColumn = (typeof SOURCE_READING_COLUMNS)[number];
@@ -240,7 +240,9 @@ export const UNIT_SLOTS_INCLUDE = {
 export const UNIT_SLOTS = { slots: UNIT_SLOTS_INCLUDE } as const;
 
 /** What {@link toUnitView} reads: a unit row, money columns as numbers or Decimals. */
-export type UnitRow = Omit<ItemView, 'purchasedAt' | 'fieldSources' | 'purchasePrice' | 'estimatedValue'> & {
+export type UnitRow = Omit<ItemView, 'purchasedAt' | 'fieldSources' | 'purchasePrice' | 'estimatedValue' | 'paidPrice' | 'observedPrice'> & {
+  paidPrice: number | Prisma.Decimal | null;
+  observedPrice: number | Prisma.Decimal | null;
   purchasedAt: Date | null;
   fieldSources: Prisma.JsonValue;
   purchasePrice: number | Prisma.Decimal | null;
@@ -251,7 +253,7 @@ export type UnitRow = Omit<ItemView, 'purchasedAt' | 'fieldSources' | 'purchaseP
 const ITEM_VIEW_FIELDS = [
   'id', 'productId', 'userId', 'updatedBy', 'cellarId', 'slots', 'location',
   'purchasePlace', 'bottleSize', 'quantity', 'cigarsPerBox', 'cigarsLeft', 'isOpened', 'fillLevel',
-  'openedAt', 'parentItemId', 'writtenOffAt', 'needsReview', 'deletedAt', 'createdAt', 'updatedAt',
+  'openedAt', 'paidCurrency', 'parentItemId', 'writtenOffAt', 'needsReview', 'deletedAt', 'createdAt', 'updatedAt',
 ] as const satisfies readonly (keyof ItemView)[];
 
 // The money extension (lib/prisma.ts) only reaches a unit read at the top
@@ -271,6 +273,8 @@ export function toUnitView(row: UnitRow): ItemView {
     ...unit,
     purchasePrice: money(row.purchasePrice),
     estimatedValue: money(row.estimatedValue),
+    paidPrice: money(row.paidPrice),
+    observedPrice: money(row.observedPrice),
     purchasedAt: purchaseDayOf(row.purchasedAt),
     fieldSources: sources.length > 0 ? Object.fromEntries(sources) : null,
   };

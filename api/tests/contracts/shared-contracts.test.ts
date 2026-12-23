@@ -66,11 +66,11 @@ describe('shared/ matches the API zod schemas (#466)', () => {
 // #471 (D9): the families contract against the models it is read from.
 describe('shared/product.ts matches the Prisma schema (#471)', () => {
   /** Converted on the way out: the day as `YYYY-MM-DD`, money as numbers, sources as a map. */
-  type Converted = 'purchasedAt' | 'fieldSources' | 'purchasePrice' | 'estimatedValue';
+  type Converted = 'purchasedAt' | 'fieldSources' | 'purchasePrice' | 'estimatedValue' | 'paidPrice' | 'observedPrice';
 
   it('serves a family with exactly its columns', () => {
     /** FEAT-121: the price seen as a number, the taste as its shape. */
-    type ConvertedReading = 'seenPrice' | 'vivinoTaste';
+    type ConvertedReading = 'seenPrice' | 'seenPriceEur' | 'vivinoTaste';
     expectTypeOf<Omit<ProductView, 'readiness' | 'lastActivityAt' | 'collections' | 'items' | 'fieldSources' | ConvertedReading>>()
       .toEqualTypeOf<Omit<Product, 'fieldSources' | ConvertedReading>>();
     expectTypeOf<ProductView['seenPrice']>().toEqualTypeOf<number | null>();
