@@ -6,6 +6,7 @@ import { TastingItemSummary } from '@/lib/tastings/types';
 import { getRecommendations } from '@/lib/tastings/recommendations';
 import { useTranslation } from 'react-i18next';
 import { formatTemperatureRange } from '@/lib/format';
+import { useAiStatus } from '@/hooks/useAi';
 
 interface ServiceRecommendationsProps {
   item: TastingItemSummary;
@@ -13,6 +14,8 @@ interface ServiceRecommendationsProps {
 
 export function ServiceRecommendations({ item }: ServiceRecommendationsProps) {
   const { t, i18n } = useTranslation();
+  // #1001: with no AI, no rule-based food pairing either; serving advice stays.
+  const pairings = useAiStatus().data?.mode !== 'NONE';
   const subtype = item.color ?? item.spiritType ?? item.sparklingType ?? null;
   const reco = getRecommendations(item.category, subtype);
   if (!reco) return null;
@@ -42,7 +45,7 @@ export function ServiceRecommendations({ item }: ServiceRecommendationsProps) {
         )}
 
         {/* Food pairings */}
-        {reco.foodPairings.length > 0 && (
+        {pairings && reco.foodPairings.length > 0 && (
           <div className="flex items-start gap-2">
             <Utensils size={16} className="text-foreground-500 shrink-0 mt-0.5" />
             <div className="flex flex-wrap gap-1">

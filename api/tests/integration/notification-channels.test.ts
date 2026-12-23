@@ -40,6 +40,7 @@ const saved: PublicSystemConfig = {
   logRetentionDays: 90, sessionRetentionDays: 30, guestShareRetentionDays: 30,
   publicUrl: null, effectivePublicUrl: 'http://localhost:3000',
   registrationOpen: false, enrichmentVivinoEnabled: false, enrichmentLinkEnabled: false,
+  aiMode: 'PRIVATE', aiProvider: 'OPENROUTER', aiModel: null, openrouterKeySet: false, mistralKeySet: false, aiSommelierFields: [],
   backupEnabled: true, backupRetentionDays: 7, backupHour: 3, timeZone: 'UTC',
   updatedAt: null, updatedBy: null,
 };

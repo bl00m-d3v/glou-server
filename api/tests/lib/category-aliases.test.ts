@@ -7,13 +7,17 @@ import { describe, it, expect, vi } from 'vitest';
 const fetchMock = vi.fn();
 vi.stubGlobal('fetch', fetchMock);
 
+vi.mock('../../src/services/system-config.service', () => ({
+  systemConfigService: { getAi: vi.fn(async () => ({ mode: 'PRIVATE', provider: 'OPENROUTER', model: null, apiKey: null, sommelierFields: [] })) },
+}));
+
 import { analyzeLabelImage } from '../../src/services/ocr.service';
 import { csvRawRowSchema } from '../../src/schemas/import.schema';
 
 /** The category the scan suggests when the model reads `word`. */
 async function scanned(word: string) {
-  fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ response: JSON.stringify({ name: 'X', category: word }) })));
-  return (await analyzeLabelImage('aGVsbG8=')).category;
+  fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify({ name: 'X', category: word }) } }] })));
+  return (await analyzeLabelImage({ base64: 'aGVsbG8=', mime: 'image/jpeg' })).category;
 }
 
 /** The category a CSV row gets with `word` in its Category column. */

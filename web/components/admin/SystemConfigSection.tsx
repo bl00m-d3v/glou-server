@@ -19,7 +19,7 @@ import { RetentionCard } from '@/components/admin/config/data/RetentionCard';
 import { PurgeCard } from '@/components/admin/config/data/PurgeCard';
 import { EnrichmentSourcesCard } from '@/components/admin/config/data/EnrichmentSourcesCard';
 import { VersionCard } from '@/components/admin/config/system/VersionCard';
-import { ScanStatusCard } from '@/components/admin/config/system/ScanStatusCard';
+import { AiCard } from '@/components/admin/config/system/AiCard';
 import { ConfigHistoryCard } from '@/components/admin/config/system/ConfigHistoryCard';
 
 /** #757: the tabs, named after what the admin came to do. */
@@ -128,7 +128,7 @@ export function SystemConfigSection({ hasBackupProblem = false, selectedTab, onT
           <Tab key="system" title={tabTitle('system', Server)}>
             {panel('system', <>
               <VersionCard />
-              <ScanStatusCard />
+              <AiCard config={config} />
               <ConfigHistoryCard />
             </>)}
           </Tab>

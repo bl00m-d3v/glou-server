@@ -2,6 +2,7 @@ import { client } from '@/lib/api';
 import type { BackupHealth } from '@shared/maintenance';
 import type { PublicSystemConfig, SmtpSecurity } from '@shared/admin-config';
 import type { Wire } from '@shared/wire';
+import type { AiMode, AiProvider, SommelierField } from '@shared/ai';
 import type { NotificationCategory, NotificationChannelPolicy } from '@shared/notifications';
 
 /**
@@ -53,6 +54,16 @@ export interface RegistrationConfig {
 export interface EnrichmentConfig {
   enrichmentVivinoEnabled: boolean;
   enrichmentLinkEnabled: boolean;
+}
+
+/** #1000: a key absent is kept, null deletes it. */
+export interface AiConfigPayload {
+  aiMode: AiMode;
+  aiProvider: AiProvider;
+  aiModel: string | null;
+  aiSommelierFields: SommelierField[];
+  openrouterKey?: string | null;
+  mistralKey?: string | null;
 }
 
 // ─── FEAT-18: Scheduled Backups ───────────────────────────────────────────────
@@ -174,6 +185,21 @@ export const configClient = {
 
   async updateRegistration(payload: RegistrationConfig, reauth?: AdminReauth): Promise<SystemConfigPublic> {
     const { data } = await client.put<SystemConfigPublic>('/admin/config/registration', { ...payload, ...reauth });
+    return data;
+  },
+
+  async updateAi(payload: AiConfigPayload, reauth: AdminReauth): Promise<SystemConfigPublic> {
+    const { data } = await client.put<SystemConfigPublic>('/admin/config/ai', { ...payload, ...reauth });
+    return data;
+  },
+
+  async startOpenRouter(reauth: AdminReauth): Promise<{ url: string }> {
+    const { data } = await client.post<{ url: string }>('/admin/config/ai/openrouter/start', reauth);
+    return data;
+  },
+
+  async finishOpenRouter(code: string): Promise<SystemConfigPublic> {
+    const { data } = await client.post<SystemConfigPublic>('/admin/config/ai/openrouter/finish', { code });
     return data;
   },
 

@@ -6,12 +6,14 @@ import {
   ModalContent, Button, Chip, Input, SelectItem, Checkbox, CircularProgress,
 } from '@heroui/react';
 import { ResponsiveModal } from '@/components/ui/ResponsiveModal';
-import { Camera, X, AlertTriangle, ListChecks, PenLine, Images } from 'lucide-react';
+import { Camera, X, AlertTriangle, ListChecks, PenLine, Images, Receipt } from 'lucide-react';
 import { InventoryItem, InventoryCategory, CATEGORY_VALUES } from '@/lib/inventory/types';
 import { CATEGORY_CHIP_COLOR } from '@/lib/analytics/categoryColors';
 import { useCreateFromForm } from '@/hooks/useCreateFromForm';
 import { useCellars } from '@/hooks/useCellars';
-import { useUploadScan, useScanJob } from '@/hooks/useScan';
+import { useUploadScan, useUploadReceipt, useScanJob } from '@/hooks/useScan';
+import { AiDataNotice } from '@/components/ai/AiDataNotice';
+import type { ReceiptData, ReceiptLine } from '@shared/scan';
 import { qk } from '@/lib/queryKeys';
 import { scanErrorCause, type ScanErrorCause } from '@/lib/scan/errors';
 import { getDefaultCellarForCategory, setDefaultCellarForCategory } from '@/lib/scan/defaultLocations';
@@ -29,6 +31,7 @@ import { CategoryIcon } from '@/components/ui/CategoryIcon';
 
 /** The formats the API accepts for a label photo (upload.middleware.ts). */
 const SCAN_ACCEPT = 'image/jpeg,image/png,image/webp,image/gif';
+const RECEIPT_ACCEPT = `${SCAN_ACCEPT},application/pdf`;
 
 type Phase = 'capture' | 'uploading' | 'processing' | 'review' | 'error';
 
@@ -75,6 +78,10 @@ export function ScanFlow({ open, onClose, defaultCellarId = null, onItemCommitte
   // untouched cellar field, the collections picked under "More details" (#660).
   const { create, isPending: isSubmitting } = useCreateFromForm({ defaultCellarId });
   const uploadScan = useUploadScan();
+  const uploadReceipt = useUploadReceipt();
+  const receiptInputRef = useRef<HTMLInputElement>(null);
+  // #1002: the receipt whose lines are reviewed one after the other.
+  const [receipt, setReceipt] = useState<{ data: ReceiptData; index: number } | null>(null);
   const queryClient = useQueryClient();
 
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -123,6 +130,7 @@ export function ScanFlow({ open, onClose, defaultCellarId = null, onItemCommitte
       setCart([]);
       setServiceUnavailable(false);
       setLabelPhoto(null);
+      setReceipt(null);
     }
   }
 
@@ -133,13 +141,50 @@ export function ScanFlow({ open, onClose, defaultCellarId = null, onItemCommitte
     setPhase('error');
   };
 
+  /** #1002: one line of the receipt, as a review card to check. */
+  const showLine = (data: ReceiptData, index: number) => {
+    const line: ReceiptLine = data.lines[index];
+    const category = line.category ?? 'wine';
+    setReceipt({ data, index });
+    setReviewValues({
+      category,
+      name: line.name ?? '',
+      producer: line.producer ?? '',
+      vintage: line.vintage,
+      bottleSize: category !== 'cigar' ? line.contenance : undefined,
+      format: category === 'cigar' ? line.contenance : undefined,
+      quantity: line.quantity,
+      // Prices are kept in euros: another currency is shown, not copied.
+      purchasePrice: (data.currency ?? 'EUR') === 'EUR' ? line.unitPrice : undefined,
+      purchasePlace: data.shop,
+      purchasedAt: data.date,
+      tags: [],
+      grapeVarieties: [],
+      isOpened: false,
+      alertStatus: 'none',
+      cellarId: getDefaultCellarForCategory(category) ?? defaultCellarId ?? null,
+    });
+    setDistinctFrom([]);
+    setSaveAsDefault(false);
+    setNothingRecognised(false);
+    setPhase('review');
+  };
+
   // React to the polled job reaching a terminal state. Same
   // render-time-adjustment pattern, keyed on the job data reference so it
   // only re-runs when the polled query result actually changes.
   const [prevJobData, setPrevJobData] = useState(jobQuery.data);
   if (jobQuery.data !== prevJobData) {
     setPrevJobData(jobQuery.data);
-    if (jobQuery.data?.status === 'done') {
+    if (jobQuery.data?.status === 'done' && jobQuery.data.kind === 'receipt') {
+      const data: ReceiptData = { ...jobQuery.data.extractedData, lines: jobQuery.data.extractedData?.lines ?? [] };
+      if (data.lines.length === 0) {
+        setErrorCause('emptyReceipt');
+        setPhase('error');
+      } else {
+        showLine(data, 0);
+      }
+    } else if (jobQuery.data?.status === 'done') {
       const extracted = jobQuery.data.extractedData ?? {};
       const category = extracted.category ?? 'wine';
       const cellarId = getDefaultCellarForCategory(category) ?? defaultCellarId ?? null;
@@ -173,6 +218,7 @@ export function ScanFlow({ open, onClose, defaultCellarId = null, onItemCommitte
   }, [serviceGone, queryClient]);
 
   const resetToCapture = () => {
+    setReceipt(null);
     setLabelPhoto(null);
     setReviewValues(null);
     setDistinctFrom([]);
@@ -184,6 +230,21 @@ export function ScanFlow({ open, onClose, defaultCellarId = null, onItemCommitte
     setLabelPhoto(file);
     setPhase('uploading');
     uploadScan.mutate(file, {
+      onSuccess: ({ jobId: newJobId }) => {
+        setJobId(newJobId);
+        setPhase('processing');
+      },
+      onError: (err) => showError(err.message),
+    });
+  };
+
+  const handleReceiptSelected = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setLabelPhoto(null);
+    setPhase('uploading');
+    uploadReceipt.mutate(file, {
       onSuccess: ({ jobId: newJobId }) => {
         setJobId(newJobId);
         setPhase('processing');
@@ -211,6 +272,12 @@ export function ScanFlow({ open, onClose, defaultCellarId = null, onItemCommitte
 
   const afterCommit = () => {
     setLabelPhoto(null);
+    // #1002: on to the next line of the receipt.
+    if (receipt && receipt.index + 1 < receipt.data.lines.length) {
+      showLine(receipt.data, receipt.index + 1);
+      return;
+    }
+    setReceipt(null);
     if (!serviceUnavailable) {
       resetToCapture();
       return;
@@ -270,7 +337,7 @@ export function ScanFlow({ open, onClose, defaultCellarId = null, onItemCommitte
     setReviewValues(values);
     const { entry, photoLost } = await withLabelPhoto(values, photoOffered);
     // `scanJobId` lets the server tag the fields the label really filled (FEAT-05).
-    const created = await create({ ...entry, scanJobId: jobId ?? undefined }, collectionIds);
+    const created = await create({ ...entry, scanJobId: receipt ? undefined : jobId ?? undefined }, collectionIds);
     if (!created) return; // Reported by the mutation's onError toast.
     if (photoLost) notifyError('scan.review.photoNotSaved');
     pushCartEntry(created, 'created');
@@ -294,7 +361,8 @@ export function ScanFlow({ open, onClose, defaultCellarId = null, onItemCommitte
     reviewValues?.category &&
     reviewValues?.name?.trim() &&
     reviewValues?.producer?.trim() &&
-    (reviewValues.category !== 'spirit' || reviewValues.alcoholDegree != null)
+    (reviewValues.category !== 'spirit' || reviewValues.alcoholDegree != null) &&
+    (!receipt || (reviewValues.quantity ?? 0) >= 1)
   );
 
   const missingFields = [
@@ -364,6 +432,16 @@ export function ScanFlow({ open, onClose, defaultCellarId = null, onItemCommitte
                         {t('scan.capture.gallery')}
                       </Button>
                     </div>
+                    <Button
+                      color="primary"
+                      variant="light"
+                      radius="full"
+                      startContent={<Receipt size={18} />}
+                      onPress={() => receiptInputRef.current?.click()}
+                    >
+                      {t('scan.capture.receipt')}
+                    </Button>
+                    <AiDataNotice what="photo" />
                     <input
                       ref={fileInputRef}
                       type="file"
@@ -379,6 +457,14 @@ export function ScanFlow({ open, onClose, defaultCellarId = null, onItemCommitte
                       accept={SCAN_ACCEPT}
                       className="hidden"
                       onChange={handleInputChange}
+                    />
+                    <input
+                      ref={receiptInputRef}
+                      type="file"
+                      accept={RECEIPT_ACCEPT}
+                      className="hidden"
+                      data-testid="receipt-input"
+                      onChange={handleReceiptSelected}
                     />
                   </div>
                 )}
@@ -416,6 +502,15 @@ export function ScanFlow({ open, onClose, defaultCellarId = null, onItemCommitte
                 {phase === 'review' && reviewValues && (
                   <div className="flex flex-col gap-4 px-4 py-5 max-w-md w-full mx-auto">
                     <p className="text-xs font-semibold text-foreground-500">{t('scan.review.title')}</p>
+
+                    {receipt && (
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-sm">{t('scan.receipt.line', { number: receipt.index + 1, total: receipt.data.lines.length })}</p>
+                        <Button size="sm" variant="light" isDisabled={isSubmitting} onPress={afterCommit}>
+                          {t('scan.receipt.skip')}
+                        </Button>
+                      </div>
+                    )}
 
                     {nothingRecognised && (
                       <div role="alert" className="flex flex-col gap-2 rounded-lg border border-warning bg-warning-50 p-3">
@@ -513,6 +608,43 @@ export function ScanFlow({ open, onClose, defaultCellarId = null, onItemCommitte
                         value={reviewValues.bottleSize ?? ''}
                         onChange={(v) => setReviewValues((prev) => (prev ? { ...prev, bottleSize: v } : prev))}
                       />
+                    )}
+
+                    {receipt && (
+                      <>
+                        <div className="flex gap-2">
+                          <Input
+                            label={t('inventory.fields.quantity')}
+                            type="number"
+                            min={1}
+                            variant="bordered"
+                            size="sm"
+                            value={reviewValues.quantity != null ? String(reviewValues.quantity) : ''}
+                            onValueChange={(v) => setReviewValues((prev) => (prev ? { ...prev, quantity: v ? Number(v) : undefined } : prev))}
+                          />
+                          <Input
+                            label={t('inventory.fields.purchasePrice')}
+                            type="number"
+                            min={0}
+                            step={0.01}
+                            variant="bordered"
+                            size="sm"
+                            isClearable
+                            value={reviewValues.purchasePrice != null ? String(reviewValues.purchasePrice) : ''}
+                            onValueChange={(v) => setReviewValues((prev) => (prev ? { ...prev, purchasePrice: v ? Number(v) : undefined } : prev))}
+                          />
+                        </div>
+                        {receipt.data.currency && receipt.data.currency !== 'EUR' && receipt.data.lines[receipt.index].unitPrice != null && (
+                          <p className="text-xs text-warning-700">
+                            {t('scan.receipt.otherCurrency', { price: receipt.data.lines[receipt.index].unitPrice, currency: receipt.data.currency })}
+                          </p>
+                        )}
+                        {(reviewValues.purchasePlace || reviewValues.purchasedAt) && (
+                          <p className="text-xs text-foreground-500">
+                            {t('scan.receipt.boughtAt', { details: [reviewValues.purchasePlace, reviewValues.purchasedAt].filter(Boolean).join(' · ') })}
+                          </p>
+                        )}
+                      </>
                     )}
 
                     {/* FEAT-97 (ux-ui.md §10.4.1): "Vous avez déjà ce vin", under the name fields. */}

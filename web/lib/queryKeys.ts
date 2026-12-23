@@ -121,6 +121,10 @@ export const qk = {
     status: ['scan-status'],
     job: (jobId: string | null) => ['scan-job', jobId],
   },
+  ai: {
+    status: ['ai-status'],
+    sommelier: (jobId: string | null) => ['ai-sommelier', jobId],
+  },
   shares: ['shares'],
   bulkPresets: ['bulk-presets'],
   appVersion: ['app-version'],

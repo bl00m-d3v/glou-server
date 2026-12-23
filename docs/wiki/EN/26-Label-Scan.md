@@ -4,7 +4,8 @@
 The "Scan a label" button opens the camera, sends the photo to a lightweight self-hosted vision model (Ollama + moondream) that pre-fills name, producer, category, and vintage, to confirm in 3 actions max.
 
 ## Prerequisites
-* Label scan is **optional and off by default** (it needs ~9 GB of disk and ~3 GB of RAM). Enable it with `docker compose --profile scan up -d`: this starts the `ollama` service and the one-shot `ollama-pull`, which downloads the `moondream` model (~1.7 GB) on first start. Without the `scan` profile, the rest of the app works normally and every scan button is hidden (first-run wizard, inventory, add form). They appear once the service answers and the model is pulled. **Admin → System Configuration → System** shows whether scanning is active.
+* Label scan is **optional and off by default** (it needs ~9 GB of disk and ~3 GB of RAM). Enable it with `docker compose --profile scan up -d`: this starts the `ollama` service and the one-shot `ollama-pull`, which downloads the `moondream` model (~1.7 GB) on first start. Without the `scan` profile, the rest of the app works normally and every scan button is hidden (first-run wizard, inventory, add form). They appear once the service answers and the model is pulled. **Admin → System Configuration → System** says when the local model is missing.
+* The AI is chosen there for the whole instance: **None** (scan, sommelier and pairing tab hidden), **Private** (Ollama, the default) or **Public** (OpenRouter or Mistral, with your own account or key; no `scan` profile needed). In public mode, photos and the cellar fields you allow are sent to that provider, which may keep them or train on them, and members are told before sending.
 * No client-side setup: scanning uses the device's camera or photo gallery.
 
 ## Action
@@ -20,6 +21,14 @@ The "Scan a label" button opens the camera, sends the photo to a lightweight sel
 
 > [!TIP]
 > Set a default location per category ("Always shelve scanned [category] here") so every scanned bottle is assigned to the right cellar automatically.
+
+## Receipts and invoices
+
+**Receipt or invoice (photo or PDF)**, on the scan screen, reads the lines of a purchase (first 5 pages of a PDF). Each line is shown for review, with its quantity and price, then **Confirm and add** or **Skip this line**. A price in another currency than the euro is shown, not copied. The default local model, `moondream`, is too small to read receipts reliably: use a public provider, or a larger `OLLAMA_MODEL`.
+
+## AI sommelier
+
+On **Tastings → Pairing**, type a dish, then **Ask the sommelier**: it picks up to 3 bottles in stock.
 
 ## Recognition limits
 

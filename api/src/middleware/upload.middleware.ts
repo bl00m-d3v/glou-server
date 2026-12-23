@@ -100,7 +100,47 @@ const scanUpload = multer({
 // #886: product photos picked on the device (search.router.ts stores them here).
 export const PRODUCTS_UPLOAD_DIR = path.join(process.cwd(), 'uploads', 'products');
 
-export { csvUpload, scanUpload };
+// #1002: a receipt is a photo, a screenshot or a PDF.
+const receiptUpload = multer({
+    storage: multer.diskStorage({
+        destination: (_req, _file, cb) => cb(null, scanUploadDir),
+        filename: (_req, file, cb) => {
+            const ext = file.mimetype === 'application/pdf' ? 'pdf' : ALLOWED_IMAGE_TYPES[file.mimetype.toLowerCase()] ?? 'jpg';
+            cb(null, `${crypto.randomUUID()}.${ext}`);
+        },
+    }),
+    limits: { fileSize: 10 * 1024 * 1024 },
+    fileFilter: (_req, file, cb) => {
+        if (file.mimetype === 'image/svg+xml') {
+            cb(new AppError(400, 'SVG_NOT_ALLOWED'));
+        } else if (file.mimetype === 'application/pdf' || file.mimetype.toLowerCase() in ALLOWED_IMAGE_TYPES) {
+            cb(null, true);
+        } else {
+            cb(new AppError(400, 'INVALID_FILE_TYPE'));
+        }
+    },
+});
+
+/** #1002: a PDF is judged by its first bytes; an image like any other upload. */
+export async function verifyStoredReceipt(req: Request, res: Response, next: NextFunction): Promise<void> {
+  const file = req.file;
+  if (!file || file.mimetype !== 'application/pdf') return verifyStoredImage(req, res, next);
+  const stored = path.join(scanUploadDir, path.basename(file.filename));
+  const handle = await fs.promises.open(stored, 'r');
+  const head = Buffer.alloc(5);
+  try {
+    await handle.read(head, 0, 5, 0);
+  } finally {
+    await handle.close();
+  }
+  if (head.toString('latin1') !== '%PDF-') {
+    await fs.promises.rm(stored, { force: true });
+    throw new AppError(400, 'INVALID_FILE_TYPE');
+  }
+  next();
+}
+
+export { csvUpload, scanUpload, receiptUpload };
 
 const IMAGE_UPLOAD_DIRS = [uploadDir, scanUploadDir, PRODUCTS_UPLOAD_DIR];
 

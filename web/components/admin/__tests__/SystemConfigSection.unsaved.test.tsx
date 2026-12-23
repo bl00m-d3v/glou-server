@@ -12,7 +12,7 @@ vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (k: string) => k, i18n: { language: 'en' } }),
 }));
 vi.mock('@/hooks/useHasMounted', () => ({ useHasMounted: () => true }));
-vi.mock('@/hooks/useScan', () => ({ useScanStatus: () => ({ data: undefined }) }));
+vi.mock('@/hooks/useAi', () => ({ useAiStatus: () => ({ data: undefined }) }));
 vi.mock('@/lib/toast', () => ({ notifySuccess: vi.fn(), notifyError: vi.fn() }));
 vi.mock('@/hooks/useAuth', () => ({ useMe: () => ({ data: { id: 'a1', isTwoFactorEnabled: false }, refetch: () => {} }) }));
 vi.mock('@/components/ui/ResponsiveModal', () => ({
@@ -48,7 +48,7 @@ describe('SystemConfigSection — saving and unsaved changes (#759)', () => {
     renderWithQuery(<SystemConfigSection />);
     await card('adminConfig.cards.email');
     const saves = screen.getAllByRole('button').filter((b) => /\.save$/.test(b.textContent ?? ''));
-    expect(saves.map((b) => b.textContent)).toEqual(Array(7).fill('adminConfig.save'));
+    expect(saves.map((b) => b.textContent)).toEqual(Array(8).fill('adminConfig.save'));
   });
 
   it('marks an edited card and its tab, and only them, until the value is back', async () => {

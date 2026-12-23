@@ -802,6 +802,17 @@ enum SmtpSecurity {
   NONE
 }
 
+enum AiMode {
+  NONE
+  PRIVATE
+  PUBLIC
+}
+
+enum AiProvider {
+  OPENROUTER
+  MISTRAL
+}
+
 model SystemConfig {
   id String @id @default("singleton")
 
@@ -825,6 +836,20 @@ model SystemConfig {
   // on a new instance; read at every lookup.
   enrichmentVivinoEnabled Boolean @default(false)
   enrichmentLinkEnabled   Boolean @default(false)
+
+  // #1000: the instance's AI. PRIVATE (Ollama) keeps what an instance did
+  // before this choice existed. `aiModel` null = the provider's default.
+  aiMode            AiMode      @default(PRIVATE)
+  aiProvider        AiProvider  @default(OPENROUTER)
+  aiModel           String?
+  openrouterKeyEnc  String? // AES-256-GCM encrypted
+  mistralKeyEnc     String? // AES-256-GCM encrypted
+  aiSommelierFields String[]    @default(["name", "producer", "vintage", "style", "grapes", "region", "maturity"])
+  // The OpenRouter sign-in under way: its PKCE verifier (encrypted), who
+  // started it and when.
+  openrouterPkceEnc String?
+  openrouterPkceBy  String?
+  openrouterPkceAt  DateTime?
 
   // Data retention (FEAT-39) — delay after which an expired/revoked row
   // (Session, TrustedDevice, GuestShare) is permanently deleted. This is
@@ -1091,6 +1116,7 @@ model ScanJob {
   user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   imagePath     String
   status        String    @default("pending") // 'pending' | 'processing' | 'done' | 'failed'
+  kind          String    @default("label") // #1002: 'label' | 'receipt'
   extractedData Json?
   errorMessage  String?
   createdAt     DateTime  @default(now())

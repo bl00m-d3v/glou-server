@@ -30,7 +30,7 @@ Vous pouvez attendre un accusé de réception sous quelques jours. Une fois un c
 
 Dans le périmètre : le code `api/` et `web/` de ce dépôt et la stack `docker-compose.yml` par défaut.
 
-Hors périmètre : les problèmes qui nécessitent un déploiement mal configuré (par exemple un `JWT_SECRET` faible ou par défaut, un port de base de données exposé, ou l'absence de TLS au niveau du reverse proxy), les services tiers (Vivino, Whiskybase, DuckDuckGo, Ollama), et les vulnérabilités de dépendances déjà suivies en amont sans impact spécifique à Glou.
+Hors périmètre : les problèmes qui nécessitent un déploiement mal configuré (par exemple un `JWT_SECRET` faible ou par défaut, un port de base de données exposé, ou l'absence de TLS au niveau du reverse proxy), les services tiers (Vivino, Whiskybase, DuckDuckGo, Ollama, OpenRouter, Mistral), et les vulnérabilités de dépendances déjà suivies en amont sans impact spécifique à Glou.
 
 ## Rappels de durcissement pour les opérateurs
 

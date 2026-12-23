@@ -11,6 +11,7 @@ import { InventoryItem } from '@/lib/inventory/types';
 import { maturityUrgency } from '@shared/maturity';
 import { matchDishToPairings, pickBestPairingLabel } from '@/lib/tastings/pairingEngine';
 import { getRecommendations, type PairingKey } from '@/lib/tastings/recommendations';
+import { SommelierPanel } from './SommelierPanel';
 import { TastingForm } from './TastingForm';
 import { ErrorState } from '@/components/ui/ErrorState';
 
@@ -142,6 +143,12 @@ export function PairingExplorer() {
           );
         })}
       </div>
+
+      <SommelierPanel
+        dish={query.trim()}
+        items={inStockItems(inventory ?? [])}
+        onPick={(itemId) => setConsumeTarget({ itemId, foodPairing: query.trim() })}
+      />
 
       {/* Error banner */}
       {isError && (

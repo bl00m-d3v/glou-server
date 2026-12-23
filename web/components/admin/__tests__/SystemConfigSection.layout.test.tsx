@@ -62,7 +62,7 @@ describe('SystemConfigSection — four tabs by task (#757)', () => {
     expect(data).toContainElement(card('adminConfig.cards.backups'));
     expect(data).toContainElement(card('admin.maintenance.purge.title'));
     const system = tab('adminConfig.tabs.system');
-    expect(system).toContainElement(card('adminConfig.scan.title'));
+    expect(system).toContainElement(card('adminConfig.ai.title'));
     expect(system).toContainElement(card('adminConfig.version.title'));
     expect(system).toContainElement(card('adminConfig.cards.history'));
   });

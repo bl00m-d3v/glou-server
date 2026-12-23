@@ -69,7 +69,8 @@ FROM node:26-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e6
 # docker-compose.yml) is the officially supported direction for backups —
 # it's a newer-client-vs-newer-server pairing that would risk incompatibility,
 # not this one.
-RUN apk add --no-cache openssl postgresql-client && \
+# poppler-utils: pdftoppm turns a PDF receipt into page images (#1002).
+RUN apk add --no-cache openssl postgresql-client poppler-utils && \
     addgroup -g 1001 glou && adduser -u 1001 -G glou -s /bin/sh -D glou
 
 WORKDIR /app

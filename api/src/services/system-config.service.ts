@@ -5,6 +5,7 @@ import { SystemConfig } from '@prisma/client';
 import { instanceTimeZone } from '../lib/quiet-hours';
 import type { SmtpSecurity } from '../../../shared/admin-config';
 import { ENRICHMENT_SOURCES, type EnrichmentSourceId } from '../../../shared/enrichment';
+import { SOMMELIER_FIELDS, type AiMode, type AiProvider, type SommelierField } from '../../../shared/ai';
 
 export interface SmtpConfig {
   smtpEnabled: boolean;
@@ -66,6 +67,40 @@ const ENRICHMENT_SWITCHES = {
   link: 'enrichmentLinkEnabled',
 } as const satisfies Record<EnrichmentSourceId, keyof EnrichmentConfig>;
 
+// ─── #1000: the AI provider ─────────────────────────────────────────────────
+
+export interface AiConfig {
+  mode: AiMode;
+  provider: AiProvider;
+  model: string | null;
+  /** The chosen provider's key, decrypted; null when none is saved. */
+  apiKey: string | null;
+  sommelierFields: SommelierField[];
+}
+
+export interface AiConfigInput {
+  aiMode: AiMode;
+  aiProvider: AiProvider;
+  aiModel: string | null;
+  aiSommelierFields: SommelierField[];
+  /** Absent: the saved key is kept. null: it is deleted. */
+  openrouterKey?: string | null;
+  mistralKey?: string | null;
+}
+
+const sommelierFields = (stored: string[] | null | undefined): SommelierField[] => SOMMELIER_FIELDS.filter((field) => stored?.includes(field));
+
+/** A key that does not decrypt (another CONFIG_ENCRYPTION_KEY) counts as none. */
+function openKey(stored: string | null): string | null {
+  if (!stored) return null;
+  try {
+    return decrypt(stored);
+  } catch {
+    console.error('[ai] A saved API key cannot be decrypted with CONFIG_ENCRYPTION_KEY: enter it again.');
+    return null;
+  }
+}
+
 const DEFAULT_APP_URL = 'http://localhost:3000';
 const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
 
@@ -121,7 +156,7 @@ async function logChange(db: PrismaClientOrTx, userId: string, section: string, 
     if (field === 'updatedBy' || value === undefined || !Object.hasOwn(previous, field)) continue;
     const was = previous[field] ?? null;
     const isSecret = field.endsWith('Enc');
-    if (isSecret ? sameSecret(was, value) : was === (value ?? null)) continue;
+    if (isSecret ? sameSecret(was, value) : JSON.stringify(was) === JSON.stringify(value ?? null)) continue;
     before[field] = isSecret ? maskStored(was) : was;
     after[field] = isSecret ? maskStored(value) : value ?? null;
   }
@@ -173,6 +208,12 @@ export const systemConfigService = {
       registrationOpen: cfg.registrationOpen,
       enrichmentVivinoEnabled: cfg.enrichmentVivinoEnabled,
       enrichmentLinkEnabled: cfg.enrichmentLinkEnabled,
+      aiMode: cfg.aiMode,
+      aiProvider: cfg.aiProvider,
+      aiModel: cfg.aiModel,
+      openrouterKeySet: Boolean(cfg.openrouterKeyEnc),
+      mistralKeySet: Boolean(cfg.mistralKeyEnc),
+      aiSommelierFields: sommelierFields(cfg.aiSommelierFields),
       backupEnabled: cfg.backupEnabled,
       backupRetentionDays: cfg.backupRetentionDays,
       backupHour: cfg.backupHour,
@@ -350,6 +391,49 @@ export const systemConfigService = {
   async updateEnrichment(data: EnrichmentConfig, userId: string): Promise<PublicSystemConfig> {
     await saveAndLog(userId, 'enrichment', data);
     return this.getPublic();
+  },
+
+  async getAi(): Promise<AiConfig> {
+    const cfg = await getOrCreate();
+    return {
+      mode: cfg.aiMode,
+      provider: cfg.aiProvider,
+      model: cfg.aiModel,
+      apiKey: openKey(cfg.aiProvider === 'MISTRAL' ? cfg.mistralKeyEnc : cfg.openrouterKeyEnc),
+      sommelierFields: sommelierFields(cfg.aiSommelierFields),
+    };
+  },
+
+  async updateAi(data: AiConfigInput, userId: string): Promise<PublicSystemConfig> {
+    const { openrouterKey, mistralKey, ...settings } = data;
+    const update: Record<string, unknown> = { ...settings, aiSommelierFields: sommelierFields(data.aiSommelierFields) };
+    if (openrouterKey !== undefined) update.openrouterKeyEnc = openrouterKey ? encrypt(openrouterKey) : null;
+    if (mistralKey !== undefined) update.mistralKeyEnc = mistralKey ? encrypt(mistralKey) : null;
+    await saveAndLog(userId, 'ai', update);
+    return this.getPublic();
+  },
+
+  async setOpenRouterPkce(userId: string, verifier: string): Promise<void> {
+    await getOrCreate();
+    await prisma.systemConfig.update({
+      where: { id: 'singleton' },
+      data: { openrouterPkceEnc: encrypt(verifier), openrouterPkceBy: userId, openrouterPkceAt: new Date() },
+    });
+  },
+
+  async getOpenRouterPkce(): Promise<{ verifier: string; userId: string; startedAt: Date } | null> {
+    const cfg = await getOrCreate();
+    if (!cfg.openrouterPkceEnc || !cfg.openrouterPkceBy || !cfg.openrouterPkceAt) return null;
+    return { verifier: decrypt(cfg.openrouterPkceEnc), userId: cfg.openrouterPkceBy, startedAt: cfg.openrouterPkceAt };
+  },
+
+  async saveOpenRouterKey(userId: string, key: string): Promise<void> {
+    await saveAndLog(
+      userId,
+      'ai',
+      { openrouterKeyEnc: encrypt(key), aiProvider: 'OPENROUTER' },
+      { openrouterPkceEnc: null, openrouterPkceBy: null, openrouterPkceAt: null },
+    );
   },
 
   // #73: checked by authService.register once the instance's first account

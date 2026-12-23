@@ -12,6 +12,10 @@ export type ScanErrorCause =
   | 'photoDamaged'
   | 'heic'
   | 'timeout'
+  | 'refused'
+  | 'providerLimit'
+  | 'pdfUnreadable'
+  | 'emptyReceipt'
   | 'interrupted'
   | 'failed';
 
@@ -30,6 +34,9 @@ const CAUSE_BY_CODE: Partial<Record<string, ScanErrorCause>> = {
   // #886: an image the API cannot read to its end (a photo cut short).
   IMAGE_DAMAGED: 'photoDamaged',
   SCAN_TIMEOUT: 'timeout',
+  SCAN_REFUSED: 'refused',
+  SCAN_PROVIDER_LIMIT: 'providerLimit',
+  SCAN_PDF_UNREADABLE: 'pdfUnreadable',
   SCAN_INTERRUPTED: 'interrupted',
 };
 

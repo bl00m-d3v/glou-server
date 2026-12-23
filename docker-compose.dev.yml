@@ -51,6 +51,8 @@ services:
       TZ: ${TZ:-Europe/Paris}
       OLLAMA_URL: ${OLLAMA_URL:-http://ollama:11434}
       OLLAMA_MODEL: ${OLLAMA_MODEL:-moondream}
+      # #1000: the sommelier's text model, downloaded by `ollama-pull` too.
+      OLLAMA_TEXT_MODEL: ${OLLAMA_TEXT_MODEL:-qwen2.5:1.5b}
       # Requests allowed per address every 15 min on the API and uploads. Empty = 1000;
       # raise it to run the whole Playwright suite against this stack.
       API_RATE_LIMIT_MAX: ${API_RATE_LIMIT_MAX:-}
@@ -111,7 +113,8 @@ services:
         condition: service_healthy
     environment:
       OLLAMA_HOST: ollama:11434
-    command: ["pull", "${OLLAMA_MODEL:-moondream}"]
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["ollama pull ${OLLAMA_MODEL:-moondream} && ollama pull ${OLLAMA_TEXT_MODEL:-qwen2.5:1.5b}"]
     logging: *logging
 
 volumes:

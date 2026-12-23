@@ -74,11 +74,13 @@ export function AdminClient() {
   // Read once after mount, from the address itself: no Suspense boundary is
   // needed (useSearchParams), and the server-rendered first pass is unchanged.
   React.useEffect(() => {
-    if (new URLSearchParams(window.location.search).get('tab') !== 'data') return;
+    // #1000: OpenRouter's sign-in comes back to ?tab=system.
+    const linked = new URLSearchParams(window.location.search).get('tab');
+    if (linked !== 'data' && linked !== 'system') return;
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setSectionState('config');
     setVisited((prev) => new Set(prev).add('config'));
-    setConfigTab('data');
+    setConfigTab(linked);
   }, []);
   // #756: no automatic backup, or none that ever succeeded, is said at the top of the page.
   const { data: backupHealth } = useAdminBackupHealth();

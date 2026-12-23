@@ -70,7 +70,7 @@ Docker pulls the pre-built images and starts the stack. No compilation required.
 > The nightly backups in `./backups` hold the **database only**. Photos (bottle pictures, avatars) stay in the `api_uploads` Docker volume and are **not** in `./backups`. Archive them next to `docker-compose.yml` with `docker compose exec -T api tar czf - -C /app/uploads . > glou-photos.tar.gz.tmp && mv glou-photos.tar.gz.tmp glou-photos.tar.gz`; to check, schedule and restore it, see [Back up the photos](./docs/wiki/EN/30-Disaster-Recovery.md#back-up-the-photos).
 
 > [!NOTE]
-> The AI label scan is optional and off by default (~9 GB of disk, ~3 GB of RAM). Enable it with `docker compose --profile scan up -d`.
+> The AI label scan is optional. On this server: `docker compose --profile scan up -d` (off by default, ~10 GB of disk, ~3 GB of RAM). Or with an online provider (OpenRouter, Mistral), chosen in Admin > System configuration.
 
 **Step 3: Create your account**
 

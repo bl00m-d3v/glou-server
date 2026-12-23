@@ -40,6 +40,8 @@ export function opensRegistration(current: { registrationOpen: boolean }, next: 
 export const SMTP_SECURITY_MODES = ['TLS', 'STARTTLS', 'NONE'] as const;
 export type SmtpSecurity = (typeof SMTP_SECURITY_MODES)[number];
 
+import type { AiMode, AiProvider, SommelierField } from './ai';
+
 /** The instance's settings as GET /api/admin/config serves them: secrets masked. */
 export type PublicSystemConfig = {
   smtpEnabled: boolean;
@@ -61,6 +63,13 @@ export type PublicSystemConfig = {
   registrationOpen: boolean;
   enrichmentVivinoEnabled: boolean;
   enrichmentLinkEnabled: boolean;
+  /** #1000: keys are never sent back, only whether one is saved. */
+  aiMode: AiMode;
+  aiProvider: AiProvider;
+  aiModel: string | null;
+  openrouterKeySet: boolean;
+  mistralKeySet: boolean;
+  aiSommelierFields: SommelierField[];
   backupEnabled: boolean;
   backupRetentionDays: number;
   /** #761: an hour of `timeZone`. */

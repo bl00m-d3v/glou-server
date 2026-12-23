@@ -7,7 +7,14 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 const fetchMock = vi.fn();
 vi.stubGlobal('fetch', fetchMock);
 
-import { analyzeLabelImage, isScanAvailable, OcrError, resetScanAvailabilityCache } from '../../src/services/ocr.service';
+vi.mock('../../src/services/system-config.service', () => ({
+  systemConfigService: { getAi: vi.fn(async () => ({ mode: 'PRIVATE', provider: 'OPENROUTER', model: null, apiKey: null, sommelierFields: [] })) },
+}));
+
+import { analyzeLabelImage, isScanAvailable, OcrError } from '../../src/services/ocr.service';
+import { resetAiAvailabilityCache } from '../../src/services/ai.service';
+
+const photo = { base64: 'aGVsbG8=', mime: 'image/jpeg' };
 
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
@@ -15,7 +22,7 @@ function jsonResponse(body: unknown, status = 200): Response {
 
 beforeEach(() => {
   fetchMock.mockReset();
-  resetScanAvailabilityCache();
+  resetAiAvailabilityCache();
 });
 
 describe('isScanAvailable', () => {
@@ -61,7 +68,7 @@ describe('isScanAvailable', () => {
 
 describe('analyzeLabelImage failure causes', () => {
   async function failureCode(): Promise<string> {
-    const error = await analyzeLabelImage('aGVsbG8=').then(
+    const error = await analyzeLabelImage(photo).then(
       () => { throw new Error('expected a failure'); },
       (e: unknown) => e,
     );
@@ -102,7 +109,7 @@ describe('analyzeLabelImage failure causes', () => {
   });
 
   it('still returns the extracted fields when the model answers', async () => {
-    fetchMock.mockResolvedValue(jsonResponse({ response: '{"name":"Margaux","producer":"Château Margaux"}' }));
-    await expect(analyzeLabelImage('aGVsbG8=')).resolves.toEqual({ name: 'Margaux', producer: 'Château Margaux' });
+    fetchMock.mockResolvedValue(jsonResponse({ choices: [{ message: { content: '{"name":"Margaux","producer":"Château Margaux"}' } }] }));
+    await expect(analyzeLabelImage(photo)).resolves.toEqual({ name: 'Margaux', producer: 'Château Margaux' });
   });
 });

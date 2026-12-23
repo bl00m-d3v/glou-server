@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { SMTP_SECURITY_MODES } from '../../../shared/admin-config';
+import { AI_MODES, AI_PROVIDERS, SOMMELIER_FIELDS } from '../../../shared/ai';
 
 // #198: admin config endpoints wrote req.body straight to the DB/crypto
 // layer with no shape or type check. Every field is optional — the service
@@ -32,6 +33,19 @@ export const enrichmentConfigSchema = z.object({
   enrichmentVivinoEnabled: z.boolean(),
   enrichmentLinkEnabled: z.boolean(),
 });
+
+/** #1000. A key absent is kept, null deletes it. */
+const apiKeySchema = z.string().trim().min(8).max(500).regex(/^[\x21-\x7e]+$/).nullable().optional();
+export const aiConfigSchema = z.object({
+  aiMode: z.enum(AI_MODES),
+  aiProvider: z.enum(AI_PROVIDERS),
+  aiModel: z.string().trim().max(200).regex(/^[\w./:-]*$/).nullable().transform((value) => value || null),
+  aiSommelierFields: z.array(z.enum(SOMMELIER_FIELDS)).max(SOMMELIER_FIELDS.length),
+  openrouterKey: apiKeySchema,
+  mistralKey: apiKeySchema,
+});
+
+export const openRouterCodeSchema = z.object({ code: z.string().trim().min(1).max(500) });
 
 export type SmtpConfigInput = z.infer<typeof smtpConfigSchema>;
 export type GotifyConfigInput = z.infer<typeof gotifyConfigSchema>;

@@ -21,6 +21,18 @@ Le bouton « Scanner une étiquette » ouvre l'appareil photo, envoie la photo �
 > [!TIP]
 > Configurez un emplacement par défaut par catégorie (« Toujours ranger les [catégorie] scannés ici ») pour que chaque bouteille scannée soit affectée automatiquement à la bonne cave.
 
+## Choisir l'IA
+
+**Admin → Configuration système → Système** règle l'IA de toute l'instance : **Aucune** (scan, sommelier et onglet des accords masqués), **Privée** (Ollama, par défaut) ou **Publique** (OpenRouter ou Mistral, avec votre compte ou votre clé ; le profil `scan` devient inutile). En mode public, les photos et les champs de cave autorisés sont envoyés au fournisseur, qui peut les conserver ou s'en servir pour s'entraîner ; les membres sont prévenus avant l'envoi.
+
+## Tickets et factures
+
+**Ticket ou facture (photo ou PDF)**, sur l'écran de scan, lit les lignes d'un achat (5 premières pages d'un PDF). Chaque ligne est à vérifier, avec sa quantité et son prix, puis **Confirmer et ajouter** ou **Passer cette ligne**. Un prix dans une autre devise que l'euro est affiché, pas recopié. Le modèle local par défaut, `moondream`, est trop petit pour lire des tickets de façon fiable : prenez un fournisseur public ou un `OLLAMA_MODEL` plus gros.
+
+## Sommelier IA
+
+Dans **Dégustations → Accords**, saisissez un plat puis **Demander au sommelier** : il choisit jusqu'à 3 bouteilles en stock.
+
 ## Limites de reconnaissance
 
 | Facteur | Impact |

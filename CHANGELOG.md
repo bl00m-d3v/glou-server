@@ -11,6 +11,10 @@ Entries start with the pull request that introduced them where there is one.
 ## Unreleased
 
 ### Added
+- The admin chooses the AI for the whole instance: none, private (Ollama) or public (OpenRouter or Mistral), and which fields of a bottle the sommelier reads. Members are told where their data goes before sending it (#1000).
+- An AI sommelier that picks bottles of the cellar for a dish (#1000).
+- A receipt or an invoice (photo or PDF) is read and each line reviewed before it is added (#1002).
+- With the AI set to none, the rule-based food pairing is gone, its tab included (#1001).
 - QR labels for the bottles of a wine, printed by the browser (#1029, one wine at a time). Scanning a label with a signed-in phone opens that bottle, and one button drinks it (#1030).
 - An optional record per bottle (date, source, price, note, and whether it was drunk, given or lost). The number of bottles stays the reference; when fewer are left than have a record, the wine's page asks which one left (#1028).
 - A printable wine list of the cellar, grouped by type, country or region, with prices hidden unless asked for (#1007).

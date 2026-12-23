@@ -2216,7 +2216,9 @@
       "SMTP_CERTIFICATE_UNTRUSTED": "The mail server's certificate is not trusted (self-signed, expired, or issued for another name), so nothing was sent. Enter the server name exactly as it appears on its certificate, or give the server a certificate from a recognised authority. Do not turn encryption off to get around it.",
       "GOTIFY_NOT_CONFIGURED": "Gotify is switched off or has no URL or token: fill in the URL and the application token, turn it on and save before testing.",
       "GOTIFY_INCOMPLETE": "Gotify cannot be switched on without its URL and application token: fill in both, or switch the channel off.",
-      "DELIVERY_FAILED": "The Gotify server did not accept the notification. Check the URL and the token."
+      "DELIVERY_FAILED": "The Gotify server did not accept the notification. Check the URL and the token.",
+      "AI_SIGN_IN_EXPIRED": "The sign-in expired. Start it again.",
+      "AI_SIGN_IN_FAILED": "OpenRouter refused the code. Start the sign-in again."
     },
     "channelStatus": {
       "active": "Active",
@@ -2236,7 +2238,8 @@
       "enrichment": {
         "vivino": "This source sends a wine's producer, name and vintage to Vivino: changing it is confirmed.",
         "link": "This source opens the pages whose address members paste: changing it is confirmed."
-      }
+      },
+      "ai": "This choice decides where members' photos and cellar data are sent."
     },
     "tabs": {
       "notifications": "Notifications",
@@ -2302,12 +2305,6 @@
       "test": "Send a test notification",
       "testSuccess": "The Gotify server accepted the test notification.",
       "saved": "Gotify configuration saved."
-    },
-    "scan": {
-      "title": "Label scanning",
-      "active": "Enabled",
-      "inactive": "Not enabled",
-      "howToEnable": "The recognition service is not running, or its model is still downloading, so scanning is hidden from members. To enable it (about 9 GB of disk and 3 GB of memory), run the command below on the server, then wait for the model download to finish:"
     },
     "history": {
       "noHistory": "No changes recorded.",
@@ -2541,6 +2538,55 @@
       "off": "Off",
       "switchLabel": "{{source}}, {{state}}",
       "saved": "Sources saved."
+    },
+    "ai": {
+      "title": "Artificial intelligence",
+      "description": "Reads labels and receipts and suggests a bottle for a dish.",
+      "modes": {
+        "NONE": {
+          "name": "None",
+          "description": "Scan, sommelier and pairing screen are hidden."
+        },
+        "PRIVATE": {
+          "name": "Private",
+          "description": "A model on this server (Ollama). Nothing leaves it."
+        },
+        "PUBLIC": {
+          "name": "Public",
+          "description": "An online provider. Photos and cellar data are sent to it."
+        }
+      },
+      "howToEnable": "The local model is not running or still downloading, so members do not see the scan. Run on the server:",
+      "noTextModel": "The sommelier's text model is not downloaded yet. Run on the server:",
+      "provider": "Provider",
+      "providerNotes": {
+        "OPENROUTER": "Billed to your own OpenRouter account. The default model is free; free models may keep or train on what is sent.",
+        "MISTRAL": "Needs a Mistral API key. On the free plan, what is sent may be used for training."
+      },
+      "keySaved": "A key is saved.",
+      "keyMissing": "No key saved: the AI stays unavailable.",
+      "signIn": "Sign in with OpenRouter",
+      "signInByCode": "Sign in by pasting a code",
+      "openSignIn": "Open OpenRouter, then paste the code it shows",
+      "code": "Code",
+      "useCode": "Use this code",
+      "signedIn": "OpenRouter key saved.",
+      "openrouterKey": "Or paste an OpenRouter key",
+      "mistralKey": "Mistral API key",
+      "removeKey": "Delete the saved key",
+      "model": "Model (empty: default)",
+      "fieldsLabel": "What the sommelier reads of each bottle",
+      "fieldsNote": "The category is always sent. Prices, locations, notes and members never are.",
+      "fields": {
+        "name": "Name",
+        "producer": "Producer",
+        "vintage": "Vintage",
+        "style": "Colour or type",
+        "grapes": "Grapes",
+        "region": "Region or appellation",
+        "maturity": "Maturity"
+      },
+      "saved": "AI settings saved."
     }
   },
   "onboarding": {
@@ -2932,7 +2978,8 @@
       "subtitle": "Frame the label of the bottle, spirit, or cigar box.",
       "start": "Scan a label",
       "next": "Scan the next item",
-      "gallery": "Choose a photo"
+      "gallery": "Choose a photo",
+      "receipt": "Receipt or invoice (photo or PDF)"
     },
     "uploading": "Uploading photo…",
     "processing": "Analyzing the label… this can take a few moments.",
@@ -2946,7 +2993,11 @@
       "heic": "HEIC photos are not supported. On an iPhone, choose the photo from the Photo Library (not from Files): it is then sent as a JPEG. You can also take the photo with the camera button.",
       "timeout": "The analysis took too long: this server probably lacks the power for label recognition.",
       "interrupted": "The analysis was interrupted by a server restart. Take the photo again.",
-      "failed": "The label analysis failed for a technical reason. Try again or enter the item by hand."
+      "failed": "The label analysis failed for a technical reason. Try again or enter the item by hand.",
+      "refused": "The AI provider refused the key. Tell your administrator.",
+      "providerLimit": "The AI provider's quota is used up for now. Try again later.",
+      "pdfUnreadable": "This PDF cannot be read (it may be protected or damaged).",
+      "emptyReceipt": "No wine, spirit or cigar was found on this document."
     },
     "retry": "Take another photo",
     "enterManually": "Enter manually",
@@ -2967,6 +3018,12 @@
       "addedWine": "Added to your wine",
       "addedSpirit": "Added to your spirit",
       "addedCigar": "Added to your cigar"
+    },
+    "receipt": {
+      "line": "Line {{number}} of {{total}}",
+      "skip": "Skip this line",
+      "otherCurrency": "On the receipt: {{price}} {{currency}} each. Enter the price in euros.",
+      "boughtAt": "Bought: {{details}}"
     }
   },
   "unsavedChanges": {
@@ -3947,5 +4004,24 @@
     "inStock_other": "{{count}} bottles in the cellar",
     "unknown": "This label matches no bottle.",
     "error": "The bottle could not be taken out."
+  },
+  "ai": {
+    "notice": {
+      "photo": "The photo or file you choose is sent to {{provider}}, an online service. It may keep it or use it to train its models.",
+      "receipt": "The file is sent to {{provider}}, an online service. It may keep it or use it to train its models.",
+      "cellar": "Your dish and the bottles in stock are sent to {{provider}}, an online service. It may keep them or use them to train its models."
+    },
+    "sommelier": {
+      "ask": "Ask the sommelier",
+      "thinking": "The sommelier is thinking…",
+      "none": "The sommelier found no bottle for this dish."
+    },
+    "errors": {
+      "AI_UNAVAILABLE": "The AI is not available right now.",
+      "AI_TIMEOUT": "The AI took too long to answer.",
+      "AI_REFUSED": "The AI provider refused the key. Tell your administrator.",
+      "AI_LIMIT": "Too many requests to the AI. Try again in a few minutes.",
+      "AI_FAILED": "The AI could not answer. Try again."
+    }
   }
 }

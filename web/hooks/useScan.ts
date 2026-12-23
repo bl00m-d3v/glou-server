@@ -20,6 +20,15 @@ export function useScanAvailability(): boolean {
   return useScanStatus().data?.available === true;
 }
 
+/** POST /api/scan/receipt (#1002) — the job is polled like a label's. */
+export function useUploadReceipt() {
+  return useMutation<{ jobId: string }, Error, File>({
+    // Said by ScanFlow.
+    meta: { handlesError: true },
+    mutationFn: (file) => scanClient.uploadReceipt(file),
+  });
+}
+
 /** POST /api/scan — uploads the label photo, returns the created job id (202). */
 export function useUploadScan() {
   return useMutation<{ jobId: string }, Error, File>({

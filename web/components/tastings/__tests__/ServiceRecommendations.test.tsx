@@ -12,6 +12,11 @@ import fr from '../../../public/locales/fr/common.json';
 // The real bundles, so the chips read the words a member sees (#653).
 let i18n: I18n;
 let lang = 'fr';
+vi.mock('@/hooks/useAi', () => ({
+  useAiStatus: () => ({ data: undefined }),
+  useAskSommelier: () => ({ mutate: vi.fn(), isPending: false }),
+  useSommelierJob: () => ({ data: undefined }),
+}));
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (k: string, o?: Record<string, unknown>) => (i18n.t as unknown as (k: string, o?: unknown) => string)(k, { lng: lang, ...o }),

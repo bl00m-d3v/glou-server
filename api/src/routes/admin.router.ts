@@ -13,11 +13,12 @@ import { maturityReferenceSchema, maturityReferencePatchSchema, maturityReferenc
 import { retentionConfigSchema, maintenanceRunsQuerySchema } from '../schemas/retention.schema';
 import { networkConfigSchema } from '../schemas/network-config.schema';
 import { registrationConfigSchema } from '../schemas/registration-config.schema';
-import { smtpConfigSchema, smtpTestSchema, gotifyConfigSchema, enrichmentConfigSchema } from '../schemas/system-config.schema';
+import { smtpConfigSchema, smtpTestSchema, gotifyConfigSchema, enrichmentConfigSchema, aiConfigSchema, openRouterCodeSchema } from '../schemas/system-config.schema';
 import { memberRoleSchema, memberStatusSchema, memberDeletionSchema } from '../schemas/admin-user.schema';
 import { backupConfigSchema, backupRunsQuerySchema, backupRestoreSchema, purgeSchema } from '../schemas/backup.schema';
 import { maturityReferenceService } from '../services/maturity-reference.service';
 import { systemConfigService } from '../services/system-config.service';
+import { aiService, resetAiAvailabilityCache } from '../services/ai.service';
 import { authService } from '../services/auth.service';
 import { emailService } from '../services/email.service';
 import { gotifyService } from '../services/gotify.service';
@@ -757,6 +758,37 @@ adminRouter.put('/config/enrichment', stepUpLimiter, async (req: Request, res: R
   const config = await systemConfigService.updateEnrichment(parsed, req.userId);
   auditSuccess(req, audit);
   res.json({ data: config });
+});
+
+// #1000: the AI choice decides where members' photos and cellar data go, and
+// holds API keys: every save and every sign-in asks for the step-up.
+adminRouter.put('/config/ai', stepUpLimiter, async (req: Request, res: Response): Promise<void> => {
+  const parsed = aiConfigSchema.parse(req.body);
+  const audit = configAudit('CONFIG_UPDATE', 'ai');
+  if (!(await stepUp(req, res, audit))) return;
+  const config = await systemConfigService.updateAi(parsed, req.userId);
+  resetAiAvailabilityCache();
+  auditSuccess(req, audit);
+  res.json({ data: config });
+});
+
+adminRouter.post('/config/ai/openrouter/start', stepUpLimiter, async (req: Request, res: Response): Promise<void> => {
+  const audit = configAudit('CONFIG_UPDATE', 'ai');
+  if (!(await stepUp(req, res, audit))) return;
+  res.json({ data: { url: await aiService.startOpenRouterSignIn(req.userId) } });
+});
+
+// No second step-up: only the admin who passed it can finish, within 10 minutes.
+adminRouter.post('/config/ai/openrouter/finish', stepUpLimiter, async (req: Request, res: Response): Promise<void> => {
+  const { code } = openRouterCodeSchema.parse(req.body);
+  try {
+    await aiService.finishOpenRouterSignIn(req.userId, code);
+  } catch (error) {
+    if (error instanceof Error && error.message.startsWith('AI_SIGN_IN_')) throw badRequest(error.message);
+    throw error;
+  }
+  auditSuccess(req, configAudit('CONFIG_UPDATE', 'ai'));
+  res.json({ data: await systemConfigService.getPublic() });
 });
 
 // #893: shortening a retention window erases rows at the next cleanup (the

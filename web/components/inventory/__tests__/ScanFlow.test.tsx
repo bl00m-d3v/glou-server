@@ -22,8 +22,15 @@ vi.mock('@/hooks/useScan', () => ({
       sendUpload(handlers);
     },
   }),
+  useUploadReceipt: () => ({
+    mutate: (file: File, handlers: { onSuccess: (r: { jobId: string }) => void; onError: (e: Error) => void }) => {
+      uploaded(file);
+      sendUpload(handlers);
+    },
+  }),
   useScanJob: (jobId: string | null) => ({ data: jobId ? polledJob : undefined }),
 }));
+vi.mock('@/hooks/useAi', () => ({ useAiStatus: () => ({ data: undefined }) }));
 function sendUpload(handlers: { onSuccess: (r: { jobId: string }) => void; onError: (e: Error) => void }) {
   if ('error' in uploadOutcome) handlers.onError(new Error(uploadOutcome.error));
   else handlers.onSuccess({ jobId: uploadOutcome.jobId });
