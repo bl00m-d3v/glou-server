@@ -128,7 +128,7 @@ services:
   # ~3 GB of RAM. Enable with: docker compose --profile scan up -d
   ollama:
     profiles: ["scan"]
-    image: ollama/ollama:0.40.21@sha256:8079c3b9ed3c128e1eb2f5f59157f5ad895b7050eb8a9fcd4c06f496b282c3fd  # pinned (#540); Renovate proposes updates
+    image: ollama/ollama:0.40.25@sha256:d77166071334b4e4f1047054cbf9492e444b2d34dcd4b4dea571ef3aeeed896d  # pinned (#540); Renovate proposes updates
     restart: unless-stopped
     mem_limit: 4g
     environment:
@@ -151,7 +151,7 @@ services:
   # One-shot: downloads the model (~1.7 GB) into ollama_data, then exits (0).
   ollama-pull:
     profiles: ["scan"]
-    image: ollama/ollama:0.40.21@sha256:8079c3b9ed3c128e1eb2f5f59157f5ad895b7050eb8a9fcd4c06f496b282c3fd  # pinned (#540); Renovate proposes updates
+    image: ollama/ollama:0.40.25@sha256:d77166071334b4e4f1047054cbf9492e444b2d34dcd4b4dea571ef3aeeed896d  # pinned (#540); Renovate proposes updates
     restart: "no"
     depends_on:
       ollama:
